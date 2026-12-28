@@ -1,0 +1,14 @@
+# The Dockerfile uses only the prebuilt JAR; source and Maven files are not
+# needed in the image build context.
+.git/
+.env
+.env.*
+uploads/
+*.log
+src/
+.mvn/
+mvnw
+mvnw.cmd
+pom.xml
+target/*
+!target/samayahr-0.0.1-SNAPSHOT.jar

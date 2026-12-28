@@ -1,0 +1,14 @@
+# Keep local and production environment files out of this newly initialized checkout.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# User data and generated build artifacts.
+**/uploads/
+**/target/
+**/node_modules/
+**/dist/
+
+# User-reviewed documentation is kept locally and is not pushed to GitHub.
+/documentation/

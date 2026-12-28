@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: SamayaHR
+    orgId: 1
+    folder: SamayaHR
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards/samayahr
