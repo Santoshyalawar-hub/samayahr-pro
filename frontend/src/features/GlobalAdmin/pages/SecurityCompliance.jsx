@@ -96,7 +96,6 @@ function buildLoginFeed(logs) {
       user: l.actorName || "System",
       event: l.message || l.eventType || "Activity",
       time: l.timeAgo || (l.createdAt ? new Date(l.createdAt).toLocaleString() : "—"),
-      tenant: l.tenantCode || "—",
       severity: l.severity || "info",
     }));
 }
@@ -134,7 +133,7 @@ export default function SecurityCompliance() {
       const arr = Array.isArray(aRes.data) ? aRes.data : (aRes.data?.data || []);
       setLogs(arr);
     } catch {
-      setError("Failed to load security data.");
+      setError("Failed To Load Security Data.");
     } finally { setLoading(false); }
   }, []);
 
@@ -188,11 +187,11 @@ export default function SecurityCompliance() {
             <div style={{ ...S.card, padding: "20px 28px", display: "flex", alignItems: "center", gap: 20 }}>
               <div style={{ position: "relative", width: 80, height: 80, flexShrink: 0 }}>
                 <svg width="80" height="80" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="32" fill="none" stroke="#f1f5f9" strokeWidth="8" />
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="#F1F5F9" strokeWidth="8" />
                   <circle cx="40" cy="40" r="32" fill="none" stroke={scoreColor} strokeWidth="8"
                     strokeDasharray={`${(score / 100) * 201} 201`}
                     strokeLinecap="round"
-                    transform="rotate(-90 40 40)" />
+                    transform="Rotate(-90 40 40)" />
                 </svg>
                 <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <span style={{ fontSize: 18, fontWeight: 900, color: scoreColor }}>{score}</span>
@@ -207,9 +206,9 @@ export default function SecurityCompliance() {
             </div>
 
             {[
-              { label: "Checks Passing", value: passing,  icon: CheckCircle, accent: "#22c55e", bg: "#f0fdf4" },
-              { label: "Warnings",       value: warnings, icon: ShieldAlert,  accent: "#ca8a04", bg: "#fefce8" },
-              { label: "Critical",       value: failing,  icon: ShieldAlert,  accent: "#dc2626", bg: "#fef2f2" },
+              { label: "Checks Passing", value: passing,  icon: CheckCircle, accent: "#22C55E", bg: "#F0Fdf4" },
+              { label: "Warnings",       value: warnings, icon: ShieldAlert,  accent: "#Ca8A04", bg: "#Fefce8" },
+              { label: "Critical",       value: failing,  icon: ShieldAlert,  accent: "#Dc2626", bg: "#Fef2F2" },
             ].map(({ label, value, icon: Icon, accent, bg }) => (
               <div key={label} style={{ ...S.card, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14 }}>
                 <div style={{ width: 42, height: 42, borderRadius: 12, background: bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -264,15 +263,12 @@ export default function SecurityCompliance() {
                     return (
                       <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 0", borderBottom: i < loginFeed.length - 1 ? "1px solid #f1f5f9" : "none" }}>
                         <div style={{ width: 32, height: 32, borderRadius: 9, background: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                          <Activity size={14} color="#64748b" />
+                          <Activity size={14} color="#64748B" />
                         </div>
                         <div style={{ flex: 1 }}>
                           <p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.event}</p>
                           <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 3 }}>
                             <span style={{ fontSize: 11, color: "#94a3b8" }}>{entry.user}</span>
-                            {entry.tenant !== "—" && (
-                              <span style={{ fontSize: 10, fontFamily: "monospace", color: "#c7d2fe", background: "#1e1b4b", padding: "1px 6px", borderRadius: 4 }}>{entry.tenant}</span>
-                            )}
                           </div>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>

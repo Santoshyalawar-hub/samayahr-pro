@@ -6,8 +6,7 @@ import com.samayahr.repository.UserRepository;
 import com.samayahr.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import com.samayahr.service.EmailService;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -20,7 +19,7 @@ public class NotificationController {
 
     @Autowired private UserService     userService;
     @Autowired private UserRepository  userRepository;
-    @Autowired private JavaMailSender  mailSender;
+    @Autowired private EmailService emailService;
 
     // ─────────────────────────────────────────────────────────────────────────
     //  POST /api/notifications/send
@@ -51,7 +50,7 @@ public class NotificationController {
 
             if (employeeEmail.isBlank())
                 return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("Employee email is required."));
+                        .body(ApiResponse.error("Employee Email Is Required."));
 
             if (message.isBlank())
                 message = defaultMessage(actionType);
@@ -60,14 +59,10 @@ public class NotificationController {
             String subject = subjectFor(actionType);
             String body2   = buildEmailBody(employeeName, message, admin.getFullName());
 
-            SimpleMailMessage mail = new SimpleMailMessage();
-            mail.setTo(employeeEmail);
-            mail.setSubject(subject);
-            mail.setText(body2);
-            mailSender.send(mail);
+            emailService.sendBusinessTextEmail(employeeEmail, subject, body2);
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Notification sent to " + employeeEmail,
+                    "Notification Sent To " + employeeEmail,
                     Map.of(
                             "sentTo",    employeeEmail,
                             "action",    actionType,
@@ -79,7 +74,7 @@ public class NotificationController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error("Failed to send notification: " + e.getMessage()));
+                    .body(ApiResponse.error("Failed To Send Notification: " + e.getMessage()));
         }
     }
 

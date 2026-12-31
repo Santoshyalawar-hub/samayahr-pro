@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import api from "@/lib/apiClient";
 import { UserRound, WalletCards, Landmark, Files, Check, ArrowLeft, ArrowRight, UploadCloud, FileText, Eye, EyeOff } from "lucide-react";
 import { Badge, Button, PageHeader, Stepper } from "@/components/ui/DesignSystem";
@@ -159,10 +159,10 @@ function PasswordInput({ value, onChange }) {
     <Field label="Password" required>
       <div className="ae-password-wrap">
         <input style={{ ...inp, paddingRight:46 }} type={visible ? "text" : "password"}
-          value={value || ""} onChange={onChange} autoComplete="new-password" placeholder="At least 8 characters"
+          value={value || ""} onChange={onChange} autoComplete="new-password" placeholder="At Least 8 Characters"
           onFocus={e=>{e.target.style.borderColor="#ff784f";e.target.style.boxShadow="0 0 0 3px rgba(255,107,53,.12)";}}
           onBlur={e=>{e.target.style.borderColor="#dbe3ee";e.target.style.boxShadow="none";}} />
-        <button type="button" aria-label={visible ? "Hide password" : "Show password"}
+        <button type="button" aria-label={visible ? "Hide Password" : "Show Password"}
           onClick={()=>setVisible(v=>!v)} className="ae-password-toggle"><Toggle size={16}/></button>
       </div>
     </Field>
@@ -266,7 +266,7 @@ function ToggleRow({ label, fieldKey, isEarning, isActive, onToggle, initialValu
           color: isActive ? color : "#94a3b8",
         }}>{label}</p>
         {!isActive && (
-          <p style={{ fontSize: 10, color: "#cbd5e1", margin: "2px 0 0" }}>Off — not included</p>
+          <p style={{ fontSize: 10, color: "#cbd5e1", margin: "2px 0 0" }}>Off — Not Included</p>
         )}
       </div>
 
@@ -361,7 +361,7 @@ function SlipPreview({ salary }) {
               <span style={{ fontSize:12, color:"#dc2626" }}>{f.label}</span>
               <span style={{ fontSize:12, fontWeight:700, color:"#dc2626" }}>{fmt(f.val)}</span>
             </div>
-          )) : <p style={{ fontSize:11, color:"#94a3b8", margin:0 }}>No deductions entered</p>}
+          )) : <p style={{ fontSize:11, color:"#94a3b8", margin:0 }}>No Deductions Entered</p>}
         </div>
       </div>
     </div>
@@ -388,10 +388,10 @@ function OcrAssist({ onApply, documentTypes = OCR_DOCUMENT_TYPES }) {
   };
   const updateItem = (id, changes) => setItems(current => current.map(item => item.id === id ? { ...item, ...changes } : item));
   const scanAll = async () => {
-    if (!items.length) { setMessage("Add a document to scan."); return; }
-    if (items.some(item => !item.documentType)) { setMessage("Choose a type for each document before scanning."); return; }
+    if (!items.length) { setMessage("Add A Document To Scan."); return; }
+    if (items.some(item => !item.documentType)) { setMessage("Choose A Type For Each Document Before Scanning."); return; }
     const pending = items.filter(item => item.status !== "scanned");
-    if (!pending.length) { setMessage("All selected documents have been scanned."); return; }
+    if (!pending.length) { setMessage("All Selected Documents Have Been Scanned."); return; }
     setBusy(true); setMessage("");
     for (const item of pending) {
       updateItem(item.id, { status:"scanning", error:"", fields:null, applied:false });
@@ -413,37 +413,37 @@ function OcrAssist({ onApply, documentTypes = OCR_DOCUMENT_TYPES }) {
     <div className={`ae-ocr-card${dragging ? " is-dragging" : ""}`}>
       <div className="ae-ocr-title-row">
         <span className="ae-ocr-icon"><UploadCloud size={19}/></span>
-        <div><div className="ae-ocr-title">Document scan</div>
-          <div className="ae-ocr-description">Available on every step. Choose the correct type for each file before scanning.</div></div>
+        <div><div className="ae-ocr-title">Document Scan</div>
+          <div className="ae-ocr-description">Available On Every Step. Choose The Correct Type For Each File Before Scanning.</div></div>
       </div>
       <div className="ae-ocr-controls">
-        <input ref={inputRef} aria-label="OCR documents" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+        <input ref={inputRef} aria-label="Ocr Documents" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
           onChange={e=>{addFiles(e.target.files);e.target.value="";}} style={{ display:"none" }} />
         <button type="button" className="ae-dropzone" onClick={()=>inputRef.current?.click()}
           onDragOver={e=>{e.preventDefault();setDragging(true);}}
           onDragLeave={()=>setDragging(false)}
           onDrop={e=>{e.preventDefault();setDragging(false);addFiles(e.dataTransfer.files);}}>
           <span className="ae-drop-icon"><FileText size={17}/></span>
-          <span className="ae-drop-copy"><strong>{items.length ? `${items.length} documents selected` : "Choose or drop multiple documents"}</strong>
-            <small>JPG, JPEG, PNG, or PDF · up to 10 MB each</small></span>
+          <span className="ae-drop-copy"><strong>{items.length ? `${items.length} documents selected` : "Choose Or Drop Multiple Documents"}</strong>
+            <small>JPG, Jpeg, PNG, Or PDF · Up To 10 Mb Each</small></span>
           <span className="ae-browse">Browse</span>
         </button>
         <button type="button" className="ae-scan-button" disabled={busy || !items.length || items.some(item=>!item.documentType) || !items.some(item=>item.status!=="scanned")} onClick={scanAll}>
-          {busy ? <><span className="ae-spinner"/> Scanning</> : <><UploadCloud size={16}/> Scan documents</>}
+          {busy ? <><span className="ae-spinner"/> Scanning</> : <><UploadCloud size={16}/> Scan Documents</>}
         </button>
       </div>
       {items.map(item=><div key={item.id} style={{marginTop:9,padding:"10px 12px",border:"1px solid #e5eaf1",borderRadius:10,background:"#fff"}}>
         <div className="ae-ocr-item-row">
           <div style={{minWidth:0,fontSize:11,color:"#334155",fontWeight:700,overflowWrap:"anywhere"}}>{item.file.name}<div style={{fontSize:10,color:"#94a3b8",fontWeight:500}}>{(item.file.size/1024).toFixed(0)} KB · {item.status}</div></div>
           <select aria-label={`Type for ${item.file.name}`} value={item.documentType} disabled={busy} onChange={e=>updateItem(item.id,{documentType:e.target.value,fields:null,status:"ready",error:"",applied:false})} style={{...inp,background:"#fff"}}>
-            <option value="">Choose document type</option>{documentTypes.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}
+            <option value="">Choose Document Type</option>{documentTypes.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}
           </select>
           <button type="button" disabled={busy} onClick={()=>setItems(current=>current.filter(row=>row.id!==item.id))} style={{border:"1px solid #fecaca",borderRadius:8,padding:"7px 10px",background:"#fff7f5",color:"#b91c1c",cursor:"pointer",fontSize:11}}>Remove</button>
         </div>
         {item.error && <p role="alert" style={{margin:"7px 0 0",fontSize:11,color:"#b91c1c"}}>{item.error}</p>}
         {item.fields && <div className="ae-ocr-result" style={{marginTop:9,paddingTop:9,borderTop:"1px solid #e8edf3"}}>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:7}}>{Object.entries(item.fields).map(([key,value])=><div key={key} style={{fontSize:11,color:"#475569",overflowWrap:"anywhere"}}><b>{labels[key]||key}:</b> {value}</div>)}</div>
-          <button type="button" disabled={item.applied} onClick={()=>{onApply(item.fields,item.file,item.documentType);updateItem(item.id,{applied:true});}} style={{marginTop:9,border:"1px solid #fdba74",borderRadius:8,padding:"7px 11px",background:item.applied?"#f0fdf4":"#fff",color:item.applied?"#15803d":"#9a3412",fontWeight:700,cursor:item.applied?"default":"pointer"}}>{item.applied?"Applied to form":"Apply reviewed fields"}</button>
+          <button type="button" disabled={item.applied} onClick={()=>{onApply(item.fields,item.file,item.documentType);updateItem(item.id,{applied:true});}} style={{marginTop:9,border:"1px solid #fdba74",borderRadius:8,padding:"7px 11px",background:item.applied?"#f0fdf4":"#fff",color:item.applied?"#15803d":"#9a3412",fontWeight:700,cursor:item.applied?"default":"pointer"}}>{item.applied?"Applied To Form":"Apply Reviewed Fields"}</button>
         </div>}
       </div>)}
       {message && <p role="status" style={{margin:"8px 0 0",fontSize:11,color:"#b45309"}}>{message}</p>}
@@ -455,21 +455,21 @@ function StepPersonal({ data, onChange, managers = [], canCreateAdmin = false })
   const set = (k,v) => onChange({...data,[k]:v});
   return (
     <div className="ae-step-content">
-      <div className="ae-step-intro"><span className="ae-step-kicker">STEP 01 · EMPLOYEE PROFILE</span>
-        <h3>Personal information</h3></div>
-      <FormSection title="Personal details" description="Identity and contact information">
+      <div className="ae-step-intro"><span className="ae-step-kicker">Step 01 · Employee Profile</span>
+        <h3>Personal Information</h3></div>
+      <FormSection title="Personal Details" description="Identity and contact information">
       <G>
         <Inp label="Full Name"              required value={data.fullName    ||""} onChange={e=>set("fullName",    e.target.value)} placeholder="John Doe" />
-        <Inp label="Email"                  required type="email" value={data.email||""} onChange={e=>set("email",e.target.value)} placeholder="john@company.com" />
+        <Inp label="Email"                  required type="email" value={data.email||""} onChange={e=>set("email",e.target.value)} placeholder="John@Company.Com" />
         <PasswordInput value={data.password} onChange={e=>set("password",e.target.value)} />
         <Inp label="Mobile Number"          value={data.mobile     ||""} onChange={e=>set("mobile",     e.target.value)} placeholder="+91 9876543210" />
-        <Inp label="Employee ID"            value={data.employeeId ||""} onChange={e=>set("employeeId", e.target.value)} placeholder="EMP001" />
-        <Inp label="Date of Birth"          type="date" value={data.dob||""} onChange={e=>set("dob",e.target.value)} />
+        <Inp label="Employee ID"            value={data.employeeId ||""} onChange={e=>set("employeeId", e.target.value)} placeholder="Emp001" />
+        <Inp label="Date Of Birth"          type="date" value={data.dob||""} onChange={e=>set("dob",e.target.value)} />
         <Sel label="Gender" value={data.gender||""} onChange={e=>set("gender",e.target.value)}
           options={["Female","Male","Transgender","Non-binary","Prefer not to say"]} />
       </G>
       </FormSection>
-      <FormSection title="Employment details" description="Team, role, and reporting structure">
+      <FormSection title="Employment Details" description="Team, role, and reporting structure">
       <G>
         <Inp label="Joining Date"           type="date" value={data.joiningDate||""} onChange={e=>set("joiningDate",e.target.value)} />
         <Sel label="Department" value={data.department||""} onChange={e=>set("department",e.target.value)}
@@ -502,17 +502,17 @@ function StepSalary({ salary, onCommit, meta, onMeta, toggles, onToggle }) {
 
   return (
     <div className="ae-step-content">
-      <div className="ae-step-intro"><span className="ae-step-kicker">STEP 02 · COMPENSATION</span>
-        <h3>Salary details</h3><p>Set the employee’s pay structure and statutory details. Salary setup can be completed later.</p></div>
+      <div className="ae-step-intro"><span className="ae-step-kicker">Step 02 · Compensation</span>
+        <h3>Salary Details</h3><p>Set The Employee’S Pay Structure And Statutory Details. Salary Setup Can Be Completed Later.</p></div>
       <Banner color="#c2410c" bg="#fff7ed" border="#fed7aa">
         💡 Toggle each component ON/OFF to control what appears on this employee's payslip.
         Enter the monthly amount (₹) for each active component.
         <strong> {activeCount} component{activeCount !== 1 ? "s" : ""} active.</strong>
       </Banner>
 
-      <SectionHead color="#64748b">CTC Overview</SectionHead>
+      <SectionHead color="#64748b">Ctc Overview</SectionHead>
       <G>
-        <NumInput key="annualCtc"    label="Annual CTC (₹)"    fieldKey="annualCtc"    initialValue={salary.annualCtc   ||""} onCommit={onCommit} />
+        <NumInput key="annualCtc"    label="Annual Ctc (₹)"    fieldKey="annualCtc"    initialValue={salary.annualCtc   ||""} onCommit={onCommit} />
         <NumInput key="monthlyGross" label="Monthly Gross (₹)" fieldKey="monthlyGross" initialValue={salary.monthlyGross||""} onCommit={onCommit} />
       </G>
 
@@ -564,14 +564,14 @@ function StepSalary({ salary, onCommit, meta, onMeta, toggles, onToggle }) {
         <Inp label="Pay Band"       value={meta.payBand||""}     onChange={e=>onMeta("payBand",    e.target.value)} placeholder="Band 3" />
       </G>
 
-      <SectionHead color="#64748b">Statutory IDs</SectionHead>
+      <SectionHead color="#64748b">Statutory Ids</SectionHead>
       <G>
-        <Inp label="PF UAN"     value={meta.pfUan    ||""} onChange={e=>onMeta("pfUan",    e.target.value)} placeholder="100123456789" />
+        <Inp label="PF Uan"     value={meta.pfUan    ||""} onChange={e=>onMeta("pfUan",    e.target.value)} placeholder="100123456789" />
         <Inp label="ESI Number" value={meta.esiNumber||""} onChange={e=>onMeta("esiNumber",e.target.value)} placeholder="31-00-123456-000-0001" />
-        <Inp label="PAN Number" value={meta.panNumber||""} onChange={e=>onMeta("panNumber",e.target.value)} placeholder="ABCDE1234F" />
+        <Inp label="PAN Number" value={meta.panNumber||""} onChange={e=>onMeta("panNumber",e.target.value)} placeholder="Abcde1234F" />
         <Field label="Remarks" span>
           <textarea value={meta.remarks||""} onChange={e=>onMeta("remarks",e.target.value)}
-            placeholder="Any notes about this salary structure…"
+            placeholder="Any Notes About This Salary Structure…"
             style={{ ...inp, minHeight:64, resize:"vertical" }} />
         </Field>
       </G>
@@ -602,30 +602,30 @@ function StepBank({ data, onChange }) {
 
   return (
     <div className="ae-step-content">
-      <div className="ae-step-intro"><span className="ae-step-kicker">STEP 03 · PAYROLL DESTINATION</span>
-        <h3>Bank details</h3><p>Add a verified account for payroll and attach proof if available.</p></div>
+      <div className="ae-step-intro"><span className="ae-step-kicker">Step 03 · Payroll Destination</span>
+        <h3>Bank Details</h3><p>Add A Verified Account For Payroll And Attach Proof If Available.</p></div>
       <Banner color="#0369a1" bg="#eff6ff" border="#bfdbfe">
         💡 Bank proof is uploaded to Cloudinary — tenant-isolated.
       </Banner>
-      <FormSection title="Account information" description="Details must match the employee’s bank account">
+      <FormSection title="Account Information" description="Details must match the employee’s bank account">
       <G>
-        <Inp label="Bank Name"           required value={data.bankName            ||""} onChange={e=>set("bankName",            e.target.value)} placeholder="State Bank of India" />
+        <Inp label="Bank Name"           required value={data.bankName            ||""} onChange={e=>set("bankName",            e.target.value)} placeholder="State Bank Of India" />
         <Inp label="Account Holder Name" required value={data.accountHolderName  ||""} onChange={e=>set("accountHolderName",  e.target.value)} placeholder="John Doe" />
-        <Inp label="Account Number"      required value={data.accountNumber       ||""} onChange={e=>set("accountNumber",       e.target.value)} placeholder="Account number" />
-        <Inp label="Confirm Account No." required value={data.confirmAccountNumber||""} onChange={e=>set("confirmAccountNumber",e.target.value)} placeholder="Re-enter" />
-        <Inp label="IFSC Code"           required value={data.ifscCode            ||""} onChange={e=>set("ifscCode",e.target.value.toUpperCase())} placeholder="SBIN0001234" />
+        <Inp label="Account Number"      required value={data.accountNumber       ||""} onChange={e=>set("accountNumber",       e.target.value)} placeholder="Account Number" />
+        <Inp label="Confirm Account No." required value={data.confirmAccountNumber||""} onChange={e=>set("confirmAccountNumber",e.target.value)} placeholder="Re-Enter" />
+        <Inp label="IFSC Code"           required value={data.ifscCode            ||""} onChange={e=>set("ifscCode",e.target.value.toUpperCase())} placeholder="Sbin0001234" />
         <Inp label="Branch Name"  value={data.branchName ||""} onChange={e=>set("branchName", e.target.value)} placeholder="Koramangala Branch" />
         <Sel label="Account Type" value={data.accountType||"SAVINGS"} onChange={e=>set("accountType",e.target.value)}
           options={[{value:"SAVINGS",label:"Savings"},{value:"CURRENT",label:"Current"},{value:"SALARY",label:"Salary"}]} />
-        <Inp label="MICR Code"  value={data.micrCode ||""} onChange={e=>set("micrCode", e.target.value)} placeholder="560002094" />
-        <Inp label="SWIFT Code" value={data.swiftCode||""} onChange={e=>set("swiftCode",e.target.value)} placeholder="SBININBB" />
+        <Inp label="Micr Code"  value={data.micrCode ||""} onChange={e=>set("micrCode", e.target.value)} placeholder="560002094" />
+        <Inp label="Swift Code" value={data.swiftCode||""} onChange={e=>set("swiftCode",e.target.value)} placeholder="Sbininbb" />
       </G>
       <Field label="Branch Address" span>
         <textarea value={data.branchAddress||""} onChange={e=>set("branchAddress",e.target.value)}
-          placeholder="Full branch address…" style={{ ...inp, minHeight:56, resize:"vertical" }} />
+          placeholder="Full Branch Address…" style={{ ...inp, minHeight:56, resize:"vertical" }} />
       </Field>
       </FormSection>
-      <FormSection title="Proof document" description="Optional supporting document">
+      <FormSection title="Proof Document" description="Optional supporting document">
       <G>
         <Sel label="Document Type" value={data.proofDocumentType||"CANCELLED_CHEQUE"} onChange={e=>set("proofDocumentType",e.target.value)}
           options={[{value:"CANCELLED_CHEQUE",label:"Cancelled Cheque"},{value:"PASSBOOK",label:"Bank Passbook"},{value:"BANK_STATEMENT",label:"Bank Statement"}]} />
@@ -633,7 +633,7 @@ function StepBank({ data, onChange }) {
           <label style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px",
             borderRadius:10, border:"1.5px dashed #e2e8f0", background:"#f8fafc",
             cursor:"pointer", fontSize:13, color:"#64748b" }}>
-            📎 {data.proofFile ? data.proofFile.name : "Choose image or PDF…"}
+            📎 {data.proofFile ? data.proofFile.name : "Choose Image Or PDF…"}
             <input type="file" accept="image/*,.pdf" onChange={handleFile} style={{ display:"none" }} />
           </label>
         </Field>
@@ -644,7 +644,7 @@ function StepBank({ data, onChange }) {
             ✅ {data.proofFile.name} ({(data.proofFile.size/1024).toFixed(1)} KB)
           </p>
           {preview && <img src={preview} alt="Preview" style={{ maxWidth:200, borderRadius:8, border:"1px solid #e2e8f0" }} />}
-          {isPdf && <p style={{ fontSize:11, color:"#64748b", margin:0 }}>PDF — will upload to Cloudinary.</p>}
+          {isPdf && <p style={{ fontSize:11, color:"#64748b", margin:0 }}>PDF — Will Upload To Cloudinary.</p>}
         </div>
       )}
       </FormSection>
@@ -699,7 +699,7 @@ function DocCard({ docMeta, fileEntry, onUpload, onRemove }) {
             <button title="View" onClick={()=>window.open(fileEntry.url,"_blank")}
               style={{ width:30,height:30,borderRadius:8,border:"1px solid #c7d2fe",background:"#eef2ff",color:"#4f46e5",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center" }}
               dangerouslySetInnerHTML={{ __html:SVG_EYE }} />
-            <button title="Re-upload" onClick={()=>inputRef.current.click()}
+            <button title="Re-Upload" onClick={()=>inputRef.current.click()}
               style={{ width:30,height:30,borderRadius:8,border:"1px solid #bbf7d0",background:"#dcfce7",color:"#16a34a",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center" }}
               dangerouslySetInnerHTML={{ __html:SVG_UP }} />
             <button title="Remove" onClick={onRemove}
@@ -709,7 +709,7 @@ function DocCard({ docMeta, fileEntry, onUpload, onRemove }) {
         ) : (
           <button onClick={()=>inputRef.current.click()}
             style={{ display:"flex",alignItems:"center",gap:6,padding:"7px 14px",borderRadius:9,border:"none",
-              background:"linear-gradient(135deg,#ff6b35,#f97316)",color:"#fff",fontSize:12,fontWeight:700,
+              background:"Linear-Gradient(135Deg,#Ff6B35,#F97316)",color:"#fff",fontSize:12,fontWeight:700,
               cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap" }}>
             <span dangerouslySetInnerHTML={{ __html:SVG_UP }} /> Upload
           </button>
@@ -768,8 +768,8 @@ function StepDocuments({ data, onChange }) {
 
   return (
     <div className="ae-step-content">
-      <div className="ae-step-intro"><span className="ae-step-kicker">STEP 04 · FILES & VERIFICATION</span>
-        <h3>Employee documents</h3><p>Upload identity, qualification, and employment documents for the employee record.</p></div>
+      <div className="ae-step-intro"><span className="ae-step-kicker">Step 04 · Files & Verification</span>
+        <h3>Employee Documents</h3><p>Upload Identity, Qualification, And Employment Documents For The Employee Record.</p></div>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
         <h3 style={{ fontSize:15, fontWeight:800, color:"#0f172a", margin:0 }}>Upload Documents</h3>
         <span style={{ fontSize:12, fontWeight:600, color:"#64748b" }}>{uploaded} / {DOC_TYPES.length} selected</span>
@@ -814,8 +814,8 @@ function StepReview({ personal, salary, meta, bank, docs }) {
 
   return (
     <div className="ae-step-content ae-review-grid">
-      <div className="ae-step-intro ae-review-heading"><span className="ae-step-kicker">STEP 06 · FINAL CHECK</span>
-        <h3>Review & submit</h3><p>Confirm the details before creating the employee record.</p></div>
+      <div className="ae-step-intro ae-review-heading"><span className="ae-step-kicker">Step 06 · Final Check</span>
+        <h3>Review & Submit</h3><p>Confirm The Details Before Creating The Employee Record.</p></div>
       <Banner color="#0369a1" bg="#eff6ff" border="#bfdbfe">
         ℹ Review all details. Each section saves independently.
       </Banner>
@@ -824,23 +824,23 @@ function StepReview({ personal, salary, meta, bank, docs }) {
         <Row label="Email"       value={personal.email} />
         <Row label="Mobile"      value={personal.mobile} />
         <Row label="Employee ID" value={personal.employeeId} />
-        <Row label="Date of birth" value={personal.dob} />
+        <Row label="Date Of Birth" value={personal.dob} />
         <Row label="Gender"      value={personal.gender} />
         <Row label="Department"  value={personal.department} />
         <Row label="Position"    value={personal.position} />
         <Row label="Role"        value={personal.role||"EMPLOYEE"} />
         <Row label="Joining"     value={personal.joiningDate} />
-        <Row label="Reporting manager ID" value={personal.reportingManagerId} />
+        <Row label="Reporting Manager ID" value={personal.reportingManagerId} />
       </Section>
       <Section title="Salary" color="#16a34a">
-        <Row label="Annual CTC"    value={fmt(salary.annualCtc)} />
+        <Row label="Annual Ctc"    value={fmt(salary.annualCtc)} />
         <Row label="Monthly Gross" value={fmt(salary.monthlyGross)} />
         <Row label="Basic Salary"  value={fmt(salary.basicSalary)} />
-        <Row label="HRA"           value={fmt(salary.hra)} />
+        <Row label="Hra"           value={fmt(salary.hra)} />
         <Row label="Special Allowance" value={fmt(salary.specialAllowance)} />
         <Row label="Transport Allowance" value={fmt(salary.transportAllowance)} />
         <Row label="Medical Allowance" value={fmt(salary.medicalAllowance)} />
-        <Row label="LTA" value={fmt(salary.lta)} />
+        <Row label="Lta" value={fmt(salary.lta)} />
         <Row label="Other Allowance" value={fmt(salary.otherAllowance)} />
         <Row label="PF (Employee)" value={fmt(salary.pfEmployee)} />
         <Row label="PF (Employer)" value={fmt(salary.pfEmployer)} />
@@ -855,22 +855,22 @@ function StepReview({ personal, salary, meta, bank, docs }) {
         <Row label="Effective From" value={meta.effectiveFrom} />
         <Row label="Salary Grade" value={meta.salaryGrade} />
         <Row label="Pay Band" value={meta.payBand} />
-        <Row label="PF UAN" value={meta.pfUan} />
+        <Row label="PF Uan" value={meta.pfUan} />
         <Row label="ESI Number" value={meta.esiNumber} />
         <Row label="PAN Number" value={meta.panNumber} />
         <Row label="Remarks" value={meta.remarks} />
       </Section>
       <Section title="Bank Details" color="#0284c7">
         <Row label="Bank"        value={bank.bankName} />
-        <Row label="Account holder" value={bank.accountHolderName} />
+        <Row label="Account Holder" value={bank.accountHolderName} />
         <Row label="Account No." value={bank.accountNumber?"••••"+(bank.accountNumber||"").slice(-4):"Not set"} />
         <Row label="IFSC"        value={bank.ifscCode} />
         <Row label="Branch" value={bank.branchName} />
-        <Row label="Branch address" value={bank.branchAddress} />
-        <Row label="Account type" value={bank.accountType} />
-        <Row label="MICR" value={bank.micrCode} />
-        <Row label="SWIFT" value={bank.swiftCode} />
-        <Row label="Proof type" value={bank.proofDocumentType} />
+        <Row label="Branch Address" value={bank.branchAddress} />
+        <Row label="Account Type" value={bank.accountType} />
+        <Row label="Micr" value={bank.micrCode} />
+        <Row label="Swift" value={bank.swiftCode} />
+        <Row label="Proof Type" value={bank.proofDocumentType} />
         <Row label="Proof File"  value={bank.proofFile?`${bank.proofFile.name} ✅`:"Not uploaded"} />
       </Section>
       <Section title="Documents" color="#7c3aed">
@@ -901,6 +901,15 @@ export default function AddEmployee({ navigateTo }) {
   const [logs,    setLogs]    = useState([]);
   const [managers, setManagers] = useState([]);
   const [workSetup, setWorkSetup] = useState({ policy: null, offices: [], shifts: [] });
+  const [shiftSetupError, setShiftSetupError] = useState("");
+  const [showShiftForm, setShowShiftForm] = useState(false);
+  const [showOfficeForm, setShowOfficeForm] = useState(false);
+  const [savingShift, setSavingShift] = useState(false);
+  const [savingOffice, setSavingOffice] = useState(false);
+  const [shiftFormError, setShiftFormError] = useState("");
+  const [officeFormError, setOfficeFormError] = useState("");
+  const [shiftDraft, setShiftDraft] = useState({ shiftName: "", shiftCode: "", startTime: "09:00", endTime: "18:00", breakDurationMinutes: "60", gracePeriodMinutes: "10", weeklyOffDays: "Saturday,Sunday", applicableWorkModes: "WFO", effectiveFrom: new Date().toISOString().slice(0, 10) });
+  const [officeDraft, setOfficeDraft] = useState({ officeName: "", address: "", latitude: "", longitude: "", geofenceEnabled: true, geofenceRadiusMeters: 100 });
   const [workAssignment, setWorkAssignment] = useState({ workMode: "", shiftId: "", primaryOfficeId: "", effectiveFrom: new Date().toISOString().slice(0, 10), scheduleJson: "{}" });
 
   React.useEffect(() => {
@@ -912,14 +921,22 @@ export default function AddEmployee({ navigateTo }) {
 
   React.useEffect(() => {
     if (!tenantCode) return;
-    Promise.all([
-      api.get("/api/work-arrangements/policy"),
-      api.get("/api/work-arrangements/offices"),
-      api.get("/api/work-arrangements/shifts"),
-    ]).then(([policy, offices, shifts]) => setWorkSetup({
-      policy: policy.data?.data?.id ? policy.data.data : null,
-      offices: offices.data?.data || [], shifts: shifts.data?.data || [],
-    })).catch(() => setWorkSetup({ policy: null, offices: [], shifts: [] }));
+    let cancelled = false;
+    const loadWorkSetup = () => Promise.allSettled([
+        api.get("/api/work-arrangements/policy"),
+        api.get("/api/work-arrangements/offices"),
+        api.get("/api/work-arrangements/shifts"),
+      ]).then(([policyResult, officesResult, shiftsResult]) => {
+        if (cancelled) return;
+        const policy = policyResult.status === "fulfilled" ? policyResult.value.data?.data : null;
+        const offices = officesResult.status === "fulfilled" ? officesResult.value.data?.data : [];
+        const shifts = shiftsResult.status === "fulfilled" ? shiftsResult.value.data?.data : [];
+        setWorkSetup({ policy: policy?.id ? policy : null, offices: offices || [], shifts: shifts || [] });
+        setShiftSetupError(shiftsResult.status === "rejected" ? "We couldn't load this company's shifts. Refresh this page or check your connection." : "");
+      });
+    loadWorkSetup();
+    window.addEventListener("focus", loadWorkSetup);
+    return () => { cancelled = true; window.removeEventListener("focus", loadWorkSetup); };
   }, [tenantCode]);
 
   const [personal, setPersonal] = useState({
@@ -940,6 +957,56 @@ export default function AddEmployee({ navigateTo }) {
   });
 
   const handleMetaChange = (k,v) => setMeta(prev => ({...prev,[k]:v}));
+
+  const createOnboardingShift = async (event) => {
+    event.preventDefault();
+    setSavingShift(true);
+    setShiftFormError("");
+    try {
+      const response = await api.post("/api/work-arrangements/shifts", {
+        ...shiftDraft,
+        breakDurationMinutes: Number(shiftDraft.breakDurationMinutes || 0),
+        gracePeriodMinutes: Number(shiftDraft.gracePeriodMinutes || 0),
+        active: true,
+      });
+      const created = response.data?.data;
+      const refreshed = await api.get("/api/work-arrangements/shifts");
+      const shifts = refreshed.data?.data || [];
+      setWorkSetup((current) => ({ ...current, shifts }));
+      if (created?.id) setWorkAssignment((current) => ({ ...current, shiftId: String(created.id) }));
+      setShowShiftForm(false);
+      setShiftFormError("");
+    } catch (error) {
+      setShiftFormError(error?.response?.data?.message || "Could not save the shift. Check the shift code and times, then try again.");
+    } finally {
+      setSavingShift(false);
+    }
+  };
+
+  const createOnboardingOffice = async (event) => {
+    event.preventDefault();
+    setSavingOffice(true);
+    setOfficeFormError("");
+    try {
+      const response = await api.post("/api/work-arrangements/offices", {
+        ...officeDraft,
+        latitude: Number(officeDraft.latitude),
+        longitude: Number(officeDraft.longitude),
+        geofenceRadiusMeters: Number(officeDraft.geofenceRadiusMeters || 100),
+        geofenceRadiusOverride: false,
+        active: true,
+      });
+      const created = response.data?.data;
+      const refreshed = await api.get("/api/work-arrangements/offices");
+      setWorkSetup((current) => ({ ...current, offices: refreshed.data?.data || [] }));
+      if (created?.id) setWorkAssignment((current) => ({ ...current, primaryOfficeId: String(created.id) }));
+      setShowOfficeForm(false);
+    } catch (error) {
+      setOfficeFormError(error?.response?.data?.message || "Could not save the office. Check the address and coordinates, then try again.");
+    } finally {
+      setSavingOffice(false);
+    }
+  };
 
   // onCommit: NumInput calls this on every change.
   // We update only the ref — NO state update — so StepSalary does NOT re-render.
@@ -979,7 +1046,7 @@ export default function AddEmployee({ navigateTo }) {
     if (targetStep===5 && workSetup.policy) {
       if (!workAssignment.workMode) return "Select a work arrangement for this employee";
       if (!workAssignment.effectiveFrom) return "Select the assignment effective date";
-      if (["WFO", "HYBRID"].includes(workAssignment.workMode) && !workAssignment.primaryOfficeId)
+      if (["WFO", "HYBRID", "ROTATIONAL"].includes(workAssignment.workMode) && !workAssignment.primaryOfficeId)
         return "Select the employee's primary office";
       if (workAssignment.workMode !== "FLEXIBLE" && !workAssignment.shiftId)
         return "Select a company shift for this employee";
@@ -1050,7 +1117,7 @@ export default function AddEmployee({ navigateTo }) {
   const prev = () => { setError(""); setStep(s => Math.max(s-1, 1)); };
 
   const handleSubmit = async () => {
-    if (!tenantCode) { setError("Tenant code not found."); return; }
+        if (!tenantCode) { setError("Company Workspace Details Are Unavailable. Please Log In Again."); return; }
     const formError = validate(1) || (workSetup.policy ? validate(5) : null);
     if (formError) { setStep(validate(1) ? 1 : 5); setError(formError); return; }
     setSaving(true); setError(""); setLogs([]);
@@ -1097,7 +1164,7 @@ export default function AddEmployee({ navigateTo }) {
           if (!assignmentResponse.data?.success) throw new Error(assignmentResponse.data?.message || "Assignment was not saved");
           addLog("✅ Work arrangement and shift assigned");
         } catch (assignmentError) {
-          addLog(`�  Employee created, but the work assignment still needs attention: ${assignmentError.response?.data?.message || assignmentError.message}`, false);
+          addLog(`  Employee created, but the work assignment still needs attention: ${assignmentError.response?.data?.message || assignmentError.message}`, false);
         }
       }
 
@@ -1140,9 +1207,9 @@ export default function AddEmployee({ navigateTo }) {
             components: hasSalary ? components : [],
           });
           const sd = sr.data;
-          if (!sd.success) addLog(`�  Salary: ${sd.message||"error"}`, false);
+          if (!sd.success) addLog(`  Salary: ${sd.message||"error"}`, false);
           else addLog("✅ Salary saved");
-        } catch(e) { addLog(`�  Salary: ${e.message}`, false); }
+        } catch(e) { addLog(`  Salary: ${e.message}`, false); }
       } else { addLog("ℹ Salary skipped (no values entered)"); }
 
       // Bank
@@ -1152,9 +1219,9 @@ export default function AddEmployee({ navigateTo }) {
           const bb = {...bank}; delete bb.proofFile;
           const br = await api.post(`/api/bank/employee/${userId}`, bb);
           const bd = br.data;
-          if (!bd.success) addLog(`�  Bank: ${bd.message||"error"}`, false);
+          if (!bd.success) addLog(`  Bank: ${bd.message||"error"}`, false);
           else addLog("✅ Bank saved");
-        } catch(e) { addLog(`�  Bank: ${e.message}`, false); }
+        } catch(e) { addLog(`  Bank: ${e.message}`, false); }
       }
 
       if (bank.proofFile) {
@@ -1165,9 +1232,9 @@ export default function AddEmployee({ navigateTo }) {
           fd.append("proofDocumentType", bank.proofDocumentType||"CANCELLED_CHEQUE");
           const pr = await api.post(`/api/bank/employee/${userId}/upload-proof`, fd);
           const pd = pr.data;
-          if (!pd.success) addLog(`�  Proof: ${pd.message||"error"}`, false);
+          if (!pd.success) addLog(`  Proof: ${pd.message||"error"}`, false);
           else addLog("✅ Bank proof uploaded");
-        } catch(e) { addLog(`�  Proof: ${e.message}`, false); }
+        } catch(e) { addLog(`  Proof: ${e.message}`, false); }
       }
 
       // Documents
@@ -1180,9 +1247,9 @@ export default function AddEmployee({ navigateTo }) {
             fd.append("documentType", key);
             const dr = await api.post(`/api/documents/upload/${userId}`, fd);
             const dd = dr.data;
-            if (!dd.success) addLog(`�  ${key}: ${dd.message||"error"}`, false);
+            if (!dd.success) addLog(`  ${key}: ${dd.message||"error"}`, false);
             else addLog(`✅ ${key} uploaded`);
-          } catch(e) { addLog(`�  ${key}: ${e.message}`, false); }
+          } catch(e) { addLog(`  ${key}: ${e.message}`, false); }
         }
       }
 
@@ -1198,18 +1265,18 @@ export default function AddEmployee({ navigateTo }) {
 
   if (success) {
     return (
-      <div className="addEmp ae-success-page">
+      <div className="addemp ae-success-page">
         <div className="ae-success-card">
           <span className="ae-success-icon"><Check size={24}/></span>
-          <span className="ae-step-kicker">EMPLOYEE ONBOARDING</span>
-          <h2>{activationSent ? "Employee added successfully" : "Employee added; activation email pending"}</h2>
-          <p>The employee profile has been created. You can review the registration activity below.</p>
+          <span className="ae-step-kicker">Employee Onboarding</span>
+          <h2>{activationSent ? "Employee Added Successfully" : "Employee Added; Activation Email Pending"}</h2>
+          <p>The Employee Profile Has Been Created. You Can Review The Registration Activity Below.</p>
           <div className="ae-success-log">{logs.map((l,i) => (
             <div key={i} className={l.ok ? "is-ok" : "is-error"}><span>{l.ok ? "✓" : "!"}</span>{l.msg}</div>
           ))}</div>
           <div className="ae-success-actions">
-            <span>Returning to employees shortly…</span>
-            <button className="ae-action-button ae-action-primary" onClick={()=>navigateTo?.(employeeListPage)}>View employees <ArrowRight size={15}/></button>
+            <span>Returning To Employees Shortly…</span>
+            <button className="ae-action-button ae-action-primary" onClick={()=>navigateTo?.(employeeListPage)}>View Employees <ArrowRight size={15}/></button>
           </div>
         </div>
       </div>
@@ -1347,8 +1414,8 @@ export default function AddEmployee({ navigateTo }) {
         }
       `}</style>
 
-      <div className="addEmp">
-        <PageHeader title="Add New Employee" description="Enter employee details or scan documents to fill matching fields." meta={<Stepper steps={STEPS.map(s => ({ label: s.label }))} activeStep={step - 1} />} actions={<><Button variant="secondary" onClick={() => navigateTo?.(employeeListPage)}><ArrowLeft size={14}/> Back to employees</Button>{tenantCode && <Badge tone="primary">Tenant {tenantCode}</Badge>}</>} />
+      <div className="addemp">
+        <PageHeader title="Add New Employee" description="Enter employee details or scan documents to fill matching fields." meta={<Stepper steps={STEPS.map(s => ({ label: s.label }))} activeStep={step - 1} />} actions={<Button variant="secondary" onClick={() => navigateTo?.(employeeListPage)}><ArrowLeft size={14}/> Back To Employees</Button>} />
         
         
 
@@ -1360,7 +1427,7 @@ export default function AddEmployee({ navigateTo }) {
         {error && (
           <div role="alert" style={{ background:"#fff5f3", border:"1px solid #ffd1c6", borderRadius:11,
             padding:"11px 14px", fontSize:12, color:"#a43d29", fontWeight:600, marginBottom:14 }}>
-            �  {error}
+              {error}
           </div>
         )}
 
@@ -1380,14 +1447,46 @@ export default function AddEmployee({ navigateTo }) {
           {step===3 && <StepBank      data={bank} onChange={setBank} />}
           {step===4 && <StepDocuments data={docs} onChange={setDocs} />}
         {step===5 && workSetup.policy && <div className="ae-step-content">
-          <div className="ae-step-intro"><span className="ae-step-kicker">STEP 05 · WORK ARRANGEMENT</span><h3>Assign work arrangement & shift</h3><p>Choose from this company's configured policies. No default mode or shift is selected.</p></div>
+          <div className="ae-step-intro"><span className="ae-step-kicker">Step 05 · Work Arrangement</span><h3>Assign Work Arrangement & Shift</h3><p>Choose From This Company's Configured Policies. No Default Mode Or Shift Is Selected.</p></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16 }}>
-            <label>Work mode<select value={workAssignment.workMode} onChange={(e) => setWorkAssignment({ ...workAssignment, workMode: e.target.value, primaryOfficeId: ["WFO", "HYBRID"].includes(e.target.value) ? workAssignment.primaryOfficeId : "" })}><option value="">Select a work mode</option>{[["wfoEnabled","WFO"],["wfhEnabled","WFH"],["hybridEnabled","HYBRID"],["rotationalEnabled","ROTATIONAL"],["flexibleEnabled","FLEXIBLE"]].filter(([key]) => workSetup.policy[key]).map(([,mode]) => <option key={mode} value={mode}>{mode}</option>)}</select></label>
-            {workAssignment.workMode !== "FLEXIBLE" && <label>Shift<select value={workAssignment.shiftId} onChange={(e) => setWorkAssignment({ ...workAssignment, shiftId: e.target.value })}><option value="">Select a shift</option>{workSetup.shifts.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.shiftName} ({item.startTime?.slice(0,5)}–{item.endTime?.slice(0,5)})</option>)}</select></label>}
-            {["WFO", "HYBRID"].includes(workAssignment.workMode) && <label>Primary office<select value={workAssignment.primaryOfficeId} onChange={(e) => setWorkAssignment({ ...workAssignment, primaryOfficeId: e.target.value })}><option value="">Select an office</option>{workSetup.offices.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.officeName}</option>)}</select></label>}
-            <label>Effective from<input type="date" value={workAssignment.effectiveFrom} onChange={(e) => setWorkAssignment({ ...workAssignment, effectiveFrom: e.target.value })}/></label>
+            <label>Work Mode<select value={workAssignment.workMode} onChange={(e) => setWorkAssignment({ ...workAssignment, workMode: e.target.value, primaryOfficeId: ["WFO", "HYBRID", "ROTATIONAL"].includes(e.target.value) ? workAssignment.primaryOfficeId : "" })}><option value="">Select A Work Mode</option>{[["Wfoenabled","WFO"],["Wfhenabled","WFH"],["Hybridenabled","HYBRID"],["Rotationalenabled","ROTATIONAL"],["Flexibleenabled","FLEXIBLE"]].filter(([key]) => workSetup.policy[key]).map(([,mode]) => <option key={mode} value={mode}>{mode}</option>)}</select></label>
+            {workAssignment.workMode !== "FLEXIBLE" && <label>Shift<select value={workAssignment.shiftId} onChange={(e) => setWorkAssignment({ ...workAssignment, shiftId: e.target.value })}><option value="">Select A Shift</option>{workSetup.shifts.filter((item) => item.active === true).map((item) => <option key={item.id} value={item.id}>{item.shiftName} ({item.startTime?.slice(0,5)}–{item.endTime?.slice(0,5)})</option>)}</select></label>}
+            {["WFO", "HYBRID", "ROTATIONAL"].includes(workAssignment.workMode) && <label>Primary Office<select value={workAssignment.primaryOfficeId} onChange={(e) => setWorkAssignment({ ...workAssignment, primaryOfficeId: e.target.value })}><option value="">Select An Office</option>{workSetup.offices.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.officeName}</option>)}</select></label>}
+            <label>Effective From<input type="date" value={workAssignment.effectiveFrom} onChange={(e) => setWorkAssignment({ ...workAssignment, effectiveFrom: e.target.value })}/></label>
           </div>
-          {["HYBRID", "ROTATIONAL", "FLEXIBLE"].includes(workAssignment.workMode) && <label style={{ display: "block", marginTop: 16 }}>Schedule JSON<textarea rows={5} value={workAssignment.scheduleJson} onChange={(e) => setWorkAssignment({ ...workAssignment, scheduleJson: e.target.value })} style={{ width: "100%", marginTop: 6 }} /><small>Hybrid or rotational schedules use each day name and WFO, WFH, or OFF. Example: {`{"MONDAY":"WFO","TUESDAY":"WFO","WEDNESDAY":"WFH","THURSDAY":"WFH","FRIDAY":"WFO","SATURDAY":"OFF","SUNDAY":"OFF"}`}. Flexible schedules need checkInStart, checkInEnd, coreStart, and coreEnd.</small></label>}
+          {workAssignment.workMode !== "FLEXIBLE" && workSetup.shifts.filter((item) => item.active === true).length === 0 && <div role="status" style={{ marginTop: 16, padding: "14px 16px", border: "1px solid #fed7aa", borderRadius: 10, background: "#fff7ed", color: "#9a3412" }}>
+            <strong>{shiftSetupError ? "Company Shifts Couldn't Be Loaded" : "No Active Company Shifts Are Configured"}</strong>
+            <p style={{ margin: "5px 0 10px", fontSize: 13 }}>{shiftSetupError || "Create An Active Shift For This Company Here, Then Select It Above. Wfo Remains Available."}</p>
+            {!shiftSetupError && <button type="button" onClick={() => setShowShiftForm((open) => !open)} style={{ border: 0, borderRadius: 7, background: "#ea580c", color: "white", padding: "9px 13px", fontWeight: 700, cursor: "pointer" }}>{showShiftForm ? "Close Shift Setup" : "Add Company Shift Here"}</button>}
+            {showShiftForm && !shiftSetupError && <form onSubmit={createOnboardingShift} style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #fed7aa", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
+              <label>Shift Name<input required maxLength={120} value={shiftDraft.shiftName} onChange={(event) => setShiftDraft({ ...shiftDraft, shiftName: event.target.value })} placeholder="Day Shift" /></label>
+              <label>Shift Code<input required maxLength={40} value={shiftDraft.shiftCode} onChange={(event) => setShiftDraft({ ...shiftDraft, shiftCode: event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "") })} placeholder="Day" /></label>
+              <label>Start Time<input required type="time" value={shiftDraft.startTime} onChange={(event) => setShiftDraft({ ...shiftDraft, startTime: event.target.value })} /></label>
+              <label>End Time<input required type="time" value={shiftDraft.endTime} onChange={(event) => setShiftDraft({ ...shiftDraft, endTime: event.target.value })} /></label>
+              <label>Break (Minutes)<input type="number" min="0" value={shiftDraft.breakDurationMinutes} onChange={(event) => setShiftDraft({ ...shiftDraft, breakDurationMinutes: event.target.value })} /></label>
+              <label>Grace Period (Minutes)<input type="number" min="0" value={shiftDraft.gracePeriodMinutes} onChange={(event) => setShiftDraft({ ...shiftDraft, gracePeriodMinutes: event.target.value })} /></label>
+              <label>Weekly Off Days<input maxLength={80} value={shiftDraft.weeklyOffDays} onChange={(event) => setShiftDraft({ ...shiftDraft, weeklyOffDays: event.target.value })} placeholder="Saturday,Sunday" /></label>
+              <label>Applicable Work Modes<input maxLength={160} value={shiftDraft.applicableWorkModes} onChange={(event) => setShiftDraft({ ...shiftDraft, applicableWorkModes: event.target.value })} placeholder="Wfo,Hybrid" /></label>
+              <label>Effective From<input required type="date" value={shiftDraft.effectiveFrom} onChange={(event) => setShiftDraft({ ...shiftDraft, effectiveFrom: event.target.value })} /></label>
+              {shiftFormError && <p role="alert" style={{ gridColumn: "1 / -1", margin: 0, color: "#b91c1c", fontSize: 13 }}>{shiftFormError}</p>}
+              <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 10 }}><button type="submit" disabled={savingShift} style={{ border: 0, borderRadius: 7, background: "#ea580c", color: "white", padding: "10px 14px", fontWeight: 700, cursor: savingShift ? "wait" : "pointer" }}>{savingShift ? "Saving Shift…" : "Save And Select Shift"}</button><span style={{ fontSize: 12, color: "#9a3412" }}>This Creates An Active Company Shift And Selects It For This Employee.</span></div>
+            </form>}
+          </div>}
+          {["WFO", "HYBRID", "ROTATIONAL"].includes(workAssignment.workMode) && workSetup.offices.filter((item) => item.active === true).length === 0 && <div role="status" style={{ marginTop: 16, padding: "14px 16px", border: "1px solid #bfdbfe", borderRadius: 10, background: "#eff6ff", color: "#1e40af" }}>
+            <strong>No Active Primary Office Is Configured</strong>
+            <p style={{ margin: "5px 0 10px", fontSize: 13 }}>Wfo And Hybrid Assignments Need An Office. Add The Real Office Address And Coordinates Here So Attendance Location Checks Use The Right Place.</p>
+            <button type="button" onClick={() => setShowOfficeForm((open) => !open)} style={{ border: 0, borderRadius: 7, background: "#2563eb", color: "white", padding: "9px 13px", fontWeight: 700, cursor: "pointer" }}>{showOfficeForm ? "Close Office Setup" : "Add Primary Office Here"}</button>
+            {showOfficeForm && <form onSubmit={createOnboardingOffice} style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #bfdbfe", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
+              <label>Office Name<input required maxLength={160} value={officeDraft.officeName} onChange={(event) => setOfficeDraft({ ...officeDraft, officeName: event.target.value })} placeholder="Main Office" /></label>
+              <label style={{ gridColumn: "Span 2" }}>Address<input required value={officeDraft.address} onChange={(event) => setOfficeDraft({ ...officeDraft, address: event.target.value })} placeholder="Full Office Address" /></label>
+              <label>Latitude<input required type="number" min="-90" max="90" step="any" value={officeDraft.latitude} onChange={(event) => setOfficeDraft({ ...officeDraft, latitude: event.target.value })} /></label>
+              <label>Longitude<input required type="number" min="-180" max="180" step="any" value={officeDraft.longitude} onChange={(event) => setOfficeDraft({ ...officeDraft, longitude: event.target.value })} /></label>
+              <label>Geo-Fence Radius (Metres)<input required type="number" min="1" value={officeDraft.geofenceRadiusMeters} onChange={(event) => setOfficeDraft({ ...officeDraft, geofenceRadiusMeters: event.target.value })} /></label>
+              {officeFormError && <p role="alert" style={{ gridColumn: "1 / -1", margin: 0, color: "#b91c1c", fontSize: 13 }}>{officeFormError}</p>}
+              <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 10 }}><button type="submit" disabled={savingOffice} style={{ border: 0, borderRadius: 7, background: "#2563eb", color: "white", padding: "10px 14px", fontWeight: 700, cursor: savingOffice ? "wait" : "pointer" }}>{savingOffice ? "Saving Office…" : "Save And Select Office"}</button><span style={{ fontSize: 12, color: "#1e40af" }}>Use The Company's Actual Coordinates. Geo-Fencing Is Enabled For This Office.</span></div>
+            </form>}
+          </div>}
+          {["HYBRID", "ROTATIONAL", "FLEXIBLE"].includes(workAssignment.workMode) && <label style={{ display: "block", marginTop: 16 }}>Schedule Json<textarea rows={5} value={workAssignment.scheduleJson} onChange={(e) => setWorkAssignment({ ...workAssignment, scheduleJson: e.target.value })} style={{ width: "100%", marginTop: 6 }} /><small>Hybrid uses weekday mode entries. Rotational repeats weekly entries with active shift IDs. Hybrid example: {`{"MONDAY":"WFO","TUESDAY":"WFO","WEDNESDAY":"WFH","THURSDAY":"WFH","FRIDAY":"WFO","SATURDAY":"OFF","SUNDAY":"OFF"}`}. Flexible schedules need checkInStart, checkInEnd, coreStart, and coreEnd.</small></label>}
         </div>}
         {step===6 && <StepReview    personal={personal} salary={salaryDisplay} meta={meta} bank={bank} docs={docs} />}
         </div>
@@ -1398,14 +1497,14 @@ export default function AddEmployee({ navigateTo }) {
             <ArrowLeft size={15}/> Previous step
           </button>
           <div className="ae-actions-right">
-            {step > 1 && step < STEPS.length && !((step === 5) && workSetup.policy) && <button className="ae-action-button ae-action-secondary" onClick={next} disabled={saving}>Skip optional step</button>}
+            {step > 1 && Step < STEPS.length && !((step === 5) && workSetup.policy) && <button className="ae-action-button ae-action-secondary" onClick={next} disabled={saving}>Skip Optional Step</button>}
             {step < STEPS.length ? (
               <button className="ae-action-button ae-action-primary" onClick={next} disabled={saving}>
-                {step===4 ? "Review details" : "Next step"} <ArrowRight size={15}/>
+                {step===4 ? "Review Details" : "Next Step"} <ArrowRight size={15}/>
               </button>
             ) : (
               <button className="ae-action-button ae-action-primary ae-action-submit" onClick={handleSubmit} disabled={saving}>
-                {saving ? "Submitting…" : "Submit employee"} {saving ? <span className="ae-spinner"/> : <Check size={15}/>}
+                {saving ? "Submitting…" : "Submit Employee"} {saving ? <span className="ae-spinner"/> : <Check size={15}/>}
               </button>
             )}
           </div>
@@ -1414,7 +1513,7 @@ export default function AddEmployee({ navigateTo }) {
         {saving && logs.length > 0 && (
           <div style={{ marginTop:16, background:"#0f172a", borderRadius:12, padding:"12px 16px" }}>
             <p style={{ fontSize:10, fontWeight:700, color:"#64748b",
-              textTransform:"uppercase", letterSpacing:"0.07em", margin:"0 0 8px" }}>
+              textTransform:"uppercase", letterSpacing:"0.07Em", margin:"0 0 8px" }}>
               Submission Progress
             </p>
             {logs.map((l,i) => (

@@ -39,7 +39,7 @@ function Avatar({ src, name }) {
   useEffect(() => { setErr(false); }, [src]);
   const initials = (name||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
   if (src && !err) return <img src={src} alt={name||"Profile"} style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}} onError={()=>setErr(true)} />;
-  return <div style={{width:"100%",height:"100%",display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,rgba(255,107,53,.18),rgba(0,194,168,.18))",color:"#FF6B35",fontFamily:"'Sora',sans-serif",fontWeight:800,fontSize:22}}>{initials}</div>;
+  return <div style={{width:"100%",height:"100%",display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,rgba(255,107,53,.18),rgba(0,194,168,.18))",color:"#ff6b35",fontFamily:"'Sora',sans-serif",fontWeight:800,fontSize:22}}>{initials}</div>;
 }
 
 export default function EmployeeDashboard({ navigateTo }) {
@@ -143,7 +143,7 @@ export default function EmployeeDashboard({ navigateTo }) {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Remove your profile photo?")) return;
+    if (!window.confirm("Remove Your Profile Photo?")) return;
     setUploading(true);
     try {
       const res = await api.delete("/api/users/me/photo");
@@ -295,9 +295,9 @@ export default function EmployeeDashboard({ navigateTo }) {
 
   const FeedbackBanner = () => uploadMsg.text ? (
     <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",borderRadius:10,fontSize:13,width:"100%",
-      background:uploadMsg.type==="success"?"#ECFDF5":"#FEF2F2",
-      border:`1px solid ${uploadMsg.type==="success"?"#A7F3D0":"#FECACA"}`,
-      color:uploadMsg.type==="success"?"#065F46":"#991B1B"}}>
+      background:uploadMsg.type==="success"?"#ecfdf5":"#fef2f2",
+      border:`1px solid ${uploadMsg.type==="success"?"#a7f3d0":"#fecaca"}`,
+      color:uploadMsg.type==="success"?"#065f46":"#991b1b"}}>
       {uploadMsg.type==="success"?<Check size={14}/>:<X size={14}/>}{uploadMsg.text}
     </div>
   ) : null;
@@ -317,7 +317,7 @@ export default function EmployeeDashboard({ navigateTo }) {
 
       {/* ── PHOTO MODAL ── */}
       {showModal && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}>
+        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}>
           <div style={{background:"#fff",borderRadius:20,maxWidth:400,width:"100%",padding:24,boxShadow:"0 20px 60px rgba(0,0,0,.2)"}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
               <span className="fd" style={{fontSize:16,fontWeight:800,color:T.navy}}>Profile Photo</span>
@@ -327,8 +327,8 @@ export default function EmployeeDashboard({ navigateTo }) {
               <div style={{width:120,height:120,borderRadius:"50%",overflow:"hidden",border:`4px solid ${T.border}`,position:"relative",flexShrink:0}}>
                 <Avatar key={`modal-${photoKey}`} src={photoUrl} name={displayName}/>
                 {uploading && (
-                  <div style={{position:"absolute",inset:0,background:"rgba(0,0,0,.6)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:6}}>
-                    <div style={{width:24,height:24,borderRadius:"50%",border:"2px solid #fff",borderTopColor:"transparent",animation:"spin 0.8s linear infinite"}}/>
+                  <div style={{position:"absolute",inset:0,background:"Rgba(0,0,0,.6)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:6}}>
+                    <div style={{width:24,height:24,borderRadius:"50%",border:"2px solid #fff",borderTopColor:"transparent",animation:"Spin 0.8S Linear Infinite"}}/>
                     <span style={{color:"#fff",fontSize:11,fontWeight:600}}>Uploading…</span>
                   </div>
                 )}
@@ -345,13 +345,13 @@ export default function EmployeeDashboard({ navigateTo }) {
                 {photoUrl && !uploading && (
                   <button
                     onClick={handleDelete}
-                    style={{padding:"10px 14px",background:"#FEE2E2",color:"#DC2626",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"inherit",fontSize:13}}
+                    style={{padding:"10px 14px",background:"#fee2e2",color:"#dc2626",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"inherit",fontSize:13}}
                   >
                     <X size={14}/> Remove
                   </button>
                 )}
               </div>
-              <p style={{fontSize:11,color:"#9ca3af",margin:0}}>JPG, PNG or GIF · Max 5 MB</p>
+              <p style={{fontSize:11,color:"#9ca3af",margin:0}}>JPG, PNG Or Gif · Max 5 Mb</p>
               <FeedbackBanner/>
             </div>
           </div>
@@ -369,7 +369,7 @@ export default function EmployeeDashboard({ navigateTo }) {
               <div className="cam-overlay"><Camera size={16} color="#fff"/></div>
             </div>
             <div>
-              <p style={{fontSize:10,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".1em",marginBottom:2}}>Welcome back</p>
+              <p style={{fontSize:10,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".1em",marginBottom:2}}>Welcome Back</p>
               <h2 className="fd" style={{fontSize:20,fontWeight:900,color:T.navy,margin:0}}>{displayName}</h2>
               <p style={{fontSize:12,color:"#64748b",marginTop:2}}>
                 {employeeRole||"Employee"}
@@ -379,10 +379,10 @@ export default function EmployeeDashboard({ navigateTo }) {
           </div>
 
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:14}} className="edb-mini-grid">
-            <div style={{background:"#F8FAFF",border:`1.5px solid ${T.border}`,borderRadius:12,padding:"10px 12px"}}>
+            <div style={{background:"#f8faff",border:`1.5px solid ${T.border}`,borderRadius:12,padding:"10px 12px"}}>
               <p style={{fontSize:10,color:"#64748b",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em"}}>{month}/{year} Attendance</p>
               <p className="fd" style={{fontSize:20,fontWeight:900,color:T.navy}}>{stats.attendancePct!=null?`${stats.attendancePct}%`:"—"}</p>
-              <p style={{fontSize:10,color:T.teal,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Activity size={10}/> Monthly avg</p>
+              <p style={{fontSize:10,color:T.teal,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Activity size={10}/> Monthly Avg</p>
             </div>
             <div
               onClick={()=>navigateTo&&navigateTo("em_leave")}
@@ -391,17 +391,17 @@ export default function EmployeeDashboard({ navigateTo }) {
               <p style={{fontSize:10,color:"#64748b",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em"}}>Leave Balance</p>
               <p className="fd" style={{fontSize:20,fontWeight:900,color:T.navy}}>{stats.remainingDays}</p>
               <p style={{fontSize:10,color:"#64748b",marginTop:2,display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}>
-                <Calendar size={10}/>{stats.remainingDays == null ? "Balance unavailable" : `${stats.usedLeaveDays} used · ${stats.remainingDays} of ${stats.totalEntitlement} left`}
+                <Calendar size={10}/>{stats.remainingDays == null ? "Balance Unavailable" : `${stats.usedLeaveDays} used · ${stats.remainingDays} of ${stats.totalEntitlement} left`}
                 {stats.pendingLeaves>0&&` · ${stats.pendingLeaves} pending`}
               </p>
             </div>
           </div>
 
           <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-            <span className="edb-stat-chip" style={{background:"#EBF8FF",color:"#0369A1",borderColor:"#BAE6FD"}}><Clock size={10}/> Today: {stats.todayStatus||"—"}</span>
-            <span className="edb-stat-chip" style={{background:"#ECFDF5",color:"#065F46",borderColor:"#A7F3D0"}}><TrendingUp size={10}/> {stats.performanceStatus||"Good"}</span>
+            <span className="edb-stat-chip" style={{background:"#ebf8ff",color:"#0369a1",borderColor:"#bae6fd"}}><Clock size={10}/> Today: {stats.todayStatus||"—"}</span>
+            <span className="edb-stat-chip" style={{background:"#ecfdf5",color:"#065f46",borderColor:"#a7f3d0"}}><TrendingUp size={10}/> {stats.performanceStatus||"Good"}</span>
             {stats.pendingLeaves>0&&(
-              <span className="edb-stat-chip" style={{background:"#FFFBEB",color:"#92400E",borderColor:"#FDE68A"}}>
+              <span className="edb-stat-chip" style={{background:"#fffbeb",color:"#92400e",borderColor:"#fde68a"}}>
                 <Calendar size={10}/> {stats.pendingLeaves} leave{stats.pendingLeaves>1?"s":""} pending
               </span>
             )}
@@ -427,10 +427,10 @@ export default function EmployeeDashboard({ navigateTo }) {
                     <div style={{display:"inline-flex",alignItems:"center",gap:4,padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700,background:pwdBadgeBg,color:pwdBadgeColor,border:`1px solid ${pwdBorderClr}`}}>
                       {pwdUsed} / {pwdLimit} this month
                     </div>
-                    {pwdLimitHit&&<span style={{fontSize:10,color:"#dc2626",fontWeight:600}}>Limit reached</span>}
+                    {pwdLimitHit&&<span style={{fontSize:10,color:"#dc2626",fontWeight:600}}>Limit Reached</span>}
                   </div>
                 ) : (
-                  <p style={{fontSize:10,color:"#94a3b8",margin:"3px 0 0"}}>Max 2 changes/month</p>
+                  <p style={{fontSize:10,color:"#94a3b8",margin:"3px 0 0"}}>Max 2 Changes/Month</p>
                 )}
               </div>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>

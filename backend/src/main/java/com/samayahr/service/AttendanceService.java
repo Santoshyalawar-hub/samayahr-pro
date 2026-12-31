@@ -22,7 +22,6 @@ import com.samayahr.dto.request.LeaveRequest;
 import com.samayahr.dto.request.TimesheetRequest;
 import com.samayahr.dto.response.AttendanceResponse;
 import com.samayahr.entity.AttendanceSession;
-import com.samayahr.entity.AttendanceLocationUpdate;
 import com.samayahr.entity.Break;
 import com.samayahr.entity.CorrectionRequest;
 import com.samayahr.entity.Leave;
@@ -31,6 +30,7 @@ import com.samayahr.entity.User;
 import com.samayahr.entity.EmployeeWorkAssignment;
 import com.samayahr.entity.OfficeLocation;
 import com.samayahr.entity.TenantWorkPolicy;
+import com.samayahr.entity.EmployeeTemporaryWorkLocation;
 import com.samayahr.entity.CompanyHoliday;
 import com.samayahr.repository.AttendanceSessionRepository;
 import com.samayahr.repository.BreakRepository;
@@ -44,6 +44,7 @@ import com.samayahr.repository.TenantWorkPolicyRepository;
 import com.samayahr.repository.CompanyShiftRepository;
 import com.samayahr.repository.CompanyHolidayRepository;
 import com.samayahr.repository.AttendanceLocationUpdateRepository;
+import com.samayahr.repository.EmployeeTemporaryWorkLocationRepository;
 
 @Service
 public class AttendanceService {
@@ -61,6 +62,7 @@ public class AttendanceService {
     @Autowired private CompanyShiftRepository companyShiftRepository;
     @Autowired private CompanyHolidayRepository companyHolidayRepository;
     @Autowired private AttendanceLocationUpdateRepository locationUpdateRepository;
+    @Autowired private EmployeeTemporaryWorkLocationRepository temporaryWorkLocationRepository;
 
     private static final int MAX_WORK_SECONDS           = 9 * 60 * 60; // 9 h
     private static final int HALF_DAY_THRESHOLD_SECONDS = 4 * 60 * 60; // 4 h
@@ -100,7 +102,9 @@ public class AttendanceService {
 
     @Transactional
     public AttendanceSession startWork(Long employeeId, Double latitude, Double longitude, Double accuracyMeters) {
-        User employee = validateEmployeeAccess(employeeId);
+        validateEmployeeAccess(employeeId);
+        User employee = userRepository.findByIdAndDeletedAtIsNullForUpdate(employeeId)
+                .orElseThrow(() -> new IllegalArgumentException("Employee not found"));
         LocalDate today = LocalDate.now();
 
         attendanceSessionRepository.findActiveSessionByEmployeeId(employeeId).ifPresent(active -> {
@@ -134,37 +138,62 @@ public class AttendanceService {
         if (!safeGetApprovedLeaves(employeeId, today, today).isEmpty())
             throw new IllegalStateException("You have approved leave for today. Contact HR if this is incorrect.");
         effectiveAssignments.stream().findFirst().ifPresent(assignment -> applyAssignmentAndCheckLocation(
-                        session, employee, assignment, today, latitude, longitude, accuracyMeters));
+                        session, employee, assignment, today));
         if (workPolicyRepository.findByTenantCodeAndCompanyId(employee.getTenantCode(), employee.getCompanyId()).isPresent()
                 && effectiveAssignments.isEmpty()) {
             throw new IllegalStateException("Your work arrangement has not been assigned. Contact your HR team before checking in.");
+        }
+        if (userService.getCurrentUser().getRole() == User.Role.EMPLOYEE) {
+            double distance = validateEmployeeAttendanceLocation(employee, session.getOfficeId(), session.getWorkMode(), today, latitude, longitude, accuracyMeters);
+            boolean locationWasRequired = distance >= 0;
+            if (locationWasRequired) {
+            session.setCheckInLatitude(BigDecimal.valueOf(latitude));
+            session.setCheckInLongitude(BigDecimal.valueOf(longitude));
+            session.setCheckInAccuracyMeters(BigDecimal.valueOf(accuracyMeters));
+            session.setCheckInDistanceMeters(BigDecimal.valueOf(distance));
+            }
         }
 
         return attendanceSessionRepository.save(session);
     }
 
     private void applyAssignmentAndCheckLocation(AttendanceSession session, User employee,
-            EmployeeWorkAssignment assignment, LocalDate date, Double latitude, Double longitude, Double accuracyMeters) {
+            EmployeeWorkAssignment assignment, LocalDate date) {
         String mode = assignment.getWorkMode();
+        Long dailyShiftId = assignment.getShiftId();
         if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) {
             try {
                 com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
                         .readTree(assignment.getScheduleJson() == null ? "{}" : assignment.getScheduleJson());
-                String dailyMode = schedule.path(date.getDayOfWeek().name()).asText("");
+                com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+                String dailyMode;
+                if (rotation.isArray() && !rotation.isEmpty()) {
+                    LocalDate anchor = schedule.hasNonNull("anchorDate")
+                            ? LocalDate.parse(schedule.path("anchorDate").asText()) : assignment.getEffectiveFrom();
+                    long weeks = java.time.temporal.ChronoUnit.WEEKS.between(anchor, date);
+                    com.fasterxml.jackson.databind.JsonNode entry = rotation.get(WorkArrangementService.weeklyRotationIndex(anchor, date, rotation.size()));
+                    dailyMode = entry.isObject() ? entry.path("workMode").asText(entry.path("mode").asText(""))
+                            : entry.asText("");
+                    if (entry.hasNonNull("shiftId")) dailyShiftId = entry.path("shiftId").asLong();
+                } else {
+                    com.fasterxml.jackson.databind.JsonNode day = schedule.path(date.getDayOfWeek().name());
+                    dailyMode = day.isObject() ? day.path("workMode").asText(day.path("mode").asText("")) : day.asText("");
+                    if (day.isObject() && day.hasNonNull("shiftId")) dailyShiftId = day.path("shiftId").asLong();
+                }
                 if (dailyMode.isBlank()) dailyMode = schedule.path("workMode").asText("");
                 if (dailyMode.isBlank())
                     throw new IllegalStateException("Your daily work mode is missing from the assigned schedule.");
                 mode = dailyMode.toUpperCase(java.util.Locale.ROOT);
-            } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            } catch (Exception ex) {
                 throw new IllegalStateException("The assigned work schedule is invalid. Ask HR to correct it.");
             }
         }
         session.setWorkAssignmentId(assignment.getId());
         session.setWorkMode(mode);
-        session.setShiftId(assignment.getShiftId());
+        session.setShiftId(dailyShiftId);
         session.setOfficeId(assignment.getPrimaryOfficeId());
-        if (assignment.getShiftId() != null) companyShiftRepository
-                .findByIdAndTenantCodeAndCompanyId(assignment.getShiftId(), employee.getTenantCode(), employee.getCompanyId())
+        if (dailyShiftId != null) companyShiftRepository
+                .findByIdAndTenantCodeAndCompanyId(dailyShiftId, employee.getTenantCode(), employee.getCompanyId())
                 .ifPresent(shift -> {
                     session.setScheduledShiftStart(shift.getStartTime());
                     session.setScheduledShiftEnd(shift.getEndTime());
@@ -172,32 +201,75 @@ public class AttendanceService {
                     session.setShiftBreakDurationMinutes(shift.getBreakDurationMinutes());
                 });
         if ("FLEXIBLE".equals(mode)) applyFlexiblePolicy(session, assignment, date);
-        if (!"WFO".equals(mode)) return;
-        if (assignment.getPrimaryOfficeId() == null)
-            throw new IllegalStateException("Your office assignment is incomplete. Contact your HR team.");
+    }
+
+    /** Enforces company geofencing only for an authenticated employee performing their own attendance action. */
+    double validateEmployeeAttendanceLocation(User employee, Long preferredOfficeId, String effectiveWorkMode,
+            Double latitude, Double longitude, Double accuracyMeters) {
+        return validateEmployeeAttendanceLocation(employee, preferredOfficeId, effectiveWorkMode,
+                LocalDate.now(), latitude, longitude, accuracyMeters);
+    }
+
+    double validateEmployeeAttendanceLocation(User employee, Long preferredOfficeId, String effectiveWorkMode,
+            LocalDate date, Double latitude, Double longitude, Double accuracyMeters) {
+        User actor = userService.getCurrentUser();
+        if (actor.getRole() != User.Role.EMPLOYEE) return 0d;
+        if (!java.util.Objects.equals(actor.getId(), employee.getId()))
+            throw new org.springframework.security.access.AccessDeniedException("Employees can update only their own attendance.");
+        TenantWorkPolicy policy = workPolicyRepository.findByTenantCodeAndCompanyId(
+                employee.getTenantCode(), employee.getCompanyId()).orElse(null);
+        if (policy == null || !policy.isGeofenceEnabled()) return -1d;
+        EmployeeTemporaryWorkLocation temporaryLocation = temporaryWorkLocationRepository
+                .findFirstByTenantCodeAndCompanyIdAndEmployeeIdAndEffectiveFromLessThanEqualAndEffectiveToGreaterThanEqualOrderByEffectiveFromDesc(
+                        employee.getTenantCode(), employee.getCompanyId(), employee.getId(), date, date)
+                .orElse(null);
+        if (temporaryLocation != null) {
+            if (temporaryLocation.getLatitude() == null || temporaryLocation.getLongitude() == null
+                    || temporaryLocation.getRadiusMeters() == null || temporaryLocation.getRadiusMeters() < 1)
+                throw new IllegalStateException("Your approved temporary work location is missing valid coordinates or radius. Ask your administrator to correct it.");
+            double distance = validateCoordinates(latitude, longitude, accuracyMeters,
+                    "Location is required for your approved temporary work location. Allow GPS and try again.");
+            double tempDistance = haversineMeters(latitude, longitude,
+                    temporaryLocation.getLatitude().doubleValue(), temporaryLocation.getLongitude().doubleValue());
+            if (tempDistance > temporaryLocation.getRadiusMeters())
+                throw new org.springframework.security.access.AccessDeniedException("You are outside your approved temporary work location radius. Move within "
+                        + temporaryLocation.getRadiusMeters() + " meters and retry.");
+            return tempDistance;
+        }
+        if (!requiresOfficeGeofence(effectiveWorkMode)) return -1d;
+        if (preferredOfficeId == null)
+            throw new IllegalStateException("Your assigned office is missing. Ask your administrator to update your work arrangement.");
         OfficeLocation office = officeLocationRepository.findByIdAndTenantCodeAndCompanyId(
-                assignment.getPrimaryOfficeId(), employee.getTenantCode(), employee.getCompanyId())
+                preferredOfficeId, employee.getTenantCode(), employee.getCompanyId())
                 .filter(OfficeLocation::isActive)
-                .orElseThrow(() -> new IllegalStateException("Your assigned office is unavailable. Contact HR."));
-        if (latitude == null || longitude == null || accuracyMeters == null)
-            throw new IllegalArgumentException("Location is required to check in for your office work day.");
-        if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
-                || !Double.isFinite(latitude) || !Double.isFinite(longitude)
-                || !Double.isFinite(accuracyMeters) || accuracyMeters < 0 || accuracyMeters > 100)
-            throw new IllegalArgumentException("Location coordinates or accuracy are invalid.");
+                .orElseThrow(() -> new IllegalStateException("Your assigned office is unavailable. Ask your administrator to update your work arrangement."));
+        if (!office.isGeofenceEnabled()) return -1d;
+        if (office.getLatitude() == null || office.getLongitude() == null)
+            throw new IllegalStateException("Your assigned office is missing geo-fencing coordinates. Ask your administrator to update the office.");
+        validateCoordinates(latitude, longitude, accuracyMeters,
+                "Location is required because your company requires geofenced attendance. Allow GPS and try again.");
         double distance = haversineMeters(latitude, longitude,
                 office.getLatitude().doubleValue(), office.getLongitude().doubleValue());
         int radius = office.isGeofenceRadiusOverride() && office.getGeofenceRadiusMeters() != null
-                ? office.getGeofenceRadiusMeters()
-                : workPolicyRepository.findByTenantCodeAndCompanyId(employee.getTenantCode(), employee.getCompanyId())
-                        .map(TenantWorkPolicy::getDefaultGeofenceRadiusMeters).orElse(100);
+                ? office.getGeofenceRadiusMeters() : (policy.getDefaultGeofenceRadiusMeters() == null ? 100 : policy.getDefaultGeofenceRadiusMeters());
         if (distance > radius)
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "You are outside the permitted office check-in area.");
-        session.setCheckInLatitude(BigDecimal.valueOf(latitude));
-        session.setCheckInLongitude(BigDecimal.valueOf(longitude));
-        session.setCheckInAccuracyMeters(BigDecimal.valueOf(accuracyMeters));
-        session.setCheckInDistanceMeters(BigDecimal.valueOf(distance));
+            throw new org.springframework.security.access.AccessDeniedException("You are outside your assigned office geofence. Move within " + radius + " meters and retry.");
+        return distance;
+    }
+
+    private double validateCoordinates(Double latitude, Double longitude, Double accuracyMeters, String missingMessage) {
+        if (latitude == null || longitude == null || accuracyMeters == null) throw new IllegalArgumentException(missingMessage);
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude) || !Double.isFinite(accuracyMeters)
+                || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
+                || accuracyMeters < 0 || accuracyMeters > 100)
+            throw new IllegalArgumentException("GPS coordinates are invalid or too inaccurate (maximum accuracy error is 100 meters). Please retry your location.");
+        return 0d;
+    }
+
+    private boolean requiresOfficeGeofence(String effectiveWorkMode) {
+        if (effectiveWorkMode == null || effectiveWorkMode.isBlank()) return true;
+        String mode = effectiveWorkMode.trim().toUpperCase(java.util.Locale.ROOT);
+        return !"WFH".equals(mode) && !"OFF".equals(mode);
     }
 
     private void applyFlexiblePolicy(AttendanceSession session, EmployeeWorkAssignment assignment, LocalDate date) {
@@ -237,16 +309,17 @@ public class AttendanceService {
 
     @Transactional
     public void startBreak(Long employeeId) {
-        validateEmployeeAccess(employeeId);
-        AttendanceSession session = getActiveTodaySession(employeeId);
+        startBreak(employeeId, null, null, null);
+    }
 
-        if (session.getStatus() == AttendanceSession.AttendanceStatus.ON_BREAK)
-            throw new RuntimeException("You are already on break");
+    @Transactional
+    public void startBreak(Long employeeId, Double latitude, Double longitude, Double accuracyMeters) {
+        User employee = validateEmployeeAccess(employeeId);
+        AttendanceSession session = getLockedActiveTodaySession(employeeId);
 
-        if (session.getStatus() == AttendanceSession.AttendanceStatus.COMPLETED
-                || session.getStatus() == AttendanceSession.AttendanceStatus.PRESENT
-                || session.getStatus() == AttendanceSession.AttendanceStatus.HALF_DAY)
-            throw new RuntimeException("Cannot start break after work has ended");
+        if (session.getStatus() != AttendanceSession.AttendanceStatus.WORKING)
+            throw new IllegalStateException("Break can start only while your attendance session is working.");
+        validateEmployeeAttendanceLocation(employee, session.getOfficeId(), session.getWorkMode(), session.getStartTime().toLocalDate(), latitude, longitude, accuracyMeters);
 
         if (performAutoSubmitIfExceeded(session))
             throw new RuntimeException(
@@ -263,8 +336,16 @@ public class AttendanceService {
 
     @Transactional
     public void resumeWork(Long employeeId) {
-        validateEmployeeAccess(employeeId);
-        AttendanceSession session = getActiveTodaySession(employeeId);
+        resumeWork(employeeId, null, null, null);
+    }
+
+    @Transactional
+    public void resumeWork(Long employeeId, Double latitude, Double longitude, Double accuracyMeters) {
+        User employee = validateEmployeeAccess(employeeId);
+        AttendanceSession session = getLockedActiveTodaySession(employeeId);
+        if (session.getStatus() != AttendanceSession.AttendanceStatus.ON_BREAK)
+            throw new IllegalStateException("Work can resume only while you are on an active break.");
+        validateEmployeeAttendanceLocation(employee, session.getOfficeId(), session.getWorkMode(), session.getStartTime().toLocalDate(), latitude, longitude, accuracyMeters);
 
         Break breakEntry = breakRepository
                 .findActiveBreakBySessionId(session.getId())
@@ -291,20 +372,16 @@ public class AttendanceService {
 
     @Transactional
     public AttendanceSession endWork(Long employeeId, Double latitude, Double longitude, Double accuracyMeters) {
-        validateEmployeeAccess(employeeId);
-        AttendanceSession session = getActiveTodaySession(employeeId);
-        User employee = userRepository.findByIdAndDeletedAtIsNull(employeeId)
-                .orElseThrow(() -> new IllegalArgumentException("Employee not found"));
-        TenantWorkPolicy policy = workPolicyRepository.findByTenantCodeAndCompanyId(
-                employee.getTenantCode(), employee.getCompanyId()).orElse(null);
-        if ("WFO".equals(session.getWorkMode()) && policy != null && policy.isVerifyCheckOutLocation()) {
-            double[] values = validateOfficeLocation(employee, session, latitude, longitude, accuracyMeters);
-            if (values[1] != 1d) throw new org.springframework.security.access.AccessDeniedException(
-                    "You are outside the permitted office check-out area.");
+        User employee = validateEmployeeAccess(employeeId);
+        AttendanceSession session = getLockedActiveTodaySession(employeeId);
+        if (session.getStatus() != AttendanceSession.AttendanceStatus.WORKING)
+            throw new IllegalStateException("Clock out is allowed only while your attendance session is working. Resume your break first.");
+        double checkOutDistance = validateEmployeeAttendanceLocation(employee, session.getOfficeId(), session.getWorkMode(), session.getStartTime().toLocalDate(), latitude, longitude, accuracyMeters);
+        if (userService.getCurrentUser().getRole() == User.Role.EMPLOYEE && checkOutDistance >= 0) {
             session.setCheckOutLatitude(BigDecimal.valueOf(latitude));
             session.setCheckOutLongitude(BigDecimal.valueOf(longitude));
             session.setCheckOutAccuracyMeters(BigDecimal.valueOf(accuracyMeters));
-            session.setCheckOutDistanceMeters(BigDecimal.valueOf(values[0]));
+            session.setCheckOutDistanceMeters(BigDecimal.valueOf(checkOutDistance));
         }
 
         // Close any open break
@@ -349,49 +426,8 @@ public class AttendanceService {
 
     @Transactional
     public Map<String, Object> recordLocationUpdate(Long employeeId, Double latitude, Double longitude, Double accuracyMeters) {
-        User employee = validateEmployeeAccess(employeeId);
-        AttendanceSession session = getActiveTodaySession(employeeId);
-        TenantWorkPolicy policy = workPolicyRepository.findByTenantCodeAndCompanyId(employee.getTenantCode(), employee.getCompanyId())
-                .orElseThrow(() -> new IllegalStateException("Location tracking policy is unavailable"));
-        if (!policy.isContinuousLocationEnabled() || !"WFO".equals(session.getWorkMode()))
-            throw new org.springframework.security.access.AccessDeniedException("Location tracking is not enabled for this work session");
-        double[] values = validateOfficeLocation(employee, session, latitude, longitude, accuracyMeters);
-        LocalDateTime now = LocalDateTime.now();
-        Optional<AttendanceLocationUpdate> latest = locationUpdateRepository.findTopBySessionIdOrderByRecordedAtDesc(session.getId());
-        int interval = policy.getLocationUpdateIntervalSeconds() == null ? 30 : policy.getLocationUpdateIntervalSeconds();
-        if (latest.isPresent() && ChronoUnit.SECONDS.between(latest.get().getRecordedAt(), now) < interval)
-            return Map.of("accepted", false, "insideGeofence", values[1] == 1d, "distanceMeters", values[0]);
-        boolean inside = values[1] == 1d;
-        boolean save = latest.isEmpty() || latest.get().isInsideGeofence() != inside
-                || haversineMeters(latest.get().getLatitude().doubleValue(), latest.get().getLongitude().doubleValue(), latitude, longitude) >= 50;
-        if (save) {
-            AttendanceLocationUpdate update = new AttendanceLocationUpdate();
-            update.setSessionId(session.getId()); update.setEmployeeId(employeeId);
-            update.setTenantCode(employee.getTenantCode()); update.setCompanyId(employee.getCompanyId());
-            update.setLatitude(BigDecimal.valueOf(latitude)); update.setLongitude(BigDecimal.valueOf(longitude));
-            update.setAccuracyMeters(BigDecimal.valueOf(accuracyMeters)); update.setDistanceMeters(BigDecimal.valueOf(values[0]));
-            update.setInsideGeofence(inside); locationUpdateRepository.save(update);
-        }
-        return Map.of("accepted", save, "insideGeofence", inside, "distanceMeters", values[0]);
-    }
-
-    private double[] validateOfficeLocation(User employee, AttendanceSession session,
-            Double latitude, Double longitude, Double accuracyMeters) {
-        if (latitude == null || longitude == null || accuracyMeters == null)
-            throw new IllegalArgumentException("Location is required for this attendance action.");
-        if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
-                || !Double.isFinite(latitude) || !Double.isFinite(longitude)
-                || !Double.isFinite(accuracyMeters) || accuracyMeters < 0 || accuracyMeters > 100)
-            throw new IllegalArgumentException("Location coordinates or accuracy are invalid.");
-        OfficeLocation office = officeLocationRepository.findByIdAndTenantCodeAndCompanyId(
-                session.getOfficeId(), employee.getTenantCode(), employee.getCompanyId())
-                .filter(OfficeLocation::isActive).orElseThrow(() -> new IllegalStateException("Assigned office is unavailable"));
-        double distance = haversineMeters(latitude, longitude, office.getLatitude().doubleValue(), office.getLongitude().doubleValue());
-        int radius = office.isGeofenceRadiusOverride() && office.getGeofenceRadiusMeters() != null
-                ? office.getGeofenceRadiusMeters()
-                : workPolicyRepository.findByTenantCodeAndCompanyId(employee.getTenantCode(), employee.getCompanyId())
-                        .map(TenantWorkPolicy::getDefaultGeofenceRadiusMeters).orElse(100);
-        return new double[] { distance, distance <= radius ? 1d : 0d };
+        throw new org.springframework.security.access.AccessDeniedException(
+                "Background location tracking is disabled. GPS is requested only for attendance actions that require geo-fencing.");
     }
 
     @Scheduled(cron = "0 20 2 * * *")
@@ -421,13 +457,35 @@ public class AttendanceService {
         if (assignment == null) return date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY;
         if ("HYBRID".equals(assignment.getWorkMode()) || "ROTATIONAL".equals(assignment.getWorkMode())) {
             try {
-                String daily = new com.fasterxml.jackson.databind.ObjectMapper().readTree(assignment.getScheduleJson())
-                        .path(date.getDayOfWeek().name()).asText("");
+                com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper().readTree(assignment.getScheduleJson());
+                String daily = "";
+                com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+                if ("ROTATIONAL".equals(assignment.getWorkMode()) && rotation.isArray() && !rotation.isEmpty()) {
+                    LocalDate anchor = schedule.hasNonNull("anchorDate") ? LocalDate.parse(schedule.path("anchorDate").asText()) : assignment.getEffectiveFrom();
+                    long weeks = ChronoUnit.WEEKS.between(anchor, date);
+                    com.fasterxml.jackson.databind.JsonNode entry = rotation.get(WorkArrangementService.weeklyRotationIndex(anchor, date, rotation.size()));
+                    daily = entry.isObject() ? entry.path("workMode").asText(entry.path("mode").asText("")) : entry.asText("");
+                } else {
+                    com.fasterxml.jackson.databind.JsonNode day = schedule.path(date.getDayOfWeek().name());
+                    daily = day.isObject() ? day.path("workMode").asText(day.path("mode").asText("")) : day.asText("");
+                }
                 if ("OFF".equalsIgnoreCase(daily)) return true;
             } catch (Exception ignored) { return false; }
         }
-        if (assignment.getShiftId() == null) return false;
-        return companyShiftRepository.findByIdAndTenantCodeAndCompanyId(assignment.getShiftId(),
+        Long shiftId = assignment.getShiftId();
+        if ("ROTATIONAL".equals(assignment.getWorkMode())) {
+            try {
+                com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper().readTree(assignment.getScheduleJson());
+                com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+                if (rotation.isArray() && !rotation.isEmpty()) {
+                    LocalDate anchor = schedule.hasNonNull("anchorDate") ? LocalDate.parse(schedule.path("anchorDate").asText()) : assignment.getEffectiveFrom();
+                    com.fasterxml.jackson.databind.JsonNode entry = rotation.get(WorkArrangementService.weeklyRotationIndex(anchor, date, rotation.size()));
+                    if (entry.hasNonNull("shiftId")) shiftId = entry.path("shiftId").asLong();
+                }
+            } catch (Exception ignored) { }
+        }
+        if (shiftId == null) return false;
+        return companyShiftRepository.findByIdAndTenantCodeAndCompanyId(shiftId,
                 employee.getTenantCode(), employee.getCompanyId())
                 .map(shift -> java.util.Arrays.stream(shift.getWeeklyOffDays() == null ? new String[0]
                                 : shift.getWeeklyOffDays().split(","))
@@ -1051,6 +1109,12 @@ public class AttendanceService {
                         "No active session found for today. Please start work first."));
     }
 
+    private AttendanceSession getLockedActiveTodaySession(Long employeeId) {
+        return attendanceSessionRepository.findActiveSessionByEmployeeIdForUpdate(employeeId)
+                .orElseThrow(() -> new RuntimeException(
+                        "No active session found for today. Please start work first."));
+    }
+
     private void validateEmployeeTenant(Long employeeId, String tenantCode) {
         User employee = userRepository.findByIdAndDeletedAtIsNull(employeeId)
                 .orElseThrow(() -> new IllegalArgumentException("Employee not found"));
@@ -1199,7 +1263,26 @@ public class AttendanceService {
                 rec.put("workHours", Double.parseDouble(String.format("%.2f", hrs)));
                 rec.put("internalSeconds", intSec);
                 rec.put("attendanceStatus", ses.getStatus() == null ? null : ses.getStatus().name());
-                int breakSeconds = breaksBySession.getOrDefault(ses.getId(), java.util.Collections.emptyList()).stream()
+                rec.put("workMode", ses.getWorkMode());
+                rec.put("shiftId", ses.getShiftId());
+                rec.put("officeId", ses.getOfficeId());
+                rec.put("scheduledShiftStart", ses.getScheduledShiftStart());
+                rec.put("scheduledShiftEnd", ses.getScheduledShiftEnd());
+                rec.put("checkInLatitude", ses.getCheckInLatitude());
+                rec.put("checkInLongitude", ses.getCheckInLongitude());
+                rec.put("checkInAccuracyMeters", ses.getCheckInAccuracyMeters());
+                rec.put("checkInDistanceMeters", ses.getCheckInDistanceMeters());
+                rec.put("checkOutLatitude", ses.getCheckOutLatitude());
+                rec.put("checkOutLongitude", ses.getCheckOutLongitude());
+                List<Break> sessionBreaks = breaksBySession.getOrDefault(ses.getId(), java.util.Collections.emptyList());
+                rec.put("breaks", sessionBreaks.stream().map(b -> {
+                    Map<String, Object> item = new HashMap<>();
+                    item.put("start", b.getBreakStart());
+                    item.put("end", b.getBreakEnd());
+                    item.put("durationSeconds", b.getDurationSeconds());
+                    return item;
+                }).toList());
+                int breakSeconds = sessionBreaks.stream()
                         .mapToInt(b -> b.getDurationSeconds() != null ? b.getDurationSeconds()
                                 : (b.getBreakStart() != null && ses.getStatus() == AttendanceSession.AttendanceStatus.ON_BREAK
                                         ? (int) ChronoUnit.SECONDS.between(b.getBreakStart(), LocalDateTime.now()) : 0))

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bell, Search, Trash2, Edit3, Pin, CheckCircle, AlertTriangle, X, ChevronDown, Check, Calendar, Clock, Paperclip, Mail, Eye, Save, Send, Archive } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader, Tabs } from "@/components/ui/DesignSystem";
@@ -51,7 +51,7 @@ const CSS = `
 .an-check-label { display:flex; align-items:center; gap:9px; font-size:13px; color:#475569; cursor:pointer; }
 .an-check-input { appearance:none; width:16px; height:16px; border:1.5px solid ${T.border}; border-radius:4px; cursor:pointer; position:relative; transition:all .12s; flex-shrink:0; }
 .an-check-input:checked { background:${T.coral}; border-color:${T.coral}; }
-.an-check-input:checked::after { content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; font-weight:800; }
+.an-check-input:checked::after { content:'?'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; font-weight:800; }
 
 /* action buttons */
 .an-btn-primary { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:11px; border-radius:11px; border:none; background:linear-gradient(135deg,${T.coral},#FF8C5A); color:#fff; font-size:13px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all .18s; box-shadow:0 4px 14px rgba(255,107,53,.25); }
@@ -147,7 +147,7 @@ export default function AdminNotifications() {
       const res=await api.get("/api/admin/notifications");
       const data=res.data||[];
       setNotifications(data.sort((a,b)=>{if(a.pinned!==b.pinned)return a.pinned?-1:1;return new Date(b.createdAt)-new Date(a.createdAt);}));
-    } catch(err){console.error(err);setError("Failed to fetch notifications.");}
+    } catch(err){console.error(err);setError("Failed To Fetch Notifications.");}
     finally{setLoading(false);}
   };
 
@@ -162,7 +162,7 @@ export default function AdminNotifications() {
   const toggleDept = dept=>setSelectedDepts(p=>p.includes(dept)?p.filter(d=>d!==dept):[...p,dept]);
 
   const handleSubmit = async (saveAsDraft=false) => {
-    if(!title.trim()||!message.trim()){alert("Title and message are required.");return;}
+    if(!title.trim()||!message.trim()){alert("Title And Message Are Required.");return;}
     setLoading(true); setError("");
     let status=saveAsDraft?"DRAFT":"PUBLISHED";
     if(!saveAsDraft&&publishDate&&new Date(publishDate)>new Date()) status="SCHEDULED";
@@ -185,15 +185,15 @@ export default function AdminNotifications() {
   };
 
   const handleDelete = async id=>{
-    if(!confirm("Delete this notification permanently?"))return;
+    if(!confirm("Delete This Notification Permanently?"))return;
     try{await api.delete(`/api/admin/notifications/${id}`);setNotifications(p=>p.filter(n=>n.id!==id));}
-    catch(err){console.error(err);setError("Could not delete.");}
+    catch(err){console.error(err);setError("Could Not Delete.");}
   };
 
   const handleArchive = async id=>{
-    if(!confirm("Archive this notification?"))return;
+    if(!confirm("Archive This Notification?"))return;
     try{await api.patch(`/api/admin/notifications/${id}/archive`);await fetchNotifications();}
-    catch(err){console.error(err);setError("Could not archive.");}
+    catch(err){console.error(err);setError("Could Not Archive.");}
   };
 
   const handleEdit = n=>{
@@ -223,34 +223,34 @@ export default function AdminNotifications() {
     <div className="an" style={{background:T.bg,minHeight:"100vh",padding:"0 0 56px"}}>
       <style>{CSS}</style>
 
-      {/* ── HERO ── */}
-      <PageHeader title="Notification Centre" description="Create and manage org-wide announcements." actions={<Tabs label="Notification status" items={["PUBLISHED","SCHEDULED","DRAFT","ARCHIVED"].map(value => { const count = TAB_COUNTS(value); return { value, label: `${value.charAt(0) + value.slice(1).toLowerCase()}${count > 0 ? ` (${count})` : ""}` }; })} value={activeTab} onChange={setActiveTab} />} />
+      {/* -- HERO -- */}
+      <PageHeader title="Notification Centre" description="Create and manage org-wide announcements." actions={<Tabs label="Notification Status" items={["PUBLISHED","SCHEDULED","DRAFT","ARCHIVED"].map(value => { const count = TAB_COUNTS(value); return { value, label: `${value.charAt(0) + value.slice(1).toLowerCase()}${count > 0 ? ` (${count})` : ""}` }; })} value={activeTab} onChange={setActiveTab} />} />
       
 
       {error&&(
         <div style={{padding:"0 26px",marginBottom:16}}>
           <div className="an-error">
             <div style={{display:"flex",alignItems:"center",gap:8}}><AlertTriangle size={13}/>{error}</div>
-            <button onClick={()=>setError("")} style={{background:"none",border:"none",cursor:"pointer",color:"#DC2626"}}><X size={13}/></button>
+            <button onClick={()=>setError("")} style={{background:"none",border:"none",cursor:"pointer",color:"#dc2626"}}><X size={13}/></button>
           </div>
         </div>
       )}
 
       <div style={{padding:"0 26px",display:"grid",gridTemplateColumns:"400px 1fr",gap:20,alignItems:"start"}}>
 
-        {/* ── LEFT: COMPOSE FORM ── */}
+        {/* -- LEFT: COMPOSE FORM -- */}
         <div className="an-card an-in" style={{position:"sticky",top:16}}>
           <div className="an-card-head">
             <div className="an-card-head-left">
-              <div className="an-card-head-icon">{editingId?<Edit3 size={14} color="rgba(255,255,255,.8)"/>:<Bell size={14} color="rgba(255,255,255,.8)"/>}</div>
+              <div className="an-card-head-icon">{editingId?<Edit3 size={14} color="Rgba(255,255,255,.8)"/>:<Bell size={14} color="Rgba(255,255,255,.8)"/>}</div>
               <div>
                 <p className="fd" style={{fontSize:13,fontWeight:800,color:"#fff"}}>{editingId?"Edit Notification":"Compose New"}</p>
-                <p style={{fontSize:10,color:"rgba(255,255,255,.45)",marginTop:1}}>Broadcast to your team</p>
+                <p style={{fontSize:10,color:"rgba(255,255,255,.45)",marginTop:1}}>Broadcast To Your Team</p>
               </div>
             </div>
             {editingId&&(
-              <button onClick={resetForm} style={{fontSize:10,fontFamily:"Sora",fontWeight:800,color:T.coral,background:"rgba(255,107,53,.1)",border:"1px solid rgba(255,107,53,.2)",borderRadius:7,padding:"4px 10px",cursor:"pointer",letterSpacing:".06em"}}>
-                ✕ Cancel
+              <button onClick={resetForm} style={{fontSize:10,fontFamily:"Sora",fontWeight:800,color:T.coral,background:"Rgba(255,107,53,.1)",border:"1px solid rgba(255,107,53,.2)",borderRadius:7,padding:"4px 10px",cursor:"pointer",letterSpacing:".06Em"}}>
+                ? Cancel
               </button>
             )}
           </div>
@@ -259,19 +259,19 @@ export default function AdminNotifications() {
 
             <div>
               <label className="an-label">Title</label>
-              <input className="an-input" placeholder="e.g. Office closed — public holiday" value={title} onChange={e=>setTitle(e.target.value)}/>
+              <input className="an-input" placeholder="E.G. Office Closed � Public Holiday" value={title} onChange={e=>setTitle(e.target.value)}/>
             </div>
 
             <div>
               <label className="an-label">Message</label>
-              <textarea className="an-input an-textarea" placeholder="Write your announcement here…" value={message} onChange={e=>setMessage(e.target.value)}/>
+              <textarea className="an-input an-textarea" placeholder="Write Your Announcement Here�" value={message} onChange={e=>setMessage(e.target.value)}/>
             </div>
 
             <div>
               <button className="an-attach-btn" onClick={()=>fileInputRef.current?.click()}>
                 <Paperclip size={12}/>{attachment?"Change File":"Attach File"}
               </button>
-              {attachment&&<span style={{fontSize:11,color:"#64748B",marginLeft:8}}>{attachment.name}</span>}
+              {attachment&&<span style={{fontSize:11,color:"#64748b",marginLeft:8}}>{attachment.name}</span>}
               <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{display:"none"}}/>
             </div>
 
@@ -291,7 +291,7 @@ export default function AdminNotifications() {
                 <select className="an-input an-select" value={targetType} onChange={e=>setTargetType(e.target.value)}>
                   <option value="ALL">All Employees</option>
                   <option value="DEPT">By Department</option>
-                  <option value="SPECIFIC">Specific IDs</option>
+                  <option value="SPECIFIC">Specific Ids</option>
                 </select>
               </div>
             </div>
@@ -300,8 +300,8 @@ export default function AdminNotifications() {
               <div style={{position:"relative"}} ref={dropdownRef}>
                 <label className="an-label">Departments</label>
                 <button className={`an-dept-btn${isDeptOpen?" open":""}`} onClick={()=>setIsDeptOpen(p=>!p)}>
-                  <span style={{color:selectedDepts.length?T.navy:"#A0ABBA"}}>
-                    {selectedDepts.length?`${selectedDepts.length} dept${selectedDepts.length>1?"s":""} selected`:"Select departments"}
+                  <span style={{color:selectedDepts.length?T.navy:"#a0abba"}}>
+                    {selectedDepts.length?`${selectedDepts.length} dept${selectedDepts.length>1?"s":""} selected`:"Select Departments"}
                   </span>
                   <ChevronDown size={13} color={T.coral}/>
                 </button>
@@ -310,7 +310,7 @@ export default function AdminNotifications() {
                     {DEPARTMENTS.map(d=>(
                       <div key={d} className="an-dept-opt" onClick={()=>toggleDept(d)}>
                         <div className={`an-dept-check${selectedDepts.includes(d)?" on":""}`}>
-                          {selectedDepts.includes(d)&&<Check size={9} color="#fff" strokeWidth={3}/>}
+                          {selectedDepts.includes(d)&&<Check size={9} color="#Fff" strokeWidth={3}/>}
                         </div>
                         {d}
                       </div>
@@ -322,8 +322,8 @@ export default function AdminNotifications() {
 
             {targetType==="SPECIFIC"&&(
               <div>
-                <label className="an-label">Employee IDs</label>
-                <input className="an-input" placeholder="EMP001, EMP002, EMP003" value={targetEmployeeIds} onChange={e=>setTargetEmployeeIds(e.target.value)}/>
+                <label className="an-label">Employee Ids</label>
+                <input className="an-input" placeholder="Emp001, Emp002, Emp003" value={targetEmployeeIds} onChange={e=>setTargetEmployeeIds(e.target.value)}/>
               </div>
             )}
 
@@ -340,11 +340,11 @@ export default function AdminNotifications() {
               </div>
             </div>
 
-            <div style={{background:"#F8FAFF",border:`1.5px solid ${T.border}`,borderRadius:11,padding:"4px 12px"}}>
+            <div style={{background:"#f8faff",border:`1.5px solid ${T.border}`,borderRadius:11,padding:"4px 12px"}}>
               {[
-                [reqAck,()=>setReqAck(p=>!p),"Require Acknowledgement",<Eye size={12} color="#8898A8"/>],
-                [channels.email,()=>setChannels(p=>({...p,email:!p.email})),"Send via Email",<Mail size={12} color="#8898A8"/>],
-                [isPinned,()=>setIsPinned(p=>!p),"Pin to Dashboard",<Pin size={12} color="#8898A8"/>],
+                [reqAck,()=>setReqAck(p=>!P),"Require Acknowledgement",<Eye size={12} color="#8898A8"/>],
+                [channels.email,()=>setChannels(p=>({...p,email:!p.email})),"Send Via Email",<Mail size={12} color="#8898A8"/>],
+                [isPinned,()=>setIsPinned(p=>!P),"Pin To Dashboard",<Pin size={12} color="#8898A8"/>],
               ].map(([val,fn,txt,ico])=>(
                 <div className="an-check-row" key={txt}>
                   <label className="an-check-label">
@@ -359,23 +359,23 @@ export default function AdminNotifications() {
             <div style={{display:"flex",gap:10,paddingTop:4}}>
               <button className="an-btn-ghost" onClick={()=>handleSubmit(true)}><Save size={13}/>Draft</button>
               <button className="an-btn-primary" onClick={()=>handleSubmit(false)} disabled={loading}>
-                {loading?"Saving…":<><Send size={13}/>{editingId?"Update":"Publish"}</>}
+                {loading?"Saving�":<><Send size={13}/>{editingId?"Update":"Publish"}</>}
               </button>
             </div>
           </div>
         </div>
 
-        {/* ── RIGHT: NOTIFICATION LIST ── */}
+        {/* -- RIGHT: NOTIFICATION LIST -- */}
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
 
           {/* search */}
           <div style={{position:"relative"}}>
-            <Search size={14} style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",color:"#A0ABBA"}}/>
-            <input className="an-search" placeholder={`Search ${activeTab.toLowerCase()} notifications…`} value={searchTerm} onChange={e=>setSearchTerm(e.target.value)}/>
+            <Search size={14} style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",color:"#a0abba"}}/>
+            <input className="an-search" placeholder={`Search ${activeTab.toLowerCase()} notifications�`} value={searchTerm} onChange={e=>setSearchTerm(e.target.value)}/>
           </div>
 
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-            <p style={{fontSize:11,fontWeight:700,color:"#8898A8",textTransform:"uppercase",letterSpacing:".08em"}}>
+            <p style={{fontSize:11,fontWeight:700,color:"#8898a8",textTransform:"uppercase",letterSpacing:".08em"}}>
               {filtered.length} {activeTab.toLowerCase()} notification{filtered.length!==1?"s":""}
             </p>
           </div>
@@ -388,9 +388,9 @@ export default function AdminNotifications() {
 
           {!loading&&filtered.length===0&&(
             <div className="an-empty an-in">
-              <p style={{fontSize:28,marginBottom:10}}>🔔</p>
+              <p style={{fontSize:28,marginBottom:10}}>??</p>
               <p className="fd" style={{fontSize:15,fontWeight:900,color:T.navy,marginBottom:4}}>No {activeTab.toLowerCase()} notifications</p>
-              <p style={{fontSize:12,color:"#A0ABBA"}}>Nothing to display here yet.</p>
+              <p style={{fontSize:12,color:"#a0abba"}}>Nothing To Display Here Yet.</p>
             </div>
           )}
 
@@ -399,15 +399,15 @@ export default function AdminNotifications() {
               <div className="an-notif-stripe" style={{background:PRIO_STRIPE[n.priority||"LOW"]||T.teal}}/>
 
               {n.pinned&&(
-                <div className="an-pin"><Pin size={8} style={{fill:"#fff"}}/> PINNED</div>
+                <div className="an-pin"><Pin size={8} style={{fill:"#fff"}}/> Pinned</div>
               )}
 
               <div style={{display:"flex",alignItems:"flex-start",gap:14,paddingLeft:10}}>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:5,paddingRight:n.pinned?64:0}}>
                     <h3 className="fd" style={{fontSize:14,fontWeight:800,color:T.navy}}>{n.title}</h3>
-                    <span className={`an-prio an-prio-${n.priority||"LOW"}`}>
-                      <span style={{width:5,height:5,borderRadius:"50%",background:"currentColor"}}/>
+                    <span className={`an-prio an-prio-${n.priority||"low"}`}>
+                      <span style={{width:5,height:5,borderRadius:"50%",background:"Currentcolor"}}/>
                       {n.priority||"LOW"}
                     </span>
                     {n.status==="SCHEDULED"&&(
@@ -419,23 +419,23 @@ export default function AdminNotifications() {
 
                   <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                     {n.attachmentName&&(
-                      <span className="an-meta" style={{background:"rgba(99,102,241,.06)",borderColor:"rgba(99,102,241,.2)",color:"#6366F1"}}>
+                      <span className="an-meta" style={{background:"Rgba(99,102,241,.06)",borderColor:"Rgba(99,102,241,.2)",color:"#6366f1"}}>
                         <Paperclip size={9}/>{n.attachmentName}
                       </span>
                     )}
                     {n.reqAck&&(
-                      <span className="an-meta" style={{background:"rgba(245,158,11,.07)",borderColor:"rgba(245,158,11,.2)",color:"#D97706"}}>
+                      <span className="an-meta" style={{background:"Rgba(245,158,11,.07)",borderColor:"Rgba(245,158,11,.2)",color:"#d97706"}}>
                         <Eye size={9}/>Ack Required
                       </span>
                     )}
                     {n.expiresAt&&(
-                      <span className="an-meta" style={{background:"#F1F5F9",borderColor:T.border,color:"#64748B"}}>
+                      <span className="an-meta" style={{background:"#f1f5f9",borderColor:T.border,color:"#64748b"}}>
                         <Clock size={9}/>Exp {new Date(n.expiresAt).toLocaleDateString()}
                       </span>
                     )}
                     {n.targetDepts?.length>0&&(
-                      <span className="an-meta" style={{background:"rgba(0,194,168,.07)",borderColor:"rgba(0,194,168,.2)",color:T.teal}}>
-                        Dept · {n.targetDepts.join(", ")}
+                      <span className="an-meta" style={{background:"Rgba(0,194,168,.07)",borderColor:"Rgba(0,194,168,.2)",color:T.teal}}>
+                        Dept � {n.targetDepts.join(", ")}
                       </span>
                     )}
                   </div>

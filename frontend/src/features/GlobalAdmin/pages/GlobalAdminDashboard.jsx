@@ -126,7 +126,7 @@ function ChartCard({ title, subtitle, icon, loading, error, empty, children }) {
       {loading ? (
         <div style={{ height:200, display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:8 }}>
           <div style={{ width:28, height:28, border:`3px solid ${T.border}`, borderTopColor:T.orange, borderRadius:"50%", animation:"spin 0.8s linear infinite" }} />
-          <span style={{ fontSize:11, color:T.dim }}>Loading from API…</span>
+          <span style={{ fontSize:11, color:T.dim }}>Loading From API…</span>
         </div>
       ) : error ? (
         <div style={{ height:200, display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:6 }}>
@@ -136,7 +136,7 @@ function ChartCard({ title, subtitle, icon, loading, error, empty, children }) {
       ) : empty ? (
         <div style={{ height:200, display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:6 }}>
           <BarChart3 size={22} color={T.dim} />
-          <span style={{ fontSize:12, color:T.dim }}>No data yet — will populate as records are added</span>
+          <span style={{ fontSize:12, color:T.dim }}>No Data Yet — Will Populate As Records Are Added</span>
         </div>
       ) : children}
     </div>
@@ -190,7 +190,7 @@ const SvcTH = ({ children }) => (
 /* ═══════════════════════════════════════════════════════════════
    MAIN COMPONENT
 ═══════════════════════════════════════════════════════════════ */
-export default function GlobalAdminDashboard() {
+export default function GlobalAdminDashboard({ navigateTo }) {
 
   /* ── raw data state ───────────────────────────────────────── */
   const [stats,   setStats]   = useState(null);
@@ -208,6 +208,11 @@ export default function GlobalAdminDashboard() {
   const [acts,    setActs]    = useState([]);
   const [actsErr, setActsErr] = useState("");
   const [actsLoading, setActsLoading] = useState(false);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [supportTickets, setSupportTickets] = useState([]);
+  const [serviceHealth, setServiceHealth] = useState(null);
+  const [opsLoading, setOpsLoading] = useState(false);
+  const [billingData, setBillingData] = useState({ invoices: [], payments: [], loading: false, error: "" });
 
   /* ── UI state ─────────────────────────────────────────────── */
   const [showSvc,       setShowSvc]       = useState(false);
@@ -215,10 +220,6 @@ export default function GlobalAdminDashboard() {
   const [actOpen,       setActOpen]       = useState(true);
   const [refreshing,    setRefreshing]    = useState(false);
   const [selectedDay,   setSelectedDay]   = useState(null);
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
-  const [deletedDays,   setDeletedDays]   = useState(() => {
-    try { return JSON.parse(localStorage.getItem("ga_deleted_act_days") || "[]"); } catch { return []; }
-  });
 
   /* ── fetchers ─────────────────────────────────────────────── */
   const fetchStats = useCallback(async () => {
@@ -265,13 +266,34 @@ export default function GlobalAdminDashboard() {
         return d >= cutoff;
       });
       setActs(week);
-      // Auto-remove deletedDays entries older than 7 days from localStorage
-      const freshDeleted = (JSON.parse(localStorage.getItem("ga_deleted_act_days") || "[]"))
-        .filter(ds => new Date(ds) >= cutoff);
-      localStorage.setItem("ga_deleted_act_days", JSON.stringify(freshDeleted));
-      setDeletedDays(freshDeleted);
     } catch (e) { setActsErr(e.message); }
     finally { setActsLoading(false); }
+  }, []);
+
+  const fetchOperations = useCallback(async () => {
+    setOpsLoading(true);
+    const [usersResult, ticketsResult, healthResult] = await Promise.allSettled([
+      apiFetch("/api/global-admin/users"),
+      apiFetch("/api/global-admin/tickets"),
+      apiFetch("/api/public/health"),
+    ]);
+    if (usersResult.status === "fulfilled") { const payload = usersResult.value; setAdminUsers(Array.isArray(payload) ? payload : payload?.data || []); }
+    if (ticketsResult.status === "fulfilled") { const payload = ticketsResult.value; setSupportTickets(Array.isArray(payload) ? payload : payload?.data || []); }
+    if (healthResult.status === "fulfilled") setServiceHealth(healthResult.value?.status || "UNKNOWN");
+    else setServiceHealth("Unavailable");
+    setOpsLoading(false);
+  }, []);
+
+  const fetchBilling = useCallback(async () => {
+    setBillingData(current => ({ ...current, loading: true, error: "" }));
+    const [invoiceResult, paymentResult] = await Promise.allSettled([
+      apiFetch("/api/global-admin/billing/invoices"),
+      apiFetch("/api/global-admin/billing/payments"),
+    ]);
+    if (invoiceResult.status === "fulfilled" && paymentResult.status === "fulfilled") {
+      const invoicePayload = invoiceResult.value; const paymentPayload = paymentResult.value;
+      setBillingData({ invoices: Array.isArray(invoicePayload?.data) ? invoicePayload.data : [], payments: Array.isArray(paymentPayload?.data) ? paymentPayload.data : [], loading: false, error: "" });
+    } else setBillingData(current => ({ ...current, loading: false, error: "Billing metrics are unavailable." }));
   }, []);
 
   /* initial load */
@@ -280,11 +302,13 @@ export default function GlobalAdminDashboard() {
     fetchCompanies();
     fetchDemos();
     fetchActs();
+    fetchOperations();
+    fetchBilling();
   }, []);
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([fetchStats(), fetchCompanies(), fetchDemos(), fetchActs()]);
+    await Promise.all([fetchStats(), fetchCompanies(), fetchDemos(), fetchActs(), fetchOperations(), fetchBilling()]);
     setRefreshing(false);
   };
 
@@ -296,6 +320,13 @@ export default function GlobalAdminDashboard() {
   const suspended = Number(stats?.suspendedCompanies) || companies.filter(c => (c.status||"").toLowerCase() === "suspended").length || 0;
   const employees = Number(stats?.totalEmployees)     || 0;
   const convRate  = total > 0 ? Math.round((active / total) * 100) : 0;
+  const billingCurrencies = [...new Set(billingData.invoices.map(row => row.currencyCode).filter(Boolean))];
+  const billingCurrency = billingCurrencies.length === 1 ? billingCurrencies[0] : "INR";
+  const formatBilling = value => billingCurrencies.length > 1 ? "Multiple currencies" : new Intl.NumberFormat("en-IN", { style: "currency", currency: billingCurrency, maximumFractionDigits: 2 }).format(Number(value || 0));
+  const invoicedRevenue = billingData.invoices.filter(row => !["CANCELLED", "DRAFT"].includes(row.status)).reduce((sum, row) => sum + Number(row.totalAmount || 0), 0);
+  const collectedRevenue = billingData.payments.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const outstandingRevenue = billingData.invoices.filter(row => !["CANCELLED", "DRAFT"].includes(row.status)).reduce((sum, row) => sum + Number(row.outstandingBalance || 0), 0);
+  const overdueRevenue = billingData.invoices.filter(row => row.status === "OVERDUE").reduce((sum, row) => sum + Number(row.outstandingBalance || 0), 0);
 
   /* ── derive chart data from real arrays ─────────────────── */
 
@@ -360,21 +391,19 @@ export default function GlobalAdminDashboard() {
     return raw.slice(0, 6).map(p => ({ plan: p.name, companies: p.value }));
   })();
 
-  // Platform Health computed from real data
-  const activeRatePct  = convRate;
-  const suspendedPct   = total > 0 ? Math.round((suspended / total) * 100) : 0;
-  // Demo-to-company conversion: companies / (demos + companies) * 100
-  const demoConvPct    = (demos.length + total) > 0
-    ? Math.round((total / (demos.length + total)) * 100) : 0;
-  // Recent activity SLA proxy: % of acts with severity "success"
-  const slaScore       = acts.length > 0
-    ? Math.round((acts.filter(a => (a.severity||"") === "success").length / acts.length) * 100) : 100;
-
+  const reviewEvents = acts.filter(a => ["warning", "error", "critical"].includes((a.severity || "").toLowerCase())).length;
+  const subscriptionActive = companies.filter(company => (company.subscriptionStatus || "").toUpperCase() === "ACTIVE").length;
+  const subscriptionTrials = companies.filter(company => (company.subscriptionStatus || "").toUpperCase() === "TRIAL").length;
+  const subscriptionExpired = companies.filter(company => (company.subscriptionStatus || "").toUpperCase() === "EXPIRED").length;
+  const renewalCutoff = new Date(); renewalCutoff.setDate(renewalCutoff.getDate() + 30);
+  const upcomingRenewals = companies.filter(company => { const date = company.expiryDate ? new Date(company.expiryDate) : null; return date && !Number.isNaN(date.getTime()) && date >= new Date() && date <= renewalCutoff; }).length;
+  const activeUsers = adminUsers.filter(user => (user.status || "").toUpperCase() === "ACTIVE").length;
+  const companyAdmins = adminUsers.filter(user => ["ADMIN", "COMPANY_ADMIN", "SUPER_ADMIN"].includes((user.role || "").toUpperCase())).length;
+  const openTickets = supportTickets.filter(ticket => !["RESOLVED", "CLOSED"].includes((ticket.status || "OPEN").toUpperCase())).length;
   const healthItems = [
-    { label: "Active Company Rate",   value: activeRatePct,    color: T.green,  desc: `${active} of ${total} companies active` },
-    { label: "Demo → Company Rate",   value: demoConvPct,      color: T.blue,   desc: `${total} companies from ${demos.length + total} inquiries` },
-    { label: "Platform Activity SLA", value: slaScore,         color: T.purple, desc: `${acts.filter(a=>(a.severity||"")==="success").length} success events` },
-    { label: "Suspension Rate",       value: 100 - suspendedPct, color: suspendedPct > 20 ? T.red : T.amber, desc: `${suspended} suspended companies` },
+    { label: "Active companies", value: active, color: T.green, desc: `${total} registered companies` },
+    { label: "Active subscriptions", value: subscriptionActive, color: T.blue, desc: "Current subscription records" },
+    { label: "Security / review events", value: reviewEvents, color: reviewEvents ? T.red : T.purple, desc: "Includes recorded failed sign-ins and warning/error activity" },
   ];
 
   // Current month demo count for KPI
@@ -441,7 +470,22 @@ export default function GlobalAdminDashboard() {
             </div>
           ))}
         </div>
+        <nav aria-label="Platform Shortcuts" style={{ display:"flex", flexWrap:"wrap", gap:7, marginTop:14, position:"relative", zIndex:1 }}>
+          {[["ga_org", "Companies"], ["ga_billing", "Subscriptions"], ["ga_features", "Plans & Features"], ["ga_users", "User Management"], ["ga_security", "Security"], ["ga_audit", "System Logs"]].map(([key, label]) => <button key={key} onClick={() => navigateTo?.(key)} style={{ padding:"7px 10px", border:"1px solid rgba(255,255,255,.16)", borderRadius:8, color:"rgba(255,255,255,.88)", background:"rgba(255,255,255,.07)", fontSize:11, fontWeight:650, cursor:"pointer" }}>{label}</button>)}
+        </nav>
       </div>
+
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))", gap:10, marginBottom:20 }}>
+        {[
+          ["Active users", opsLoading ? "…" : activeUsers], ["Company admins", opsLoading ? "…" : companyAdmins],
+          ["Active subscriptions", subscriptionActive], ["Trial subscriptions", subscriptionTrials],
+          ["Expired subscriptions", subscriptionExpired], ["Renewals in 30 days", upcomingRenewals],
+          ["Open support tickets", opsLoading ? "…" : openTickets], ["API health", opsLoading ? "…" : (serviceHealth || "Unavailable")],
+        ].map(([label, value]) => <div key={label} style={{ padding:"12px 14px", borderRadius:12, border:`1px solid ${T.border}`, background:T.surface, boxShadow:"0 1px 4px rgba(13,31,45,.04)" }}><small style={{ display:"block", color:T.muted, fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:".05em" }}>{label}</small><strong style={{ display:"block", marginTop:5, color:T.text, fontSize:19 }}>{value}</strong></div>)}
+      </div>
+      <section aria-label="Saved Invoice Revenue" style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:10, marginBottom:20 }}>
+        {[["Invoiced", invoicedRevenue], ["Collected", collectedRevenue], ["Outstanding", outstandingRevenue], ["Overdue", overdueRevenue]].map(([label, value]) => <article key={label} style={{ padding:"12px 14px", borderRadius:12, border:`1px solid ${T.border}`, background:T.surface, boxShadow:"0 1px 4px rgba(13,31,45,.04)" }}><small style={{ display:"block", color:T.muted, fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:".05em" }}>{label} revenue</small><strong style={{ display:"block", marginTop:5, color:T.text, fontSize:17 }}>{billingData.loading ? "Loading…" : billingData.error ? "Unavailable" : formatBilling(value)}</strong><small style={{ display:"block", marginTop:3, color:T.dim, fontSize:10 }}>{label === "Collected" ? "Recorded payments only" : label === "Invoiced" ? "Saved invoices, excluding cancelled" : "Current invoice balance"}</small></article>)}
+      </section>
 
       {/* ── SERVICES PANEL ───────────────────────────────────────── */}
       {showSvc && (
@@ -455,7 +499,7 @@ export default function GlobalAdminDashboard() {
               </div>
               <div>
                 <p style={{ fontSize:14, fontWeight:800, color:"#fff", margin:0 }}>Services Center</p>
-                <p style={{ fontSize:11, color:"rgba(255,255,255,0.38)", margin:0 }}>Demo requests & company registry — live from database</p>
+                <p style={{ fontSize:11, color:"rgba(255,255,255,0.38)", margin:0 }}>Demo Requests & Company Registry — Live From Database</p>
               </div>
             </div>
             <button onClick={() => setShowSvc(false)} style={{ background:"rgba(255,255,255,0.08)", border:"none", borderRadius:8, width:30, height:30, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", color:"rgba(255,255,255,0.6)" }}>
@@ -543,7 +587,7 @@ export default function GlobalAdminDashboard() {
               companiesErr    ? <PlaceholderRow err msg={`Error: ${companiesErr}`} /> :
               companies.length === 0 ? <PlaceholderRow msg="No companies registered yet." /> : (
                 <table style={{ width:"100%", fontSize:12, borderCollapse:"collapse" }}>
-                  <thead><tr>{["Company","Email","Tenant Code","Industry","Status","Employees"].map(h=><SvcTH key={h}>{h}</SvcTH>)}</tr></thead>
+                  <thead><tr>{["Company","Email","Industry","Status","Employees"].map(h=><SvcTH key={h}>{h}</SvcTH>)}</tr></thead>
                   <tbody>
                     {companies.map((c,i) => {
                       const isActive = (c.status||"").toLowerCase()==="active";
@@ -561,7 +605,6 @@ export default function GlobalAdminDashboard() {
                             </div>
                           </td>
                           <td style={{...svcTd,color:T.muted}}>{c.officialEmail||c.adminEmail||"—"}</td>
-                          <td style={{...svcTd,fontFamily:"monospace",fontSize:11,color:T.dim}}>{c.tenantCode||c.companyKey||"—"}</td>
                           <td style={{...svcTd,color:T.muted}}>{c.industry||c.organizationType||c.sector||"—"}</td>
                           <td style={svcTd}>
                             <span style={{ padding:"3px 9px",borderRadius:20,fontSize:10,fontWeight:700, background:isActive?"#dcfce7":"#fee2e2", color:isActive?"#16a34a":"#dc2626" }}>
@@ -689,10 +732,10 @@ export default function GlobalAdminDashboard() {
           )}
         </ChartCard>
 
-        {/* Platform Health */}
+        {/* Platform Signals */}
         <ChartCard
-          title="Platform Health"
-          subtitle="Computed from real stats ratios"
+          title="Platform Signals"
+          subtitle="Current tenant and recent activity records"
           icon={<Activity size={14} color={T.green} />}
           loading={statsLoading || companiesLoading || demosLoading || actsLoading}
           error=""
@@ -700,17 +743,12 @@ export default function GlobalAdminDashboard() {
         >
           <div style={{ padding:"4px 0", display:"flex", flexDirection:"column", gap:14 }}>
             {healthItems.map(({ label, value, color, desc }) => (
-              <div key={label}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:5 }}>
-                  <span style={{ fontSize:11, fontWeight:600, color:T.muted }}>{label}</span>
-                  <span style={{ fontSize:13, fontWeight:800, color }}>{value}%</span>
-                </div>
-                <div style={{ height:7, borderRadius:99, background:"#f1f5f9", overflow:"hidden" }}>
-                  <div style={{ width:`${Math.min(value,100)}%`, height:"100%", borderRadius:99, background:`linear-gradient(90deg,${color}70,${color})`, transition:"width 1.2s ease" }} />
-                </div>
-                <p style={{ fontSize:10, color:T.dim, margin:"3px 0 0" }}>{desc}</p>
+              <div key={label} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"10px 12px", background:"#f8fafc", borderRadius:10 }}>
+                <div><span style={{ display:"block", fontSize:11, fontWeight:700, color:T.muted }}>{label}</span><span style={{ display:"block", marginTop:3, fontSize:10, color:T.dim }}>{desc}</span></div>
+                <span style={{ fontSize:19, fontWeight:800, color, fontVariantNumeric:"tabular-nums" }}>{value}</span>
               </div>
             ))}
+            <p style={{ fontSize:10, lineHeight:1.5, color:T.dim, margin:"2px 0 0" }}>Activity Metrics Reflect The Recent Sample Returned By The Audit API; They Are Not A System Uptime Or Delivery Sla.</p>
           </div>
         </ChartCard>
       </div>
@@ -731,46 +769,13 @@ export default function GlobalAdminDashboard() {
         const visibleActs = acts.filter(a => {
           const ts  = new Date(a.createdAt || a.timestamp || a.time || 0);
           return toKey(ts) === activeKey;
-        }).filter(a => !deletedDays.includes(activeKey + "_" + (a.id || a._id || "")));
+        });
 
         const countForDay = (d) =>
           acts.filter(a => {
             const ts = new Date(a.createdAt || a.timestamp || a.time || 0);
             return toKey(ts) === toKey(d);
           }).length;
-
-        // Delete helpers
-        const deleteDayEvents = (key) => {
-          const ids = acts
-            .filter(a => toKey(new Date(a.createdAt || a.timestamp || a.time || 0)) === key)
-            .map(a => key + "_" + (a.id || a._id || ""));
-          const next = [...deletedDays, ...ids];
-          setDeletedDays(next);
-          localStorage.setItem("ga_deleted_act_days", JSON.stringify(next));
-          setDeleteConfirm(null);
-        };
-
-        const deleteAllEvents = () => {
-          const ids = acts.map(a =>
-            toKey(new Date(a.createdAt || a.timestamp || a.time || 0)) + "_" + (a.id || a._id || "")
-          );
-          const next = [...deletedDays, ...ids];
-          setDeletedDays(next);
-          localStorage.setItem("ga_deleted_act_days", JSON.stringify(next));
-          setDeleteConfirm(null);
-        };
-
-        const deleteBeforeWeek = () => {
-          // Mark everything before 7 days as deleted (already filtered out from acts, but persist intent)
-          const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 7);
-          const ids = acts
-            .filter(a => new Date(a.createdAt || a.timestamp || a.time || 0) < cutoff)
-            .map(a => toKey(new Date(a.createdAt || a.timestamp || a.time || 0)) + "_" + (a.id || a._id || ""));
-          const next = [...deletedDays, ...ids];
-          setDeletedDays(next);
-          localStorage.setItem("ga_deleted_act_days", JSON.stringify(next));
-          setDeleteConfirm(null);
-        };
 
         const fmtDayLabel = (d) => {
           const now    = new Date(); now.setHours(0,0,0,0);
@@ -782,9 +787,7 @@ export default function GlobalAdminDashboard() {
         const fmtDateSub = (d) =>
           d.toLocaleDateString("en-IN", { day:"2-digit", month:"short" });
 
-        const totalVisible = acts.filter(a => !deletedDays.includes(
-          toKey(new Date(a.createdAt || a.timestamp || a.time || 0)) + "_" + (a.id || a._id || "")
-        )).length;
+        const totalVisible = acts.length;
 
         return (
           <div style={{ background:"#fff", borderRadius:16, border:"1px solid #e8ecf2", boxShadow:"0 1px 4px rgba(0,0,0,0.05)", overflow:"hidden" }}>
@@ -797,7 +800,7 @@ export default function GlobalAdminDashboard() {
                 </div>
                 <div>
                   <p style={{ fontSize:14, fontWeight:700, color:"#0d1421", margin:0 }}>Recent Activity</p>
-                  <p style={{ fontSize:11, color:"#94a3b8", margin:0 }}>Last 7 days · auto-clears after 1 week</p>
+                  <p style={{ fontSize:11, color:"#94a3b8", margin:0 }}>Recent Platform Events Returned By The Audit API</p>
                 </div>
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -806,44 +809,6 @@ export default function GlobalAdminDashboard() {
                     {totalVisible} events
                   </span>
                 )}
-                {/* Delete menu */}
-                <div style={{ position:"relative" }}>
-                  <button
-                    onClick={() => setDeleteConfirm(deleteConfirm ? null : "menu")}
-                    title="Delete options"
-                    style={{ width:32, height:32, borderRadius:8, background:"#fef2f2", border:"1px solid #fecaca", color:"#ef4444", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
-                    <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                  {deleteConfirm === "menu" && (
-                    <div style={{ position:"absolute", right:0, top:38, background:"#fff", border:"1px solid #e8ecf2", borderRadius:12, boxShadow:"0 8px 24px rgba(0,0,0,0.12)", zIndex:50, minWidth:210, padding:6 }}>
-                      <p style={{ fontSize:10, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:".08em", padding:"6px 12px 4px", margin:0 }}>Delete Options</p>
-                      <button onClick={() => setDeleteConfirm("day")}
-                        style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"9px 12px", borderRadius:8, border:"none", background:"transparent", cursor:"pointer", fontSize:13, fontWeight:600, color:"#ef4444", textAlign:"left" }}
-                        onMouseEnter={e=>e.currentTarget.style.background="#fef2f2"}
-                        onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                        <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        Delete selected day events
-                      </button>
-                      <button onClick={() => setDeleteConfirm("before")}
-                        style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"9px 12px", borderRadius:8, border:"none", background:"transparent", cursor:"pointer", fontSize:13, fontWeight:600, color:"#f59e0b", textAlign:"left" }}
-                        onMouseEnter={e=>e.currentTarget.style.background="#fffbeb"}
-                        onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                        <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Delete events older than 1 week
-                      </button>
-                      <div style={{ height:1, background:"#f1f5f9", margin:"4px 8px" }} />
-                      <button onClick={() => setDeleteConfirm("all")}
-                        style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"9px 12px", borderRadius:8, border:"none", background:"transparent", cursor:"pointer", fontSize:13, fontWeight:600, color:"#dc2626", textAlign:"left" }}
-                        onMouseEnter={e=>e.currentTarget.style.background="#fef2f2"}
-                        onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                        <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
-                        Delete ALL activity (all 7 days)
-                      </button>
-                    </div>
-                  )}
-                </div>
                 {/* Refresh */}
                 <button onClick={fetchActs}
                   style={{ width:32, height:32, borderRadius:8, background:"#f8fafc", border:"1px solid #e8ecf2", color:"#64748b", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
@@ -851,30 +816,6 @@ export default function GlobalAdminDashboard() {
                 </button>
               </div>
             </div>
-
-            {/* ── Confirm dialogs ── */}
-            {(deleteConfirm === "day" || deleteConfirm === "all" || deleteConfirm === "before") && (
-              <div style={{ margin:"12px 20px", padding:"12px 16px", borderRadius:12, background:"#fef2f2", border:"1px solid #fecaca", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
-                <p style={{ fontSize:12, fontWeight:600, color:"#dc2626", margin:0, flex:1 }}>
-                  {deleteConfirm === "day"    && `Delete all events for ${fmtDayLabel(new Date(activeKey + "T00:00:00"))} (${fmtDateSub(new Date(activeKey + "T00:00:00"))})?`}
-                  {deleteConfirm === "all"    && "Delete ALL activity across all 7 days? This cannot be undone."}
-                  {deleteConfirm === "before" && "Delete all events older than 1 week from this session?"}
-                </p>
-                <div style={{ display:"flex", gap:8, flexShrink:0 }}>
-                  <button onClick={() => setDeleteConfirm(null)}
-                    style={{ padding:"5px 12px", borderRadius:7, border:"1px solid #e8ecf2", background:"#fff", fontSize:12, fontWeight:600, color:"#64748b", cursor:"pointer" }}>
-                    Cancel
-                  </button>
-                  <button onClick={() => {
-                    if (deleteConfirm === "day")    deleteDayEvents(activeKey);
-                    if (deleteConfirm === "all")    deleteAllEvents();
-                    if (deleteConfirm === "before") deleteBeforeWeek();
-                  }} style={{ padding:"5px 12px", borderRadius:7, border:"none", background:"#dc2626", fontSize:12, fontWeight:700, color:"#fff", cursor:"pointer" }}>
-                    Confirm Delete
-                  </button>
-                </div>
-              </div>
-            )}
 
             {/* ── 7-Day Tab Strip ── */}
             <div style={{ display:"flex", gap:6, padding:"14px 20px 0", overflowX:"auto", scrollbarWidth:"none" }}>
@@ -904,7 +845,7 @@ export default function GlobalAdminDashboard() {
                       </span>
                     )}
                     {cnt === 0 && (
-                      <span style={{ marginTop:4, fontSize:9, color:"#cbd5e1", fontWeight:500 }}>no events</span>
+                      <span style={{ marginTop:4, fontSize:9, color:"#cbd5e1", fontWeight:500 }}>No Events</span>
                     )}
                   </button>
                 );
@@ -928,8 +869,8 @@ export default function GlobalAdminDashboard() {
                visibleActs.length === 0 ? (
                 <div style={{ padding:"36px 0", textAlign:"center" }}>
                   <div style={{ fontSize:28, marginBottom:8 }}>📭</div>
-                  <p style={{ fontSize:13, fontWeight:600, color:"#94a3b8", margin:0 }}>No activity on this day</p>
-                  <p style={{ fontSize:11, color:"#cbd5e1", margin:"4px 0 0" }}>Events are kept for 7 days then auto-removed</p>
+                  <p style={{ fontSize:13, fontWeight:600, color:"#94a3b8", margin:0 }}>No Activity On This Day</p>
+                  <p style={{ fontSize:11, color:"#cbd5e1", margin:"4px 0 0" }}>No Events In The Recent Sample For This Date.</p>
                 </div>
                ) : (
                 visibleActs.map((item, idx) => {
@@ -959,22 +900,6 @@ export default function GlobalAdminDashboard() {
                       </div>
                       <div style={{ display:"flex", alignItems:"center", gap:8 }}>
                         <div style={{ width:6, height:6, borderRadius:"50%", background:c, flexShrink:0 }} />
-                        {/* Per-item delete */}
-                        <button
-                          onClick={() => {
-                            const id = activeKey + "_" + (item.id || item._id || "");
-                            const next = [...deletedDays, id];
-                            setDeletedDays(next);
-                            localStorage.setItem("ga_deleted_act_days", JSON.stringify(next));
-                          }}
-                          title="Remove this event"
-                          style={{ width:22, height:22, borderRadius:6, border:"none", background:"transparent", color:"#cbd5e1", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", opacity:0.6 }}
-                          onMouseEnter={e=>{e.currentTarget.style.background="#fef2f2"; e.currentTarget.style.color="#ef4444"; e.currentTarget.style.opacity="1";}}
-                          onMouseLeave={e=>{e.currentTarget.style.background="transparent"; e.currentTarget.style.color="#cbd5e1"; e.currentTarget.style.opacity="0.6";}}>
-                          <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12"/>
-                          </svg>
-                        </button>
                       </div>
                     </div>
                   );
@@ -986,7 +911,7 @@ export default function GlobalAdminDashboard() {
             <div style={{ padding:"10px 20px", borderTop:"1px solid #f8fafc", background:"#fafbfc", display:"flex", alignItems:"center", gap:6 }}>
               <svg width="11" height="11" fill="none" stroke="#94a3b8" strokeWidth="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               <span style={{ fontSize:10, color:"#94a3b8", fontWeight:500 }}>
-                Activity older than 7 days is automatically removed. Deletions apply to this session view only.
+                The seven day view is based on the recent sample returned by the audit API. Audit records are unchanged here.
               </span>
             </div>
           </div>

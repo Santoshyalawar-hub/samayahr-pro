@@ -279,13 +279,13 @@ export default function AdminAssets() {
             !formData.makeModel ||
             !formData.serialNumber
         ) {
-            alert("Please fill in all required fields");
+            alert("Please Fill In All Required Fields");
             return;
         }
 
         // ✅ HARD BLOCK: do not allow issuing asset to employee outside tenant list
         if (!allowedEmployeeIdSet.has(String(formData.employeeId))) {
-            alert("Invalid employee for this company. Please select the correct employee.");
+            alert("Invalid Employee For This Company. Please Select The Correct Employee.");
             return;
         }
 
@@ -314,7 +314,7 @@ export default function AdminAssets() {
 
     /* -------------------- DELETE SINGLE -------------------- */
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this asset record?")) return;
+        if (!window.confirm("Are You Sure You Want To Delete This Asset Record?")) return;
 
         try {
             const res = await api.delete(`/api/assets/${id}`);
@@ -335,7 +335,7 @@ export default function AdminAssets() {
     /* -------------------- BULK DELETE -------------------- */
     const handleDeleteSelected = async () => {
         if (selectedAssets.length === 0) {
-            alert("Please select at least one asset to delete");
+            alert("Please Select At Least One Asset To Delete");
             return;
         }
 
@@ -445,7 +445,7 @@ export default function AdminAssets() {
                         <div className="flex-1">
                             <input
                                 type="text"
-                                placeholder="Search by name, ID, model, or serial number..."
+                                placeholder="Search By Name, ID, Model, Or Serial Number..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f172a] focus:border-transparent"
@@ -663,7 +663,7 @@ export default function AdminAssets() {
                                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f172a] focus:border-transparent"
                                                     disabled={modalMode === "edit"}
                                                 >
-                                                    <option value="">-- Select an Employee --</option>
+                                                    <option value="">-- Select An Employee --</option>
                                                     {employees.map((emp) => (
                                                         <option key={emp.id} value={emp.id}>
                                                             {(emp.fullName || emp.name || emp.email || "Employee")}{emp.employeeId ? ` (${emp.employeeId})` : ""} - {emp.department || "N/A"}
@@ -739,7 +739,7 @@ export default function AdminAssets() {
                                                     value={formData.makeModel}
                                                     onChange={(e) => setFormData({ ...formData, makeModel: e.target.value })}
                                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f172a] focus:border-transparent"
-                                                    placeholder="e.g., Dell Latitude 5430"
+                                                    placeholder="E.G., Dell Latitude 5430"
                                                 />
                                             </div>
 
@@ -752,7 +752,7 @@ export default function AdminAssets() {
                                                     value={formData.serialNumber}
                                                     onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
                                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f172a] focus:border-transparent"
-                                                    placeholder="Enter serial number"
+                                                    placeholder="Enter Serial Number"
                                                 />
                                             </div>
 
@@ -780,7 +780,7 @@ export default function AdminAssets() {
                                                     onChange={(e) => setFormData({ ...formData, accessories: e.target.value })}
                                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f172a] focus:border-transparent"
                                                     rows="2"
-                                                    placeholder="Enter accessories provided with the asset"
+                                                    placeholder="Enter Accessories Provided With The Asset"
                                                 />
                                             </div>
                                         </div>

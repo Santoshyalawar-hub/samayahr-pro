@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import api from "@/lib/apiClient";
 import { Upload, X, FileText, ImageIcon, Eye, Download, AlertCircle, Plus, Trash2, RefreshCw, BookOpen } from "lucide-react";
 import { Button, PageHeader } from "@/components/ui/DesignSystem";
@@ -52,7 +52,7 @@ export default function AdminPolicies() {
   /* ── Fetch policies ── */
   const loadPolicies = useCallback(async () => {
     if (!tenantCode) {
-      setError("Tenant code not found. Please login again.");
+      setError("Company Workspace Details Are Unavailable. Please Sign In Again.");
       setLoading(false);
       return;
     }
@@ -64,7 +64,7 @@ export default function AdminPolicies() {
       setError(null);
     } catch (err) {
       console.error("Error loading policies:", err);
-      setError(err.response?.data?.message || "Failed to load policies. Please try again.");
+      setError(err.response?.data?.message || "Failed To Load Policies. Please Try Again.");
     } finally {
       setLoading(false);
     }
@@ -89,12 +89,12 @@ export default function AdminPolicies() {
     ];
 
     if (!allowed.includes(f.type)) {
-      setError("Only PDF, Word, and image files (JPG, PNG) are allowed.");
+      setError("Only PDF, Word, And Image Files (JPG, PNG) Are Allowed.");
       return;
     }
 
     if (f.size > 10 * 1024 * 1024) {
-      setError("File size must be less than 10 MB.");
+      setError("File Size Must Be Less Than 10 Mb.");
       return;
     }
 
@@ -105,15 +105,15 @@ export default function AdminPolicies() {
   /* ── Save policy ── */
   const savePolicy = async () => {
     if (!title.trim()) {
-      setError("Policy title is required.");
+      setError("Policy Title Is Required.");
       return;
     }
     if (!description.trim()) {
-      setError("Policy description is required.");
+      setError("Policy Description Is Required.");
       return;
     }
     if (!tenantCode) {
-      setError("Tenant code not found. Please login again.");
+      setError("Company Workspace Details Are Unavailable. Please Sign In Again.");
       return;
     }
 
@@ -152,7 +152,7 @@ export default function AdminPolicies() {
       setFile(null);
       setPolicyType("COMPANY_POLICY");
       setShowForm(false);
-      setSuccess("Policy published successfully!");
+      setSuccess("Policy Published Successfully!");
       setTimeout(() => setSuccess(null), 4000);
       await loadPolicies();
     } catch (err) {
@@ -160,7 +160,7 @@ export default function AdminPolicies() {
       setError(
         err.response?.data?.message ||
         err.response?.data?.error ||
-        "Failed to save policy. Please try again."
+        "Failed To Save Policy. Please Try Again."
       );
     } finally {
       setSaving(false);
@@ -169,17 +169,17 @@ export default function AdminPolicies() {
 
   /* ── Delete policy ── */
   const deletePolicy = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this policy?")) return;
+    if (!window.confirm("Are You Sure You Want To Delete This Policy?")) return;
 
     setDeleting(id);
     try {
       await api.delete(`/api/policies/${id}`);
-      setSuccess("Policy deleted.");
+      setSuccess("Policy Deleted.");
       setTimeout(() => setSuccess(null), 3000);
       await loadPolicies();
     } catch (err) {
       console.error("Error deleting policy:", err);
-      setError(err.response?.data?.message || "Failed to delete policy.");
+      setError(err.response?.data?.message || "Failed To Delete Policy.");
     } finally {
       setDeleting(null);
     }
@@ -209,7 +209,7 @@ export default function AdminPolicies() {
         <style>{CSS}</style>
         <div style={{ background: "#fef2f2", border: "1.5px solid #fecaca", borderRadius: 14, padding: "16px 20px", display: "flex", alignItems: "center", gap: 12 }}>
           <AlertCircle size={18} color="#EF4444" />
-          <p style={{ fontSize: 13, color: "#991b1b", fontWeight: 600 }}>Tenant code not found. Please log out and log back in.</p>
+          <p style={{ fontSize: 13, color: "#991b1b", fontWeight: 600 }}>Company Workspace Details Are Unavailable. Please Sign In Again.</p>
         </div>
       </div>
     );
@@ -233,7 +233,7 @@ export default function AdminPolicies() {
             <AlertCircle size={16} color="#EF4444" />
             <p style={{ fontSize: 13, color: "#991b1b", fontWeight: 600 }}>{error}</p>
             <button onClick={() => setError(null)} style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer" }}>
-              <X size={14} color="#991b1b" />
+              <X size={14} color="#991B1B" />
             </button>
           </div>
         )}
@@ -260,7 +260,7 @@ export default function AdminPolicies() {
                   className="ap-input"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  placeholder="e.g. Leave Policy 2025"
+                  placeholder="E.G. Leave Policy 2025"
                 />
               </div>
 
@@ -271,7 +271,7 @@ export default function AdminPolicies() {
                   rows={4}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  placeholder="Describe the policy details…"
+                  placeholder="Describe The Policy Details…"
                   style={{ resize: "vertical" }}
                 />
               </div>
@@ -290,16 +290,16 @@ export default function AdminPolicies() {
               </div>
 
               <div>
-                <label className="ap-label">Attachment (optional)</label>
+                <label className="ap-label">Attachment (Optional)</label>
                 {!file ? (
                   <label className="ap-upload-zone">
-                    <Upload size={28} color="#94a3b8" style={{ marginBottom: 8 }} />
-                    <p style={{ fontSize: 13, fontWeight: 600, color: "#64748b" }}>Click to upload or drag & drop</p>
-                    <p style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>PDF, Word, PNG, JPG — max 10 MB</p>
+                    <Upload size={28} color="#94A3B8" style={{ marginBottom: 8 }} />
+                    <p style={{ fontSize: 13, fontWeight: 600, color: "#64748b" }}>Click To Upload Or Drag & Drop</p>
+                    <p style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>PDF, Word, PNG, JPG — Max 10 Mb</p>
                     <input
                       type="file"
                       style={{ display: "none" }}
-                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                      accept=".Pdf,.Doc,.Docx,.Png,.Jpg,.Jpeg"
                       onChange={handleFileChange}
                     />
                   </label>
@@ -311,7 +311,7 @@ export default function AdminPolicies() {
                       <p style={{ fontSize: 11, color: "#94a3b8" }}>{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                     </div>
                     <button onClick={() => setFile(null)} style={{ background: "none", border: "none", cursor: "pointer" }}>
-                      <X size={16} color="#94a3b8" />
+                      <X size={16} color="#94A3B8" />
                     </button>
                   </div>
                 )}
@@ -355,7 +355,7 @@ export default function AdminPolicies() {
                     onClick={() => setFilterType(val)}
                     style={{
                       padding: "4px 10px", borderRadius: 6, border: "none",
-                      fontSize: 10, fontWeight: 700, cursor: "pointer", fontFamily: "DM Sans",
+                      fontSize: 10, fontWeight: 700, cursor: "pointer", fontFamily: "dm sans",
                       background: filterType === val ? "#fff" : "transparent",
                       color: filterType === val ? T.navy : "rgba(255,255,255,.7)",
                       transition: "all .15s"
@@ -377,13 +377,13 @@ export default function AdminPolicies() {
               <div style={{ textAlign: "center", padding: "32px 0" }}>
                 <div style={{ width: 32, height: 32, border: `3px solid ${T.coral}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin .9s linear infinite", margin: "0 auto 10px" }} />
                 <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-                <p style={{ fontSize: 13, color: "#64748b" }}>Loading policies…</p>
+                <p style={{ fontSize: 13, color: "#64748b" }}>Loading Policies…</p>
               </div>
             ) : filteredPolicies.length === 0 ? (
               <div style={{ padding: "40px 20px", textAlign: "center", border: `1.5px dashed ${T.border}`, borderRadius: 14, background: "#fafbff" }}>
                 <span style={{ fontSize: 36, display: "block", marginBottom: 10 }}>📋</span>
-                <p className="fd" style={{ fontSize: 14, fontWeight: 800, color: T.navy, marginBottom: 6 }}>No policies published yet</p>
-                <p style={{ fontSize: 12, color: "#94a3b8" }}>Click "New Policy" to create and publish your first policy.</p>
+                <p className="fd" style={{ fontSize: 14, fontWeight: 800, color: T.navy, marginBottom: 6 }}>No Policies Published Yet</p>
+                <p style={{ fontSize: 12, color: "#94a3b8" }}>Click "New Policy" To Create And Publish Your First Policy.</p>
               </div>
             ) : (
               filteredPolicies.map((p, i) => (
@@ -445,7 +445,7 @@ export default function AdminPolicies() {
                       <button
                         onClick={() => deletePolicy(p.id)}
                         disabled={deleting === p.id}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 9, border: "1.5px solid rgba(239,68,68,.25)", background: "rgba(239,68,68,.06)", color: "#EF4444", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 9, border: "1.5px solid rgba(239,68,68,.25)", background: "rgba(239,68,68,.06)", color: "#ef4444", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
                       >
                         {deleting === p.id ? "…" : <><Trash2 size={11} /> Delete</>}
                       </button>

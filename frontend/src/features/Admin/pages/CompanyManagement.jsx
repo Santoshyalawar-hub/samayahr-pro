@@ -89,7 +89,7 @@ export default function CompanyManagement() {
       });
     } catch (err) {
       console.error("Fetch company error:", err);
-      setError("Failed to load company information.");
+      setError("Failed To Load Company Information.");
     } finally { setLoading(false); }
   }, [tenantCode, companyId]);
 
@@ -118,7 +118,7 @@ export default function CompanyManagement() {
       await fetchCompany();
     } catch (err) {
       console.error("Save company error:", err);
-      setError(err.response?.data?.message || "Failed to save changes.");
+      setError(err.response?.data?.message || "Failed To Save Changes.");
     } finally { setSaving(false); }
   };
 
@@ -147,12 +147,12 @@ export default function CompanyManagement() {
           <div className="cm-in" style={{ background: "#fef2f2", border: "1.5px solid #fecaca", borderRadius: 12, padding: "12px 16px", display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
             <AlertCircle size={16} color="#EF4444" />
             <p style={{ fontSize: 13, color: "#991b1b", fontWeight: 600, flex: 1 }}>{error}</p>
-            <button onClick={() => setError(null)} style={{ background: "none", border: "none", cursor: "pointer" }}><X size={14} color="#991b1b" /></button>
+            <button onClick={() => setError(null)} style={{ background: "none", border: "none", cursor: "pointer" }}><X size={14} color="#991B1B" /></button>
           </div>
         )}
         {successMsg && (
           <div className="cm-in" style={{ background: "#f0fdf4", border: "1.5px solid #86efac", borderRadius: 12, padding: "12px 16px", display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-            <Check size={16} color="#16a34a" />
+            <Check size={16} color="#16A34A" />
             <p style={{ fontSize: 13, color: "#166534", fontWeight: 600 }}>{successMsg}</p>
           </div>
         )}
@@ -161,26 +161,25 @@ export default function CompanyManagement() {
           <div style={{ padding: "60px 0", textAlign: "center" }}>
             <div style={{ width: 36, height: 36, border: `3px solid ${T.coral}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin .9s linear infinite", margin: "0 auto 12px" }} />
             <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-            <p style={{ fontSize: 13, color: "#64748b" }}>Loading company information…</p>
+            <p style={{ fontSize: 13, color: "#64748b" }}>Loading Company Information…</p>
           </div>
         ) : !company ? (
           <div className="cm-card" style={{ padding: "48px 24px", textAlign: "center" }}>
             <span style={{ fontSize: 44, display: "block", marginBottom: 12 }}>🏢</span>
             <p className="fd" style={{ fontSize: 16, fontWeight: 800, color: T.navy, marginBottom: 6 }}>No Company Found</p>
-            <p style={{ fontSize: 13, color: "#94a3b8" }}>Company profile could not be loaded. Please contact your Global Admin.</p>
+            <p style={{ fontSize: 13, color: "#94a3b8" }}>Company Profile Could Not Be Loaded. Please Contact Your Global Admin.</p>
           </div>
         ) : (
           <>
             {/* ── STATS ROW ── */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 14, marginBottom: 22 }}>
               {[
-                { Icon: Building2, label: "Tenant Code",   value: company.tenantCode || tenantCode || "—", color: T.coral   },
-                { Icon: Shield,    label: "Plan",           value: company.plan       || "BASIC",           color: "#6366f1" },
+                { Icon: Shield,    label: "Plan",           value: company.plan       || "BASIC",           color: "#6366F1" },
                 { Icon: Users,     label: "Seats",          value: company.maxEmployees || "Unlimited",     color: T.teal    },
                 { Icon: Calendar,  label: "Member Since",   value: company.createdAt
                     ? new Date(company.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
                     : "—",
-                  color: "#f59e0b" },
+                  color: "#F59E0B" },
               ].map(({ Icon, label, value, color }) => (
                 <div key={label} className="cm-stat cm-in">
                   <div style={{ width: 40, height: 40, borderRadius: 11, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -207,10 +206,10 @@ export default function CompanyManagement() {
               <div style={{ padding: "22px 24px" }}>
                 {/* Logo + name header */}
                 <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 24 }}>
-                  <div style={{ width: 72, height: 72, borderRadius: 18, background: "#F8FAFF", border: `1.5px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
+                  <div style={{ width: 72, height: 72, borderRadius: 18, background: "#f8faff", border: `1.5px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
                     {company.logoUrl
-                      ? <img src={company.logoUrl} alt="logo" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                      : <Building2 size={28} color="#94a3b8" />}
+                      ? <img src={company.logoUrl} alt="Logo" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                      : <Building2 size={28} color="#94A3B8" />}
                   </div>
                   <div>
                     <p className="fd" style={{ fontSize: 20, fontWeight: 900, color: T.navy }}>{company.displayName || company.companyName}</p>
@@ -228,8 +227,8 @@ export default function CompanyManagement() {
                   <>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                       {[
-                        { label: "Company Name",   key: "displayName"   },
-                        { label: "Official Email", key: "officialEmail" },
+                        { label: "Company Name",   key: "Displayname"   },
+                        { label: "Official Email", key: "Officialemail" },
                         { label: "Phone",          key: "phone"         },
                         { label: "Website",        key: "website"       },
                         { label: "Industry",       key: "industry"      },
@@ -255,11 +254,11 @@ export default function CompanyManagement() {
                     </div>
                     <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>
                       <button onClick={() => { setEditing(false); setLogoFile(null); }}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 10, border: `1.5px solid ${T.border}`, background: "#fff", color: T.navy, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "DM Sans" }}>
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 10, border: `1.5px solid ${T.border}`, background: "#fff", color: T.navy, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "dm sans" }}>
                         Cancel
                       </button>
                       <button onClick={saveChanges} disabled={saving}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 20px", borderRadius: 11, background: `linear-gradient(135deg,${T.coral},#ff5722)`, color: "#fff", fontSize: 13, fontWeight: 800, border: "none", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? .7 : 1, fontFamily: "DM Sans", boxShadow: "0 4px 16px rgba(255,107,53,.3)" }}>
+                        style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 20px", borderRadius: 11, background: `linear-gradient(135deg,${T.coral},#ff5722)`, color: "#fff", fontSize: 13, fontWeight: 800, border: "none", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? .7 : 1, fontFamily: "dm sans", boxShadow: "0 4px 16px rgba(255,107,53,.3)" }}>
                         {saving ? "Saving…" : "Save Changes"}
                       </button>
                     </div>
@@ -276,7 +275,7 @@ export default function CompanyManagement() {
                     ].map(({ icon: Icon, label, value }) => (
                       <div key={label} className="cm-field">
                         <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
-                          <Icon size={12} color="#94a3b8" />
+                          <Icon size={12} color="#94A3B8" />
                           <p style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".07em" }}>{label}</p>
                         </div>
                         <p style={{ fontSize: 13, fontWeight: 600, color: T.navy }}>{value}</p>

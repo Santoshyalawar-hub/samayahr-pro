@@ -10,8 +10,8 @@ export default function AttendancePage() {
          <div className="flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity">
             <img src="/assets/Zlabs-Logo.png" alt="Truerize Logo" className="h-20 w-auto object-contain" />
             <div className="flex flex-col leading-none">
-               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">TRUERIZE</span>
-              <span className="font-extrabold text-xl tracking-tight" style={{ color: '#000080' }}>HRMS</span>
+               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Truerize</span>
+              <span className="font-extrabold text-xl tracking-tight" style={{ color: '#000080' }}>Hrms</span>
             </div>
           </div>
 
@@ -67,8 +67,8 @@ export default function AttendancePage() {
 
         {/* Bottom CTA */}
         <div className="bg-[#000080] rounded-3xl p-10 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">Track time with precision</h2>
-          <p className="text-blue-100 mb-8 max-w-xl mx-auto">Start your 14-day free trial today. No credit card required.</p>
+          <h2 className="text-2xl font-bold mb-4">Track Time With Precision</h2>
+          <p className="text-blue-100 mb-8 max-w-xl mx-auto">Start Your 14-Day Free Trial Today. No Credit Card Required.</p>
           <button className="bg-white text-[#000080] px-8 py-3 rounded-full font-bold text-sm hover:bg-blue-50 transition-colors">
             Get Started Now
           </button>

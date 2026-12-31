@@ -47,7 +47,7 @@ public class LeaveController {
         try {
             List<Leave> leaves = leaveService.getMyLeaves();
             return ResponseEntity.ok(
-                    ApiResponse.success("Leaves fetched", leaves));
+                    ApiResponse.success("Leaves Fetched", leaves));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -60,7 +60,7 @@ public class LeaveController {
         try {
             List<Leave> leaves = leaveService.getAllLeaves();
             return ResponseEntity.ok(
-                    ApiResponse.success("All leaves fetched", leaves));
+                    ApiResponse.success("All Leaves Fetched", leaves));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -73,7 +73,7 @@ public class LeaveController {
         try {
             List<Leave> leaves = leaveService.getPendingLeaves();
             return ResponseEntity.ok(
-                    ApiResponse.success("Pending leaves fetched", leaves));
+                    ApiResponse.success("Pending Leaves Fetched", leaves));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -86,7 +86,7 @@ public class LeaveController {
         try {
             Leave leave = leaveService.getLeaveById(id);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave fetched", leave));
+                    ApiResponse.success("Leave Fetched", leave));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -99,7 +99,7 @@ public class LeaveController {
         try {
             Leave created = leaveService.applyLeave(leave);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave applied successfully", created));
+                    ApiResponse.success("Leave Applied Successfully", created));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -115,7 +115,7 @@ public class LeaveController {
             Long reviewedBy = request.get("reviewedBy");
             Leave approved = leaveService.approveLeave(id, reviewedBy);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave approved", approved));
+                    ApiResponse.success("Leave Approved", approved));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -133,7 +133,7 @@ public class LeaveController {
             String reason = (String) request.get("reason");
             Leave rejected = leaveService.rejectLeave(id, reviewedBy, reason);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave rejected", rejected));
+                    ApiResponse.success("Leave Rejected", rejected));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -146,7 +146,7 @@ public class LeaveController {
         try {
             leaveService.deleteLeave(id);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave deleted", null));
+                    ApiResponse.success("Leave Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -160,7 +160,7 @@ public class LeaveController {
         try {
             List<Leave> leaves = leaveService.getLeavesByUserId(userId);
             return ResponseEntity.ok(
-                    ApiResponse.success("User leaves fetched", leaves));
+                    ApiResponse.success("User Leaves Fetched", leaves));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -193,7 +193,7 @@ public class LeaveController {
             List<LeaveBalance> balances =
                     leaveBalanceService.getBalancesForEmployee(currentUserId);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave balance fetched", balances));
+                    ApiResponse.success("Leave Balance Fetched", balances));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -218,7 +218,7 @@ public class LeaveController {
                     leaveBalanceService.getBalancesForEmployee(userId);
             return ResponseEntity.ok(
                     ApiResponse.success(
-                            "Employee leave balance fetched", balances));
+                            "Employee Leave Balance Fetched", balances));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -255,15 +255,15 @@ public class LeaveController {
 
             if (leaveType == null || leaveType.trim().isEmpty())
                 return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("leaveType is required"));
+                        .body(ApiResponse.error("Leavetype Is Required"));
             if (days < 0)
                 return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("days cannot be negative"));
+                        .body(ApiResponse.error("Days Cannot Be Negative"));
 
             LeaveBalance balance = leaveBalanceService
                     .setEntitlement(userId, leaveType, days, tenantCode);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave entitlement updated", balance));
+                    ApiResponse.success("Leave Entitlement Updated", balance));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -295,7 +295,7 @@ public class LeaveController {
                     leaveBalanceService.getBalancesForEmployee(userId);
             return ResponseEntity.ok(
                     ApiResponse.success(
-                            "Leave balances initialised", balances));
+                            "Leave Balances Initialised", balances));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -327,7 +327,7 @@ public class LeaveController {
                     leaveBalanceService.getAllBalancesForTenant(
                             tenantCode, companyId, targetYear);
             return ResponseEntity.ok(
-                    ApiResponse.success("All leave balances fetched",
+                    ApiResponse.success("All Leave Balances Fetched",
                             balances));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
@@ -356,7 +356,7 @@ public class LeaveController {
             summary.put("casualLeave",  all.stream().filter(l -> l.getLeaveType() != null && l.getLeaveType().toUpperCase().contains("CASUAL")).count());
             summary.put("earnedLeave",  all.stream().filter(l -> l.getLeaveType() != null && (l.getLeaveType().toUpperCase().contains("ANNUAL") || l.getLeaveType().toUpperCase().contains("EARNED"))).count());
             summary.put("unpaidLeave",  all.stream().filter(l -> l.getLeaveType() != null && l.getLeaveType().toUpperCase().contains("UNPAID")).count());
-            return ResponseEntity.ok(ApiResponse.success("Leave summary fetched", summary));
+            return ResponseEntity.ok(ApiResponse.success("Leave Summary Fetched", summary));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -377,7 +377,7 @@ public class LeaveController {
                     tenantCode, fromYear);
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Carry forward processed: "
+                    "Carry Forward Processed: "
                     + fromYear + " → " + (fromYear + 1), null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()

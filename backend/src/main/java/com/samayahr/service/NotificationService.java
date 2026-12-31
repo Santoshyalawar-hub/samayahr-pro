@@ -305,6 +305,20 @@ public class NotificationService {
         }
     }
 
+    @Transactional
+    public void markAllRead(String empId, String tenantCode) {
+        List<Notification> notifications = notificationRepo.findRelevantNotifications(
+                empId, "ALL", LocalDateTime.now(), tenantCode);
+        for (Notification notification : notifications) {
+            UserNotification interaction = getOrCreateInteraction(notification.getId(), empId);
+            if (!interaction.isRead()) {
+                interaction.setRead(true);
+                interaction.setReadAt(LocalDateTime.now());
+                userNotificationRepo.save(interaction);
+            }
+        }
+    }
+
     // ── Employee: Acknowledge ─────────────────────────────────────────────────
 
     @Transactional

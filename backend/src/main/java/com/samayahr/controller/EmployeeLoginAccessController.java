@@ -33,7 +33,7 @@ public class EmployeeLoginAccessController {
             List<LoginAccessStatusResponse> list =
                     loginAccessService.getStatusForTenant(tenantCode);
             return ResponseEntity.ok(
-                    ApiResponse.success("Login access status fetched", list));
+                    ApiResponse.success("Login Access Status Fetched", list));
         } catch (Exception e) {
             log.error("Tenant login status request failed; exceptionType={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
@@ -51,7 +51,7 @@ public class EmployeeLoginAccessController {
         try {
             LoginAccessStatusResponse status =
                     loginAccessService.getStatusForEmployee(userId);
-            return ResponseEntity.ok(ApiResponse.success("Status fetched", status));
+            return ResponseEntity.ok(ApiResponse.success("Status Fetched", status));
         } catch (Exception e) {
             log.error("Employee login status request failed; exceptionType={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
@@ -73,7 +73,7 @@ public class EmployeeLoginAccessController {
 
             if (raw.isEmpty()) {
                 return ResponseEntity.badRequest().body(
-                        ApiResponse.error("'permission' is required. Use ELIGIBLE or NOT_ELIGIBLE."));
+                        ApiResponse.error("'Permission' Is Required. Use Eligible Or Not_Eligible."));
             }
 
             EmployeeLoginAccess.LoginAccessPermission permission;
@@ -81,7 +81,7 @@ public class EmployeeLoginAccessController {
                 permission = EmployeeLoginAccess.LoginAccessPermission.valueOf(raw);
             } catch (IllegalArgumentException ex) {
                 return ResponseEntity.badRequest().body(
-                        ApiResponse.error("Invalid value '" + raw
+                        ApiResponse.error("Invalid Value '" + raw
                                 + "'. Use ELIGIBLE or NOT_ELIGIBLE."));
             }
 
@@ -89,13 +89,13 @@ public class EmployeeLoginAccessController {
                     loginAccessService.updatePermission(userId, permission, tenantCode);
 
             return ResponseEntity.ok(
-                    ApiResponse.success("Permission updated", updated));
+                    ApiResponse.success("Permission Updated", updated));
 
         } catch (Exception e) {
             log.error("Employee login permission request failed; exceptionType={}", e.getClass().getSimpleName());
             // ✅ Returns actual error message to frontend instead of generic 500
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error("Server error: " + e.getMessage()));
+                    .body(ApiResponse.error("Server Error: " + e.getMessage()));
         }
     }
 
@@ -111,7 +111,7 @@ public class EmployeeLoginAccessController {
             LoginAccessStatusResponse result =
                     loginAccessService.sendCredentialsEmail(userId, tenantCode);
             return ResponseEntity.ok(
-                    ApiResponse.success("Credentials sent", result));
+                    ApiResponse.success("Credentials Sent", result));
         } catch (Exception e) {
             log.error("Employee account setup request failed; exceptionType={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
@@ -132,14 +132,14 @@ public class EmployeeLoginAccessController {
             if (oldPwd.isEmpty() || newPwd.isEmpty() || confirmPwd.isEmpty()) {
                 return ResponseEntity.badRequest().body(
                         ApiResponse.error(
-                                "oldPassword, newPassword, confirmPassword are all required."));
+                                "Oldpassword, Newpassword, Confirmpassword Are All Required."));
             }
 
             loginAccessService.changePasswordByEmployee(
                     oldPwd, newPwd, confirmPwd);
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Password changed. Max 2 changes per month.", null));
+                    "Password Changed. Max 2 Changes Per Month.", null));
 
         } catch (Exception e) {
             log.error("Employee password change request failed; exceptionType={}", e.getClass().getSimpleName());
@@ -156,7 +156,7 @@ public class EmployeeLoginAccessController {
         try {
             EmployeeLoginAccessService.PasswordChangeSummary summary =
                     loginAccessService.getPasswordChangeSummary();
-            return ResponseEntity.ok(ApiResponse.success("Summary fetched", summary));
+            return ResponseEntity.ok(ApiResponse.success("Summary Fetched", summary));
         } catch (Exception e) {
             log.error("Password summary request failed; exceptionType={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()

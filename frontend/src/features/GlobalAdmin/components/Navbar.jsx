@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { Bell, RefreshCw, LogOut, Settings, ChevronDown, User } from "lucide-react";
+import { Bell, RefreshCw, LogOut, Settings, ChevronDown } from "lucide-react";
+import NotificationBell from "@/features/shared/NotificationBell";
+import RolePageSearch from "@/features/shared/RolePageSearch";
 
 function SamayaNavLogo() {
   const [err, setErr] = React.useState(false);
   if (err) {
     return (
       <div style={{
-        width: 32, height: 32, borderRadius: 8,
-        background: "linear-gradient(135deg,#FF6B35,#FF8C5A)",
+        width: 36, height: 36, borderRadius: 9,
+        background: "linear-gradient(135deg,#ff6b35,#ff8c5a)",
         display: "flex", alignItems: "center", justifyContent: "center",
         color: "#fff", fontSize: 14, fontWeight: 900, flexShrink: 0,
       }}>S</div>
@@ -17,13 +18,12 @@ function SamayaNavLogo() {
   return (
     <img src="/SamayaHRSidebar.png" alt="SamayaHR"
       onError={() => setErr(true)}
-      style={{ width: 38, height: 38, borderRadius: 10, objectFit: "contain", flexShrink: 0, boxShadow: "0 2px 8px rgba(0,0,0,.1)" }}
+      style={{ width: 36, height: 36, borderRadius: 9, objectFit: "contain", flexShrink: 0, boxShadow: "0 2px 8px rgba(0,0,0,.1)" }}
     />
   );
 }
 
-export default function Navbar() {
-  const navigate = useNavigate();
+export default function Navbar({ navigateTo, onLogout, pageOptions }) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [adminName, setAdminName] = useState("Admin");
@@ -46,11 +46,6 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
-
   const initials = adminName
     .split(" ")
     .map((n) => n[0])
@@ -60,7 +55,7 @@ export default function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-40 px-6 py-3 flex items-center justify-between gap-4"
+      className="ga-topbar sticky top-0 z-40 px-6 py-3 flex items-center justify-between gap-4"
       style={{
         background: "rgba(255,255,255,0.97)",
         backdropFilter: "blur(12px)",
@@ -69,18 +64,19 @@ export default function Navbar() {
       }}
     >
       {/* Left: Page context */}
-      <div className="flex items-center gap-3">
+      <div className="ga-nav-context flex flex-row items-center gap-2">
         <SamayaNavLogo />
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#ff6b35" }}>
             SamayaHR
           </p>
-          <p className="text-base font-bold text-slate-800 leading-tight">Global Admin</p>
         </div>
       </div>
 
+      <RolePageSearch pages={pageOptions} navigateTo={navigateTo} />
+
       {/* Right: Actions */}
-      <div className="flex items-center gap-2" ref={profileRef}>
+      <div className="ga-nav-actions flex items-center gap-2" ref={profileRef}>
 
         {/* Refresh */}
         <button
@@ -92,31 +88,7 @@ export default function Navbar() {
         </button>
 
         {/* Notifications */}
-        <div className="relative">
-          <button
-            onClick={() => { setShowNotifications(!showNotifications); setShowProfileMenu(false); }}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all relative"
-          >
-            <Bell className="w-4 h-4" />
-            {notifCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
-                style={{ background: "#ff6b35" }} />
-            )}
-          </button>
-
-          {showNotifications && (
-            <div className="absolute right-0 mt-2 w-72 rounded-2xl overflow-hidden"
-              style={{ background: "#fff", border: "1px solid rgba(0,0,0,0.08)", boxShadow: "0 8px 32px rgba(0,0,0,0.12)" }}>
-              <div className="px-4 py-3" style={{ borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-                <p className="text-sm font-semibold text-slate-800">Notifications</p>
-              </div>
-              <div className="px-4 py-8 text-center">
-                <Bell className="w-6 h-6 mx-auto mb-2 text-slate-300" />
-                <p className="text-sm text-slate-400">No new notifications</p>
-              </div>
-            </div>
-          )}
-        </div>
+        <NotificationBell roleGroup="GLOBAL_ADMIN" navigateTo={navigateTo} className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all" />
 
         {/* Divider */}
         <div className="w-px h-6 mx-1 bg-slate-200" />
@@ -149,17 +121,17 @@ export default function Navbar() {
               </div>
               <div className="py-1">
                 <button
-                  onClick={() => { navigate("/global-admin/settings"); setShowProfileMenu(false); }}
+                  onClick={() => { navigateTo?.("ga_config"); setShowProfileMenu(false); }}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
                   Settings
                 </button>
                 <button
-                  onClick={handleLogout}
+                  onClick={() => { setShowProfileMenu(false); onLogout?.(); }}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors"
                   style={{ color: "#ef4444" }}
-                  onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"}
+                  onMouseEnter={e => e.currentTarget.style.background = "#Fef2F2"}
                   onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                 >
                   <LogOut className="w-4 h-4" />

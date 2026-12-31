@@ -5,11 +5,13 @@ import {
   TrendingUp, TrendingDown, User, CreditCard,
 } from "lucide-react";
 import api, { API_BASE_URL } from "@/lib/apiClient";
+import { CompanyCardSelector, useGlobalAdminCompany } from "../companyWorkspace.jsx";
 
 const SETTINGS_API = `${API_BASE_URL}/api/salary-slip-settings`;
 const COMPANIES_API = `${API_BASE_URL}/api/global-admin/companies`;
 const tok  = () => localStorage.getItem("token");
 const hdrs = () => ({ "Content-Type": "application/json", ...(tok() ? { Authorization: `Bearer ${tok()}` } : {}) });
+const GLOBAL_DEFAULTS = "__SAMAYAHR_GLOBAL_DEFAULTS__";
 
 const S = {
   label: { fontSize: 11, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6, display: "block" },
@@ -46,6 +48,7 @@ function Toast({ message, type, onClose }) {
 }
 
 export default function SalarySlipSettingsPage() {
+  const { selectedCompany: globalCompany } = useGlobalAdminCompany();
   const [companies, setCompanies] = useState([]);
   const [selectedTenant, setSelectedTenant] = useState("");
   const [selectedCompany, setSelectedCompany] = useState(null);
@@ -53,6 +56,7 @@ export default function SalarySlipSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const isGlobalDefaults = selectedTenant === GLOBAL_DEFAULTS;
 
   const defaultSettings = {
     slipTitle: "SALARY SLIP",
@@ -79,11 +83,17 @@ export default function SalarySlipSettingsPage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!globalCompany?.tenantCode) return;
+    setSelectedTenant(globalCompany.tenantCode);
+    setSelectedCompany(globalCompany);
+  }, [globalCompany]);
+
   // Load settings when tenant changes
   useEffect(() => {
     if (!selectedTenant) return;
     setLoading(true);
-    api.get(`/api/salary-slip-settings/${selectedTenant}`)
+    api.get(isGlobalDefaults ? "/api/salary-slip-settings/global-defaults" : `/api/salary-slip-settings/${selectedTenant}`)
       .then(r => {
         const d = r.data;
         if (d.success && d.data) {
@@ -120,7 +130,8 @@ export default function SalarySlipSettingsPage() {
     try {
       const { id, ...settingsWithoutId } = settings;
       const payload = { ...settingsWithoutId, tenantCode: selectedTenant };
-      const r = await api.put(`/api/salary-slip-settings/${selectedTenant}`, payload);
+      const url = isGlobalDefaults ? "/api/salary-slip-settings/global-defaults" : `/api/salary-slip-settings/${selectedTenant}`;
+      const r = await api.put(url, payload);
       const j = r.data;
       if (j.success) setToast({ message: "Settings saved successfully!", type: "success" });
       else setToast({ message: j.message || "Failed to save", type: "error" });
@@ -134,7 +145,7 @@ export default function SalarySlipSettingsPage() {
 
   const handleReset = () => {
     setSettings(defaultSettings);
-    setToast({ message: "Reset to defaults", type: "success" });
+    setToast({ message: isGlobalDefaults ? "Unsaved changes reset to the built-in defaults" : "Unsaved changes reset to the effective defaults", type: "success" });
   };
 
   // ── Toggle section component ──────────────────────────────────────────────
@@ -144,6 +155,7 @@ export default function SalarySlipSettingsPage() {
         <Icon style={{ width: 15, height: 15, color }} />
         <span style={{ fontSize: 12, fontWeight: 700, color, textTransform: "uppercase", letterSpacing: "0.06em" }}>{title}</span>
       </div>
+
       <div style={{ padding: "4px 18px 8px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 24px" }}>
         {items.map(({ key, label, desc }) => (
           <Toggle key={key} label={label} desc={desc} checked={!!settings[key]} onChange={v => setS(key, v)} />
@@ -153,7 +165,7 @@ export default function SalarySlipSettingsPage() {
   );
 
   return (
-    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", paddingBottom: 40 }}>
+    <div style={{ fontFamily: "'inter', system-ui, sans-serif", paddingBottom: 40 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       {/* ── Page Header ── */}
@@ -163,7 +175,7 @@ export default function SalarySlipSettingsPage() {
           <div>
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 6px" }}>SamayaHR · Global Admin</p>
             <h1 style={{ color: "#fff", fontSize: 24, fontWeight: 800, margin: 0 }}>Salary Slip Settings</h1>
-            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "6px 0 0" }}>Configure payslip layout and visible fields per company</p>
+            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "6px 0 0" }}>Set Platform Defaults And Company-Specific Salary Slip Layouts</p>
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             {selectedTenant && (
@@ -179,20 +191,24 @@ export default function SalarySlipSettingsPage() {
         </div>
       </div>
 
+      <CompanyCardSelector title="Salary Slip Configuration Scope" description="Choose a company to load its own settings. Use platform defaults for the shared baseline." />
+      <div style={{ marginBottom: 16 }}><button type="button" onClick={() => { setSelectedTenant(GLOBAL_DEFAULTS); setSelectedCompany(null); }} style={{ ...S.btn("#f5f7fb", "#0d1f2d"), border: "1px solid #e8ecf2" }}>Open Global Defaults</button></div>
+
       {/* ── Company Selector ── */}
       <div style={{ ...S.card, padding: "18px 24px", marginBottom: 24, display: "flex", alignItems: "center", gap: 20 }}>
         <Building2 style={{ width: 20, height: 20, color: "#ff6b35", flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
-          <label style={S.label}>Select Company to Configure</label>
+          <label style={S.label}>Configuration Scope</label>
           <select
             value={selectedTenant}
             onChange={handleCompanySelect}
             style={{ ...S.input, maxWidth: 420 }}
           >
-            <option value="">— Choose a company —</option>
+            <option value="">— Choose A Company —</option>
+            <option value={GLOBAL_DEFAULTS}>Global Defaults · Used By Companies Without An Override</option>
             {companies.map(c => (
               <option key={c.tenantCode} value={c.tenantCode}>
-                {c.displayName} ({c.tenantCode})
+                {c.displayName}
               </option>
             ))}
           </select>
@@ -204,7 +220,7 @@ export default function SalarySlipSettingsPage() {
             </div>
             <div>
               <p style={{ margin: 0, fontWeight: 700, fontSize: 14, color: "#1e293b" }}>{selectedCompany.displayName}</p>
-              <p style={{ margin: "2px 0 0", fontSize: 11, color: "#94a3b8" }}>{selectedCompany.tenantCode} · {selectedCompany.plan} plan · <span style={{ color: selectedCompany.status === "active" ? "#16a34a" : "#dc2626", fontWeight: 700 }}>{selectedCompany.status}</span></p>
+              <p style={{ margin: "2px 0 0", fontSize: 11, color: "#94a3b8" }}>{selectedCompany.plan} plan · <span style={{ color: selectedCompany.status === "active" ? "#16a34a" : "#dc2626", fontWeight: 700 }}>{selectedCompany.status}</span></p>
             </div>
           </div>
         )}
@@ -218,8 +234,8 @@ export default function SalarySlipSettingsPage() {
       {!selectedTenant ? (
         <div style={{ ...S.card, padding: "60px 0", textAlign: "center" }}>
           <Settings2 style={{ width: 40, height: 40, color: "#e2e8f0", margin: "0 auto 12px" }} />
-          <p style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8", margin: 0 }}>Select a company to configure salary slip settings</p>
-          <p style={{ fontSize: 13, color: "#cbd5e1", margin: "6px 0 0" }}>Each company can have its own logo, fields, and payslip design</p>
+          <p style={{ fontSize: 15, fontWeight: 700, color: "#94a3b8", margin: 0 }}>Choose Global Defaults Or A Company Override</p>
+          <p style={{ fontSize: 13, color: "#cbd5e1", margin: "6px 0 0" }}>New Companies Inherit These Defaults Until They Save Their Own Layout</p>
         </div>
       ) : loading ? (
         <div style={{ ...S.card, padding: "60px 0", textAlign: "center", color: "#94a3b8", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
@@ -243,12 +259,12 @@ export default function SalarySlipSettingsPage() {
                 <label style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px", borderRadius: 10, border: "1.5px dashed #e2e8f0", cursor: "pointer", background: "#fafbfc", marginBottom: 14 }}>
                   {settings.companyLogoBase64 ? (
                     <div style={{ display: "flex", alignItems: "center", gap: 12, width: "100%" }}>
-                      <img src={`data:${settings.logoMediaType};base64,${settings.companyLogoBase64}`} alt="logo" style={{ height: 44, maxWidth: 120, objectFit: "contain", borderRadius: 6, border: "1px solid #eef0f4" }} />
+                      <img src={`data:${settings.logoMediaType};base64,${settings.companyLogoBase64}`} alt="Logo" style={{ height: 44, maxWidth: 120, objectFit: "contain", borderRadius: 6, border: "1px solid #eef0f4" }} />
                       <div style={{ flex: 1 }}>
-                        <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "#334155" }}>Logo uploaded</p>
-                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#94a3b8" }}>Click to replace</p>
+                        <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "#334155" }}>Logo Uploaded</p>
+                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#94a3b8" }}>Click To Replace</p>
                       </div>
-                      <button type="button" onClick={e => { e.preventDefault(); setS("companyLogoBase64", null); setS("logoMediaType", null); }} style={{ background: "#fef2f2", border: "none", borderRadius: 6, padding: "4px 8px", color: "#ef4444", cursor: "pointer" }}>
+                      <button type="button" onClick={e => { e.preventDefault(); setS("Companylogobase64", null); setS("Logomediatype", null); }} style={{ background: "#fef2f2", border: "none", borderRadius: 6, padding: "4px 8px", color: "#ef4444", cursor: "pointer" }}>
                         <X style={{ width: 13, height: 13 }} />
                       </button>
                     </div>
@@ -258,8 +274,8 @@ export default function SalarySlipSettingsPage() {
                         <Upload style={{ width: 18, height: 18, color: "#94a3b8" }} />
                       </div>
                       <div>
-                        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#334155" }}>Upload company logo</p>
-                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#94a3b8" }}>PNG, JPG or SVG · Max 2MB · Appears on every payslip</p>
+                        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#334155" }}>Upload Company Logo</p>
+                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#94a3b8" }}>PNG, JPG Or SVG · Max 2Mb · Appears On Every Payslip</p>
                       </div>
                     </>
                   )}
@@ -269,11 +285,11 @@ export default function SalarySlipSettingsPage() {
                 {/* Slip title */}
                 <div style={{ marginBottom: 14 }}>
                   <label style={S.label}>Slip Title</label>
-                  <input style={S.input} value={settings.slipTitle || ""} onChange={e => setS("slipTitle", e.target.value)} placeholder="SALARY SLIP" />
+                  <input style={S.input} value={settings.slipTitle || ""} onChange={e => setS("Sliptitle", e.target.value)} placeholder="Salary Slip" />
                 </div>
                 <div>
                   <label style={S.label}>Footer Note</label>
-                  <textarea rows={2} style={{ ...S.input, resize: "none" }} value={settings.footerNote || ""} onChange={e => setS("footerNote", e.target.value)} placeholder="This is a computer-generated salary slip..." />
+                  <textarea rows={2} style={{ ...S.input, resize: "none" }} value={settings.footerNote || ""} onChange={e => setS("Footernote", e.target.value)} placeholder="This Is A Computer-Generated Salary Slip..." />
                 </div>
               </div>
             </div>
@@ -282,20 +298,20 @@ export default function SalarySlipSettingsPage() {
             <ToggleSection
               title="Employee Information Fields"
               icon={User}
-              color="#6366f1"
-              bg="#f5f3ff"
+              color="#6366F1"
+              bg="#F5F3Ff"
               items={[
-                { key: "showEmployeeId",    label: "Employee ID",     desc: "Show emp. ID on slip"       },
-                { key: "showDepartment",    label: "Department",      desc: "Show department name"       },
-                { key: "showDesignation",   label: "Designation",     desc: "Show job title"             },
-                { key: "showDateOfJoining", label: "Date of Joining", desc: "Show DOJ"                   },
-                { key: "showPanNumber",     label: "PAN Number",      desc: "Show PAN (income tax)"      },
-                { key: "showUanNumber",     label: "UAN Number",      desc: "Universal Account Number"   },
-                { key: "showPfNumber",      label: "PF Number",       desc: "Provident Fund account"     },
-                { key: "showEsiNumber",     label: "ESI Number",      desc: "Employee State Insurance"   },
-                { key: "showBankName",      label: "Bank Name",       desc: "Employee's bank name"       },
-                { key: "showAccountNumber", label: "Account Number",  desc: "Bank account number"        },
-                { key: "showLoanNumber",    label: "Loan Number",     desc: "Company loan reference"     },
+                { key: "Showemployeeid",    label: "Employee ID",     desc: "Show Emp. ID On Slip"       },
+                { key: "Showdepartment",    label: "Department",      desc: "Show Department Name"       },
+                { key: "Showdesignation",   label: "Designation",     desc: "Show Job Title"             },
+                { key: "Showdateofjoining", label: "Date Of Joining", desc: "Show Doj"                   },
+                { key: "Showpannumber",     label: "PAN Number",      desc: "Show PAN (Income Tax)"      },
+                { key: "Showuannumber",     label: "Uan Number",      desc: "Universal Account Number"   },
+                { key: "Showpfnumber",      label: "PF Number",       desc: "Provident Fund Account"     },
+                { key: "Showesinumber",     label: "ESI Number",      desc: "Employee State Insurance"   },
+                { key: "Showbankname",      label: "Bank Name",       desc: "Employee's Bank Name"       },
+                { key: "Showaccountnumber", label: "Account Number",  desc: "Bank Account Number"        },
+                { key: "Showloannumber",    label: "Loan Number",     desc: "Company Loan Reference"     },
               ]}
             />
           </div>
@@ -307,15 +323,15 @@ export default function SalarySlipSettingsPage() {
             <ToggleSection
               title="Earnings Components"
               icon={TrendingUp}
-              color="#16a34a"
-              bg="#f0fdf4"
+              color="#16A34A"
+              bg="#F0Fdf4"
               items={[
-                { key: "showBasicSalary",        label: "Basic Salary",         desc: "Core base salary component"     },
-                { key: "showHra",                label: "HRA",                  desc: "House Rent Allowance"           },
-                { key: "showSpecialAllowance",   label: "Special Allowance",    desc: "Flexible allowance component"   },
-                { key: "showTransportAllowance", label: "Transport Allowance",  desc: "Conveyance / travel allowance"  },
-                { key: "showMedicalAllowance",   label: "Medical Allowance",    desc: "Health-related allowance"       },
-                { key: "showOtherAllowances",    label: "Other Allowances",     desc: "Any additional earnings"        },
+                { key: "Showbasicsalary",        label: "Basic Salary",         desc: "Core Base Salary Component"     },
+                { key: "Showhra",                label: "HRA",                  desc: "House Rent Allowance"           },
+                { key: "Showspecialallowance",   label: "Special Allowance",    desc: "Flexible Allowance Component"   },
+                { key: "Showtransportallowance", label: "Transport Allowance",  desc: "Conveyance / travel allowance"  },
+                { key: "Showmedicalallowance",   label: "Medical Allowance",    desc: "Health-Related Allowance"       },
+                { key: "Showotherallowances",    label: "Other Allowances",     desc: "Any Additional Earnings"        },
               ]}
             />
 
@@ -323,15 +339,15 @@ export default function SalarySlipSettingsPage() {
             <ToggleSection
               title="Deduction Components"
               icon={TrendingDown}
-              color="#dc2626"
-              bg="#fef2f2"
+              color="#Dc2626"
+              bg="#Fef2F2"
               items={[
-                { key: "showPfDeduction",     label: "Provident Fund (PF)", desc: "Employee PF contribution"   },
-                { key: "showEsiDeduction",    label: "ESI Deduction",       desc: "Employee State Insurance"   },
-                { key: "showProfessionalTax", label: "Professional Tax",    desc: "State-level professional tax" },
-                { key: "showTds",             label: "TDS",                  desc: "Tax Deducted at Source"     },
-                { key: "showLoanDeduction",   label: "Loan Deduction",      desc: "EMI recovery from salary"   },
-                { key: "showOtherDeductions", label: "Other Deductions",    desc: "Any additional deductions"  },
+                { key: "Showpfdeduction",     label: "Provident Fund (PF)", desc: "Employee PF Contribution"   },
+                { key: "Showesideduction",    label: "ESI Deduction",       desc: "Employee State Insurance"   },
+                { key: "Showprofessionaltax", label: "Professional Tax",    desc: "State-Level Professional Tax" },
+                { key: "Showtds",             label: "TDS",                  desc: "Tax Deducted At Source"     },
+                { key: "Showloandeduction",   label: "Loan Deduction",      desc: "Emi Recovery From Salary"   },
+                { key: "Showotherdeductions", label: "Other Deductions",    desc: "Any Additional Deductions"  },
               ]}
             />
 
@@ -340,9 +356,9 @@ export default function SalarySlipSettingsPage() {
               <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 12px" }}>Current Configuration Summary</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                 {[
-                  { label: "Info Fields",   count: [settings.showEmployeeId,settings.showDepartment,settings.showDesignation,settings.showDateOfJoining,settings.showPanNumber,settings.showUanNumber,settings.showPfNumber,settings.showEsiNumber,settings.showBankName,settings.showAccountNumber,settings.showLoanNumber].filter(Boolean).length, color: "#6366f1" },
-                  { label: "Earnings",      count: [settings.showBasicSalary,settings.showHra,settings.showSpecialAllowance,settings.showTransportAllowance,settings.showMedicalAllowance,settings.showOtherAllowances].filter(Boolean).length, color: "#22c55e" },
-                  { label: "Deductions",    count: [settings.showPfDeduction,settings.showEsiDeduction,settings.showProfessionalTax,settings.showTds,settings.showLoanDeduction,settings.showOtherDeductions].filter(Boolean).length, color: "#ef4444" },
+                  { label: "Info Fields",   count: [settings.showEmployeeId,settings.showDepartment,settings.showDesignation,settings.showDateOfJoining,settings.showPanNumber,settings.showUanNumber,settings.showPfNumber,settings.showEsiNumber,settings.showBankName,settings.showAccountNumber,settings.showLoanNumber].filter(Boolean).length, color: "#6366F1" },
+                  { label: "Earnings",      count: [settings.showBasicSalary,settings.showHra,settings.showSpecialAllowance,settings.showTransportAllowance,settings.showMedicalAllowance,settings.showOtherAllowances].filter(Boolean).length, color: "#22C55E" },
+                  { label: "Deductions",    count: [settings.showPfDeduction,settings.showEsiDeduction,settings.showProfessionalTax,settings.showTds,settings.showLoanDeduction,settings.showOtherDeductions].filter(Boolean).length, color: "#Ef4444" },
                 ].map(({ label, count, color }) => (
                   <div key={label} style={{ background: "rgba(255,255,255,0.06)", borderRadius: 10, padding: "12px 14px", textAlign: "center" }}>
                     <p style={{ color, fontSize: 22, fontWeight: 900, margin: 0 }}>{count}</p>
@@ -353,7 +369,7 @@ export default function SalarySlipSettingsPage() {
               {settings.companyLogoBase64 && (
                 <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: "rgba(34,197,94,0.1)", borderRadius: 8 }}>
                   <CheckCircle style={{ width: 13, height: 13, color: "#22c55e" }} />
-                  <p style={{ margin: 0, fontSize: 11, color: "#22c55e", fontWeight: 600 }}>Company logo uploaded</p>
+                  <p style={{ margin: 0, fontSize: 11, color: "#22c55e", fontWeight: 600 }}>Company Logo Uploaded</p>
                 </div>
               )}
             </div>
@@ -368,7 +384,7 @@ export default function SalarySlipSettingsPage() {
             <div style={{ background: "linear-gradient(135deg,#0f172a,#1e293b)", borderRadius: "18px 18px 0 0", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
                 <p style={{ color: "#fff", fontWeight: 800, fontSize: 16, margin: 0 }}>Payslip Preview</p>
-                <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, margin: "3px 0 0" }}>How the slip will appear to employees</p>
+                <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, margin: "3px 0 0" }}>How The Slip Will Appear To Employees</p>
               </div>
               <button onClick={() => setPreviewOpen(false)} style={{ width: 32, height: 32, borderRadius: 9, border: "none", background: "rgba(255,255,255,0.1)", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <X style={{ width: 16, height: 16 }} />
@@ -380,7 +396,7 @@ export default function SalarySlipSettingsPage() {
               <div style={{ background: "linear-gradient(135deg,#0f172a,#1e293b)", borderRadius: 12, padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   {settings.companyLogoBase64
-                    ? <img src={`data:${settings.logoMediaType};base64,${settings.companyLogoBase64}`} alt="logo" style={{ height: 44, objectFit: "contain", borderRadius: 6, background: "#fff", padding: 4 }} />
+                    ? <img src={`data:${settings.logoMediaType};base64,${settings.companyLogoBase64}`} alt="Logo" style={{ height: 44, objectFit: "contain", borderRadius: 6, background: "#fff", padding: 4 }} />
                     : <div style={{ width: 44, height: 44, borderRadius: 10, background: "linear-gradient(135deg,#ff6b35,#8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 900, fontSize: 18 }}>
                         {(selectedCompany?.displayName || "C").charAt(0)}
                       </div>
@@ -402,14 +418,14 @@ export default function SalarySlipSettingsPage() {
               <div style={{ background: "#f8fafc", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px 20px" }}>
                   <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Employee Name</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>John Doe</p></div>
-                  {settings.showEmployeeId    && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Employee ID</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>EMP001</p></div>}
+                  {settings.showEmployeeId    && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Employee ID</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Emp001</p></div>}
                   {settings.showDepartment    && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Department</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Engineering</p></div>}
                   {settings.showDesignation   && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Designation</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Sr. Developer</p></div>}
-                  {settings.showBankName      && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Bank Name</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>HDFC Bank</p></div>}
-                  {settings.showAccountNumber && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Account No.</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>XXXX-1234</p></div>}
-                  {settings.showUanNumber     && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>UAN</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>100123456789</p></div>}
-                  {settings.showPfNumber      && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>PF Number</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>MH/12345/67</p></div>}
-                  {settings.showPanNumber     && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>PAN</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>ABCDE1234F</p></div>}
+                  {settings.showBankName      && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Bank Name</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Hdfc Bank</p></div>}
+                  {settings.showAccountNumber && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Account No.</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Xxxx-1234</p></div>}
+                  {settings.showUanNumber     && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>Uan</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>100123456789</p></div>}
+                  {settings.showPfNumber      && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>PF Number</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Mh/12345/67</p></div>}
+                  {settings.showPanNumber     && <div><p style={{ fontSize: 9, color: "#94a3b8", margin: 0, textTransform: "uppercase" }}>PAN</p><p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "2px 0 0" }}>Abcde1234F</p></div>}
                 </div>
               </div>
 
@@ -447,7 +463,7 @@ export default function SalarySlipSettingsPage() {
                     </div>
                   ))}
                   {![settings.showPfDeduction,settings.showEsiDeduction,settings.showProfessionalTax,settings.showTds,settings.showLoanDeduction,settings.showOtherDeductions].some(Boolean) && (
-                    <p style={{ textAlign: "center", fontSize: 12, color: "#94a3b8", padding: "16px 0" }}>No deductions enabled</p>
+                    <p style={{ textAlign: "center", fontSize: 12, color: "#94a3b8", padding: "16px 0" }}>No Deductions Enabled</p>
                   )}
                 </div>
               </div>
@@ -466,7 +482,7 @@ export default function SalarySlipSettingsPage() {
 
               {/* Footer note */}
               <p style={{ textAlign: "center", fontSize: 10, color: "#94a3b8", marginTop: 12, fontStyle: "italic" }}>
-                {settings.footerNote || "This is a computer-generated salary slip."}
+                {settings.footerNote || "This Is A Computer-Generated Salary Slip."}
               </p>
             </div>
           </div>

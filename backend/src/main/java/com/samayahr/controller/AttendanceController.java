@@ -42,7 +42,7 @@ public class AttendanceController {
         try {
             AttendanceSession session = attendanceService.startWork(request.getEmployeeId(),
                     request.getLatitude(), request.getLongitude(), request.getAccuracyMeters());
-            return ResponseEntity.ok(ApiResponse.success("Work session started successfully", session));
+            return ResponseEntity.ok(ApiResponse.success("Work Session Started Successfully", session));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -52,8 +52,8 @@ public class AttendanceController {
     public ResponseEntity<ApiResponse<String>> breakStart(
             @RequestBody AttendanceRequest request) {
         try {
-            attendanceService.startBreak(request.getEmployeeId());
-            return ResponseEntity.ok(ApiResponse.success("Break started successfully", null));
+            attendanceService.startBreak(request.getEmployeeId(), request.getLatitude(), request.getLongitude(), request.getAccuracyMeters());
+            return ResponseEntity.ok(ApiResponse.success("Break Started Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -63,8 +63,8 @@ public class AttendanceController {
     public ResponseEntity<ApiResponse<String>> breakResume(
             @RequestBody AttendanceRequest request) {
         try {
-            attendanceService.resumeWork(request.getEmployeeId());
-            return ResponseEntity.ok(ApiResponse.success("Work resumed successfully", null));
+            attendanceService.resumeWork(request.getEmployeeId(), request.getLatitude(), request.getLongitude(), request.getAccuracyMeters());
+            return ResponseEntity.ok(ApiResponse.success("Work Resumed Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -76,7 +76,7 @@ public class AttendanceController {
         try {
             AttendanceSession session = attendanceService.endWork(request.getEmployeeId(),
                     request.getLatitude(), request.getLongitude(), request.getAccuracyMeters());
-            return ResponseEntity.ok(ApiResponse.success("Work session ended successfully", session));
+            return ResponseEntity.ok(ApiResponse.success("Work Session Ended Successfully", session));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -85,7 +85,7 @@ public class AttendanceController {
     @PostMapping("/location-update")
     public ResponseEntity<ApiResponse<Map<String, Object>>> locationUpdate(@RequestBody AttendanceRequest request) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Location update accepted",
+            return ResponseEntity.ok(ApiResponse.success("Location Update Accepted",
                     attendanceService.recordLocationUpdate(request.getEmployeeId(), request.getLatitude(),
                             request.getLongitude(), request.getAccuracyMeters())));
         } catch (Exception e) {
@@ -102,7 +102,7 @@ public class AttendanceController {
             @RequestBody TimesheetRequest request) {
         try {
             attendanceService.saveTimesheet(request);
-            return ResponseEntity.ok(ApiResponse.success("Timesheet submitted successfully", null));
+            return ResponseEntity.ok(ApiResponse.success("Timesheet Submitted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -117,14 +117,14 @@ public class AttendanceController {
             @PathVariable Long employeeId) {
         try {
             AttendanceResponse response = attendanceService.getTodayAttendance(employeeId);
-            return ResponseEntity.ok(ApiResponse.success("Today's attendance fetched", response));
+            return ResponseEntity.ok(ApiResponse.success("Today's Attendance Fetched", response));
         } catch (Exception e) {
             // ── FIX: Never return 500/400 for today-status — return a safe default
             // so the frontend doesn't crash trying to parse an error body as AttendanceResponse
             AttendanceResponse fallback = new AttendanceResponse();
             fallback.setStatus("not_started");
             fallback.setMessage("Could not fetch today's attendance: " + e.getMessage());
-            return ResponseEntity.ok(ApiResponse.success("Today's attendance (fallback)", fallback));
+            return ResponseEntity.ok(ApiResponse.success("Today's Attendance (Fallback)", fallback));
         }
     }
 
@@ -147,7 +147,7 @@ public class AttendanceController {
         try {
             Map<String, Object> calendarData =
                     attendanceService.getCalendarData(employeeId, year, month);
-            return ResponseEntity.ok(ApiResponse.success("Calendar data fetched", calendarData));
+            return ResponseEntity.ok(ApiResponse.success("Calendar Data Fetched", calendarData));
         } catch (Exception e) {
             System.err.println("[AttendanceController] getCalendarData error for employee="
                     + employeeId + " year=" + year + " month=" + month
@@ -158,7 +158,7 @@ public class AttendanceController {
             empty.put("month",     month);
             empty.put("monthName", "");
             empty.put("days",      new ArrayList<>());
-            return ResponseEntity.ok(ApiResponse.success("Calendar data (empty fallback)", empty));
+            return ResponseEntity.ok(ApiResponse.success("Calendar Data (Empty Fallback)", empty));
         }
     }
 
@@ -167,7 +167,7 @@ public class AttendanceController {
             @PathVariable Long employeeId) {
         try {
             Map<String, Object> summary = attendanceService.getAttendanceSummary(employeeId);
-            return ResponseEntity.ok(ApiResponse.success("Summary fetched", summary));
+            return ResponseEntity.ok(ApiResponse.success("Summary Fetched", summary));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -185,7 +185,7 @@ public class AttendanceController {
         try {
             Map<String, Object> monthlyData =
                     attendanceService.getMonthlyAttendance(employeeId, year, month);
-            return ResponseEntity.ok(ApiResponse.success("Monthly attendance fetched", monthlyData));
+            return ResponseEntity.ok(ApiResponse.success("Monthly Attendance Fetched", monthlyData));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -205,7 +205,7 @@ public class AttendanceController {
             Map<String, Object> data = attendanceService
                     .getMonthlyAttendanceForEmployee(employeeId, year, month, tenantCode);
             return ResponseEntity.ok(
-                    ApiResponse.success("Monthly attendance fetched for employee", data));
+                    ApiResponse.success("Monthly Attendance Fetched For Employee", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -221,7 +221,7 @@ public class AttendanceController {
             List<Map<String, Object>> data = attendanceService
                     .getMonthlyAttendanceForAllEmployees(year, month, tenantCode, companyId);
             return ResponseEntity.ok(
-                    ApiResponse.success("Monthly attendance fetched for all employees", data));
+                    ApiResponse.success("Monthly Attendance Fetched For All Employees", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -237,7 +237,7 @@ public class AttendanceController {
             Map<String, Object> data = attendanceService
                     .getMonthlyAttendanceByDepartment(year, month, tenantCode, companyId);
             return ResponseEntity.ok(
-                    ApiResponse.success("Monthly attendance by department fetched", data));
+                    ApiResponse.success("Monthly Attendance By Department Fetched", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -252,7 +252,7 @@ public class AttendanceController {
         try {
             Map<String, Object> data = attendanceService
                     .getPayrollAttendanceForEmployee(employeeId, year, month, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Payroll attendance fetched", data));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Attendance Fetched", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -268,7 +268,7 @@ public class AttendanceController {
         try {
             attendanceService.submitLeaveRequest(request);
             return ResponseEntity.ok(
-                    ApiResponse.success("Leave request submitted successfully", null));
+                    ApiResponse.success("Leave Request Submitted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -280,7 +280,7 @@ public class AttendanceController {
         try {
             attendanceService.submitCorrectionRequest(request);
             return ResponseEntity.ok(
-                    ApiResponse.success("Correction request submitted successfully", null));
+                    ApiResponse.success("Correction Request Submitted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -298,7 +298,7 @@ public class AttendanceController {
         try {
             List<AttendanceSession> history =
                     attendanceService.getAttendanceHistory(employeeId, startDate, endDate);
-            return ResponseEntity.ok(ApiResponse.success("Attendance history fetched", history));
+            return ResponseEntity.ok(ApiResponse.success("Attendance History Fetched", history));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

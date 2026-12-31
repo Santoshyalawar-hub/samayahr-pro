@@ -117,7 +117,7 @@ export default function EmployeeNotifications() {
 
   const deleteAlert = async (id, e) => {
     e.stopPropagation();
-    if (!window.confirm("Remove this alert?")) return;
+    if (!window.confirm("Remove This Alert?")) return;
     const prev = [...notifications];
     setNotifications(p => p.filter(n => n.id !== id));
     try {
@@ -157,9 +157,9 @@ export default function EmployeeNotifications() {
         <div style={{ position:'absolute', bottom:-30, right:260, width:100, height:100, borderRadius:'50%', background:'rgba(0,194,168,.07)', pointerEvents:'none' }} />
         <div style={{ position:'relative', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:12 }}>
           <div>
-            <p style={{ fontSize:11, fontWeight:700, color:T.coral, textTransform:'uppercase', letterSpacing:'.12em', marginBottom:4 }}>SamayaHR · Inbox</p>
+            <p style={{ fontSize:11, fontWeight:700, color:T.coral, textTransform:'uppercase', letterSpacing:'.12em', marginBottom:4 }}>Inbox</p>
             <h1 className="fd" style={{ fontSize:23, fontWeight:900, color:'#fff', margin:0 }}>Alert Centre</h1>
-            <p style={{ fontSize:13, color:'rgba(255,255,255,.5)', marginTop:4 }}>Policy updates, sign-offs and compliance notices.</p>
+            <p style={{ fontSize:13, color:'rgba(255,255,255,.5)', marginTop:4 }}>Policy Updates, Sign-Offs And Compliance Notices.</p>
           </div>
           <button onClick={markAllRead}
             style={{ padding:'9px 20px', borderRadius:11, border:'1.5px solid rgba(255,255,255,.18)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:12, fontWeight:700, cursor:'pointer', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', gap:7 }}>
@@ -172,9 +172,9 @@ export default function EmployeeNotifications() {
 
         {/* ERROR */}
         {errMsg && (
-          <div className="ac-in" style={{ padding:'12px 16px', borderRadius:12, background:'#FEF2F2', border:'1.5px solid #FECACA', display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
-            <span style={{ fontSize:13, color:'#991B1B', display:'flex', alignItems:'center', gap:6 }}><AlertTriangle size={14} />{errMsg}</span>
-            <button onClick={() => setErrMsg("")} style={{ background:'none', border:'none', cursor:'pointer', color:'#991B1B' }}><X size={14} /></button>
+          <div className="ac-in" style={{ padding:'12px 16px', borderRadius:12, background:'#fef2f2', border:'1.5px solid #fecaca', display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
+            <span style={{ fontSize:13, color:'#991b1b', display:'flex', alignItems:'center', gap:6 }}><AlertTriangle size={14} />{errMsg}</span>
+            <button onClick={() => setErrMsg("")} style={{ background:'none', border:'none', cursor:'pointer', color:'#991b1b' }}><X size={14} /></button>
           </div>
         )}
 
@@ -193,7 +193,7 @@ export default function EmployeeNotifications() {
           <div className="ac-card" style={{ padding:'16px 18px', display:'flex', alignItems:'center', gap:14 }}>
             <div className="ac-ico" style={{ background:'rgba(0,194,168,.1)' }}><Eye size={20} color={T.teal} /></div>
             <div>
-              <p style={{ fontSize:9, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:3 }}>Needs Sign-off</p>
+              <p style={{ fontSize:9, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:3 }}>Needs Sign-Off</p>
               <p className="fd" style={{ fontSize:28, fontWeight:900, color:T.teal, lineHeight:1 }}>{actionCount}</p>
             </div>
           </div>
@@ -201,14 +201,14 @@ export default function EmployeeNotifications() {
           <div className="ac-card" style={{ padding:'14px 18px' }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
               <p style={{ fontSize:9, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.08em' }}>Filter View</p>
-              <button onClick={markAllRead} style={{ fontSize:11, fontWeight:700, color:T.coral, background:'none', border:'none', cursor:'pointer' }}>Seen all</button>
+              <button onClick={markAllRead} style={{ fontSize:11, fontWeight:700, color:T.coral, background:'none', border:'none', cursor:'pointer' }}>Seen All</button>
             </div>
             <div style={{ display:'flex', gap:6 }}>
               {TABS.map(t => {
                 const active = tab === t;
                 return (
                   <button key={t} className="ac-tab" onClick={() => setTab(t)}
-                    style={{ flex:1, background: active ? `linear-gradient(135deg,${T.navy},${T.navyMid})` : '#F1F5F9', color: active ? '#fff' : '#64748b', borderColor: active ? 'transparent' : T.border, boxShadow: active ? '0 3px 10px rgba(13,31,45,.18)' : 'none' }}>
+                    style={{ flex:1, background: active ? `linear-gradient(135deg,${T.navy},${T.navyMid})` : '#f1f5f9', color: active ? '#fff' : '#64748b', borderColor: active ? 'transparent' : T.border, boxShadow: active ? '0 3px 10px rgba(13,31,45,.18)' : 'none' }}>
                     {TAB_LABELS[t]}
                   </button>
                 );
@@ -221,7 +221,7 @@ export default function EmployeeNotifications() {
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
           <p className="fd" style={{ fontSize:14, fontWeight:800, color:T.navy }}>
             Incoming Alerts
-            {loading && <span style={{ fontSize:12, fontWeight:400, color:'#94a3b8', marginLeft:8, fontFamily:'DM Sans' }}>Loading…</span>}
+            {loading && <span style={{ fontSize:12, fontWeight:400, color:'#94a3b8', marginLeft:8, fontFamily:'Dm Sans' }}>Loading…</span>}
           </p>
           <span style={{ fontSize:11, color:'#94a3b8', fontWeight:600 }}>{visible.length} item{visible.length !== 1 ? 's' : ''}</span>
         </div>
@@ -230,7 +230,7 @@ export default function EmployeeNotifications() {
         {loading && (
           <div className="ac-card" style={{ padding:'52px', textAlign:'center' }}>
             <div className="ac-spin" style={{ width:32, height:32, border:`3px solid ${T.coral}`, borderTopColor:'transparent', borderRadius:'50%', margin:'0 auto 12px' }} />
-            <p style={{ fontSize:13, color:'#94a3b8' }}>Fetching your alerts…</p>
+            <p style={{ fontSize:13, color:'#94a3b8' }}>Fetching Your Alerts…</p>
           </div>
         )}
 
@@ -238,8 +238,8 @@ export default function EmployeeNotifications() {
         {!loading && visible.length === 0 && (
           <div className="ac-card" style={{ padding:'52px 24px', textAlign:'center' }}>
             <span style={{ fontSize:40, display:'block', marginBottom:10 }}>📭</span>
-            <p className="fd" style={{ fontSize:14, fontWeight:800, color:T.navy, marginBottom:4 }}>All clear</p>
-            <p style={{ fontSize:13, color:'#94a3b8' }}>No alerts for this filter right now.</p>
+            <p className="fd" style={{ fontSize:14, fontWeight:800, color:T.navy, marginBottom:4 }}>All Clear</p>
+            <p style={{ fontSize:13, color:'#94a3b8' }}>No Alerts For This Filter Right Now.</p>
           </div>
         )}
 
@@ -259,13 +259,13 @@ export default function EmployeeNotifications() {
                   <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap', marginBottom:6 }}>
                     <p style={{ fontSize:13, fontWeight: n.read ? 600 : 800, color: n.read ? '#64748b' : T.navy }}>{n.title}</p>
                     {n.isPinned && (
-                      <span className="ac-pill" style={{ background:'rgba(255,107,53,.1)', color:T.coral, border:`1px solid rgba(255,107,53,.22)` }}>
+                      <span className="ac-pill" style={{ background:'Rgba(255,107,53,.1)', color:T.coral, border:`1px solid rgba(255,107,53,.22)` }}>
                         <Pin size={8} /> Pinned
                       </span>
                     )}
                     {!n.read && <span className="ac-pill" style={{ background:T.coral, color:'#fff' }}>New</span>}
                     {n.reqAck && !n.isAcknowledged && (
-                      <span className="ac-pill" style={{ background:'rgba(0,194,168,.1)', color:T.teal, border:`1px solid rgba(0,194,168,.25)` }}>
+                      <span className="ac-pill" style={{ background:'Rgba(0,194,168,.1)', color:T.teal, border:`1px solid rgba(0,194,168,.25)` }}>
                         Sign-off Required
                       </span>
                     )}
@@ -276,14 +276,14 @@ export default function EmployeeNotifications() {
                   {/* attachment — Cloudinary URL opens directly */}
                   {n.attachmentName && (
                     <div className="ac-attach" onClick={e => handleDownload(n, e)}>
-                      <div style={{ width:32, height:32, borderRadius:9, background:'rgba(255,107,53,.1)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                      <div style={{ width:32, height:32, borderRadius:9, background:'Rgba(255,107,53,.1)', display:'flex', alignItems:'center', justifyContent:'center' }}>
                         <FileText size={15} color={T.coral} />
                       </div>
                       <div>
                         <p style={{ fontSize:11, fontWeight:700, color:T.navy }}>{n.attachmentName}</p>
-                        <p style={{ fontSize:10, color:'#94a3b8' }}>Tap to open</p>
+                        <p style={{ fontSize:10, color:'#94a3b8' }}>Tap To Open</p>
                       </div>
-                      <Download size={13} color="#94a3b8" style={{ marginLeft:4 }} />
+                      <Download size={13} color="#94A3B8" style={{ marginLeft:4 }} />
                     </div>
                   )}
                 </div>
@@ -293,9 +293,9 @@ export default function EmployeeNotifications() {
               <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', justifyContent:'space-between', gap:12, paddingLeft:16, borderLeft:`1px solid ${T.border}`, minWidth:160 }}>
                 <div style={{ textAlign:'right' }}>
                   <p style={{ fontSize:11, fontWeight:600, color:'#64748b' }}>{new Date(n.createdAt).toLocaleDateString()}</p>
-                  <p style={{ fontSize:10, color:'#94a3b8' }}>{new Date(n.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</p>
+                  <p style={{ fontSize:10, color:'#94a3b8' }}>{new Date(n.createdAt).toLocaleTimeString([], { hour:'2-Digit', minute:'2-Digit' })}</p>
                   {n.expiresAt && new Date(n.expiresAt) < new Date(Date.now() + 86400000) && (
-                    <span style={{ display:'inline-flex', alignItems:'center', gap:4, fontSize:10, color:'#F59E0B', fontWeight:600, marginTop:3 }}>
+                    <span style={{ display:'inline-flex', alignItems:'center', gap:4, fontSize:10, color:'#f59e0b', fontWeight:600, marginTop:3 }}>
                       <Clock size={10} /> Expiring soon
                     </span>
                   )}
@@ -303,7 +303,7 @@ export default function EmployeeNotifications() {
 
                 <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                   <button className="ac-del" onClick={e => deleteAlert(n.id, e)}>
-                    <Trash2 size={13} color="#ef4444" />
+                    <Trash2 size={13} color="#Ef4444" />
                   </button>
 
                   {n.reqAck && !n.isAcknowledged ? (
@@ -313,7 +313,7 @@ export default function EmployeeNotifications() {
                     </button>
                   ) : !n.read ? (
                     <button className="ac-btn" onClick={e => { e.stopPropagation(); markRead(n.id); }}
-                      style={{ background:'rgba(255,107,53,.08)', color:T.coral, border:`1px solid rgba(255,107,53,.2)` }}>
+                      style={{ background:'Rgba(255,107,53,.08)', color:T.coral, border:`1px solid rgba(255,107,53,.2)` }}>
                       <CheckCheck size={11} /> Mark Seen
                     </button>
                   ) : (

@@ -67,7 +67,7 @@ export default function Payslip() {
 
   useEffect(() => {
     if (!tenantCode) {
-      setMetaErr("Tenant code not found. Please re-login.");
+      setMetaErr("Company workspace details are unavailable. Please sign in again.");
       return;
     }
     Promise.all([
@@ -200,14 +200,14 @@ export default function Payslip() {
   const monthLabel = new Date(`${month}-02`).toLocaleString("default", { month: "long", year: "numeric" });
 
   return (
-    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", paddingBottom: 40 }}>
+    <div style={{ fontFamily: "'inter', system-ui, sans-serif", paddingBottom: 40 }}>
       <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f172a 100%)", borderRadius: 18, padding: "22px 28px", marginBottom: 20, position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: -30, right: 60, width: 140, height: 140, borderRadius: "50%", background: "rgba(255,107,53,0.08)", pointerEvents: "none" }} />
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative" }}>
           <div>
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 5px" }}>Finance Hub</p>
             <h1 style={{ color: "#fff", fontSize: 22, fontWeight: 800, margin: 0 }}>My Payslips</h1>
-            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "5px 0 0" }}>Download your monthly salary statements</p>
+            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "5px 0 0" }}>Download Your Monthly Salary Statements</p>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -262,7 +262,7 @@ export default function Payslip() {
       {slipErr && !loading && (
         <div style={{ ...S.card, padding: "48px 0", textAlign: "center" }}>
           <FileText style={{ width: 36, height: 36, color: "#e2e8f0", margin: "0 auto 12px" }} />
-          <p style={{ fontSize: 14, fontWeight: 700, color: "#94a3b8", margin: 0 }}>No payslip found</p>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#94a3b8", margin: 0 }}>No Payslip Found</p>
           <p style={{ fontSize: 12, color: "#cbd5e1", margin: "6px 0 0" }}>{slipErr}</p>
         </div>
       )}
@@ -275,7 +275,7 @@ export default function Payslip() {
                 {s.companyLogoBase64
                   ? <img
                       src={`data:${s.logoMediaType || "image/png"};base64,${s.companyLogoBase64}`}
-                      alt="company logo"
+                      alt="Company Logo"
                       style={{ height: 52, maxWidth: 120, objectFit: "contain", borderRadius: 8, background: "#fff", padding: 4 }}
                     />
                   : <div style={{ width: 52, height: 52, borderRadius: 12, background: "linear-gradient(135deg, #ff6b35, #8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 900, fontSize: 22 }}>
@@ -313,9 +313,9 @@ export default function Payslip() {
                 {(showAll || bool(s.showEmployeeId)) && <InfoCell label="Employee ID" value={p.employeeId} />}
                 {(showAll || bool(s.showDepartment)) && <InfoCell label="Department" value={p.department} />}
                 {(showAll || bool(s.showDesignation)) && <InfoCell label="Designation" value={p.designation} />}
-                {(showAll || bool(s.showDateOfJoining)) && <InfoCell label="Date of Joining" value={p.dateOfJoining || p.joiningDate} />}
+                {(showAll || bool(s.showDateOfJoining)) && <InfoCell label="Date Of Joining" value={p.dateOfJoining || p.joiningDate} />}
                 {(showAll || bool(s.showPanNumber)) && <InfoCell label="PAN Number" value={p.panNumber} />}
-                {(showAll || bool(s.showUanNumber)) && <InfoCell label="UAN Number" value={p.uanNumber} />}
+                {(showAll || bool(s.showUanNumber)) && <InfoCell label="Uan Number" value={p.uanNumber} />}
                 {(showAll || bool(s.showPfNumber)) && <InfoCell label="PF Number" value={p.pfNumber} />}
                 {(showAll || bool(s.showEsiNumber)) && <InfoCell label="ESI Number" value={p.esiNumber} />}
                 {(showAll || bool(s.showBankName)) && <InfoCell label="Bank Name" value={p.bankName} />}
@@ -344,7 +344,7 @@ export default function Payslip() {
                       </tr>
                     ))}
                     {earningsRows.length === 0 && (
-                      <tr><td colSpan={2} style={{ padding: "20px", textAlign: "center", fontSize: 12, color: "#94a3b8" }}>No earnings configured</td></tr>
+                      <tr><td colSpan={2} style={{ padding: "20px", textAlign: "center", fontSize: 12, color: "#94a3b8" }}>No Earnings Configured</td></tr>
                     )}
                   </tbody>
                   <tfoot>
@@ -376,7 +376,7 @@ export default function Payslip() {
                       </tr>
                     ))}
                     {deductionRows.length === 0 && (
-                      <tr><td colSpan={2} style={{ padding: "20px", textAlign: "center", fontSize: 12, color: "#94a3b8" }}>No deductions configured</td></tr>
+                      <tr><td colSpan={2} style={{ padding: "20px", textAlign: "center", fontSize: 12, color: "#94a3b8" }}>No Deductions Configured</td></tr>
                     )}
                   </tbody>
                   <tfoot>
@@ -408,11 +408,11 @@ export default function Payslip() {
 
             <div style={{ padding: "12px 30px", background: "#f8fafc", borderTop: "1px solid #eef0f4", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <p style={{ fontSize: 10, color: "#94a3b8", margin: 0, fontStyle: "italic" }}>
-                {s.footerNote || "This is a computer-generated salary slip and does not require a signature."}
+                {s.footerNote || "This Is A Computer-Generated Salary Slip And Does Not Require A Signature."}
               </p>
               <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <CheckCircle style={{ width: 11, height: 11, color: "#22c55e" }} />
-                <span style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600 }}>Verified · {c.tenantCode || tenantCode}</span>
+                <span style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600 }}>Verified</span>
               </div>
             </div>
           </div>

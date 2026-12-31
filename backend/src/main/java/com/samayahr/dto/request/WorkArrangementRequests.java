@@ -13,9 +13,14 @@ import jakarta.validation.constraints.Size;
 public final class WorkArrangementRequests {
     private WorkArrangementRequests() {}
 
+    public record CompanyGeofence(Boolean enabled, @Min(1) Integer defaultRadiusMeters) {}
+
+    public record CompanyWorkModes(@NotNull Boolean wfhEnabled, @NotNull Boolean hybridEnabled) {}
+
     public record Policy(
             boolean wfoEnabled, boolean wfhEnabled, boolean hybridEnabled,
             boolean rotationalEnabled, boolean flexibleEnabled,
+            Boolean geofenceEnabled,
             @NotNull @Min(1) Integer defaultGeofenceRadiusMeters,
             @NotBlank @Size(max = 80) String timeZone,
             boolean verifyCheckOutLocation, boolean continuousLocationEnabled,
@@ -28,8 +33,9 @@ public final class WorkArrangementRequests {
     public record Office(
             @NotBlank @Size(max = 160) String officeName,
             @NotBlank String address,
-            @NotNull @DecimalMin("-90.0") @DecimalMax("90.0") BigDecimal latitude,
-            @NotNull @DecimalMin("-180.0") @DecimalMax("180.0") BigDecimal longitude,
+            @DecimalMin(value = "-90.0", message = "Latitude must be from -90 to 90") @DecimalMax(value = "90.0", message = "Latitude must be from -90 to 90") BigDecimal latitude,
+            @DecimalMin(value = "-180.0", message = "Longitude must be from -180 to 180") @DecimalMax(value = "180.0", message = "Longitude must be from -180 to 180") BigDecimal longitude,
+            Boolean geofenceEnabled,
             @Min(1) Integer geofenceRadiusMeters,
             Boolean geofenceRadiusOverride,
             Boolean active) {}

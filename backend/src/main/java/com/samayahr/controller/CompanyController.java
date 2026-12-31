@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.samayahr.entity.Company;
 import com.samayahr.service.CompanyService;
@@ -31,6 +33,7 @@ import java.util.UUID;
         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT,
                    RequestMethod.DELETE, RequestMethod.PATCH, RequestMethod.OPTIONS})
 public class CompanyController {
+    private static final Logger log = LoggerFactory.getLogger(CompanyController.class);
 
     @Autowired
     private CompanyService service;
@@ -55,6 +58,21 @@ public class CompanyController {
             response.put("message", "Company created successfully");
             response.put("data", saved);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            log.error("Company registration failed due to a database constraint. tenantCode={}, adminEmail={}",
+                    company == null ? null : company.getTenantCode(),
+                    company == null ? null : company.getAdminEmail(), e);
+            response.put("success", false);
+            response.put("message", "Company setup could not be completed because one of the saved records conflicted with existing data.");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        } catch (IllegalArgumentException e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());
@@ -95,13 +113,20 @@ public class CompanyController {
 
     @GetMapping("/by-tenant/{tenantCode}")
     public ResponseEntity<Map<String, Object>> getByTenant(
-            @PathVariable String tenantCode) {
+            @PathVariable String tenantCode, org.springframework.security.core.Authentication authentication) {
         Map<String, Object> response = new HashMap<>();
         try {
+            User actor = userRepository.findByEmail(authentication.getName()).orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Authenticated account not found"));
+            if (actor.getRole() != User.Role.GLOBAL_ADMIN && !tenantCode.equals(actor.getTenantCode()))
+                throw new org.springframework.security.access.AccessDeniedException("You can only view your own company branding");
             response.put("success", true);
             response.put("message", "Company fetched successfully");
             response.put("data", service.getByTenantCode(tenantCode));
             return ResponseEntity.ok(response);
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());
@@ -358,7 +383,9 @@ public class CompanyController {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
             }
             User admin = userRepository.findByEmailAndTenantCode(toEmail, company.getTenantCode())
-                    .filter(user -> user.getRole() == User.Role.SUPER_ADMIN || user.getRole() == User.Role.COMPANY_ADMIN)
+                    .filter(user -> user.getRole() == User.Role.SUPER_ADMIN
+                            || user.getRole() == User.Role.COMPANY_ADMIN
+                            || user.getRole() == User.Role.ADMIN)
                     .orElse(null);
             boolean sent = false;
             if (admin != null && passwordResetService != null && company.getTenantCode() != null) {

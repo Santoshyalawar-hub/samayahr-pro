@@ -91,7 +91,7 @@ public class HrDocumentService {
         };
         StorageCoordinator.UploadedAsset result = storageCoordinator.uploadCompanyFile(
                 employee.getCompanyId(), category, file, 15L * 1024 * 1024,
-                StorageCoordinator.Access.PUBLIC);
+                StorageCoordinator.Access.PRIVATE);
 
         HrDocument doc = new HrDocument();
         doc.setTenantCode(tenantCode);
@@ -104,6 +104,8 @@ public class HrDocumentService {
         doc.setRequiresSignature(requiresSignature != null ? requiresSignature : true);
         doc.setOriginalFileUrl(result.secureUrl());
         doc.setOriginalFilePublicId(result.publicId());
+        doc.setOriginalFileResourceType(result.resourceType());
+        doc.setOriginalFileAccessType("authenticated");
         doc.setOriginalFileName(result.originalFilename());
         doc.setOriginalFileSize(result.sizeBytes());
         doc.setStatus(HrDocument.HrDocStatus.PENDING_SIGNATURE);
@@ -166,8 +168,12 @@ public class HrDocumentService {
                         tenantCode,
                         folder);
 
+                deleteCloudinaryFile(doc.getSignedFilePublicId(), doc.getSignedFileResourceType(), doc.getSignedFileAccessType());
+
                 doc.setSignedFileUrl(cloudinaryService.getSecureUrl(result));
                 doc.setSignedFilePublicId(cloudinaryService.getPublicId(result));
+                doc.setSignedFileResourceType("application/pdf".equals(req.getSignedFileType()) ? "raw" : "image");
+                doc.setSignedFileAccessType("authenticated");
                 doc.setSignedFileName(req.getSignedFileName());
                 doc.setSignedFileSize((long) fileBytes.length);
             } catch (Exception e) {
@@ -206,6 +212,43 @@ public class HrDocumentService {
     public long countMyPendingSignatures(Long employeeId, String tenantCode) {
         return hrDocRepo.countPendingForEmployee(employeeId, tenantCode);
     }
+
+    public HrDocumentFile getFileForCurrentUser(Long docId, String kind) throws java.io.IOException {
+        User actor = userService.getCurrentUser();
+        HrDocument doc = hrDocRepo.findById(docId).orElseThrow(() -> new IllegalArgumentException("HR document not found"));
+        if (actor.getRole() == User.Role.EMPLOYEE) {
+            if (!java.util.Objects.equals(actor.getId(), doc.getEmployeeId())
+                    || !java.util.Objects.equals(actor.getTenantCode(), doc.getTenantCode()))
+                throw new org.springframework.security.access.AccessDeniedException("This document is not assigned to your account.");
+        } else if (actor.getRole() != User.Role.GLOBAL_ADMIN) {
+            if (!java.util.Objects.equals(actor.getTenantCode(), doc.getTenantCode())
+                    || !java.util.Objects.equals(actor.getCompanyId(), doc.getCompanyId())
+                    || (actor.getRole() != User.Role.ADMIN && actor.getRole() != User.Role.COMPANY_ADMIN && actor.getRole() != User.Role.SUPER_ADMIN))
+                throw new org.springframework.security.access.AccessDeniedException("This document is outside your company.");
+        }
+        boolean signed = "signed".equalsIgnoreCase(kind);
+        String publicId = signed ? doc.getSignedFilePublicId() : doc.getOriginalFilePublicId();
+        String url = signed ? doc.getSignedFileUrl() : doc.getOriginalFileUrl();
+        String resourceType = signed ? doc.getSignedFileResourceType() : doc.getOriginalFileResourceType();
+        String accessType = signed ? doc.getSignedFileAccessType() : doc.getOriginalFileAccessType();
+        String name = signed ? doc.getSignedFileName() : doc.getOriginalFileName();
+        if (url == null || url.isBlank()) throw new IllegalArgumentException("The requested file is not available.");
+        if (publicId != null && !publicId.isBlank()) {
+            if (resourceType == null) resourceType = url.toLowerCase(java.util.Locale.ROOT).contains(".pdf") ? "raw" : "image";
+            if (accessType == null) accessType = "upload";
+            String format = "image".equals(resourceType) && name != null && name.lastIndexOf('.') > 0
+                    ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT) : null;
+            url = cloudinaryService.signedDeliveryUrl(publicId, resourceType, accessType, format);
+        }
+        byte[] bytes = cloudinaryService.downloadDeliveryUrl(url, 20L * 1024 * 1024);
+        String type = name != null && name.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")
+                ? "application/pdf" : name != null && name.toLowerCase(java.util.Locale.ROOT).endsWith(".png")
+                ? "image/png" : name != null && (name.toLowerCase(java.util.Locale.ROOT).endsWith(".jpg") || name.toLowerCase(java.util.Locale.ROOT).endsWith(".jpeg"))
+                ? "image/jpeg" : "application/octet-stream";
+        return new HrDocumentFile(bytes, name == null ? "hr-document" : name, type);
+    }
+
+    public record HrDocumentFile(byte[] bytes, String fileName, String fileType) {}
 
     // ── Read: admin view ──────────────────────────────────────────────────────
 
@@ -265,8 +308,8 @@ public class HrDocumentService {
         if (!doc.getTenantCode().equals(tenantCode))
             throw new RuntimeException("Access denied");
 
-        deleteCloudinaryFile(doc.getOriginalFilePublicId());
-        deleteCloudinaryFile(doc.getSignedFilePublicId());
+        deleteCloudinaryFile(doc.getOriginalFilePublicId(), doc.getOriginalFileResourceType(), doc.getOriginalFileAccessType());
+        deleteCloudinaryFile(doc.getSignedFilePublicId(), doc.getSignedFileResourceType(), doc.getSignedFileAccessType());
         hrDocRepo.delete(doc);
     }
 
@@ -301,12 +344,14 @@ public class HrDocumentService {
         m.put("employeeId",        doc.getEmployeeId());
 
         // Original file
-        m.put("originalFileUrl",   doc.getOriginalFileUrl());
+        m.put("originalFileUrl",   null);
+        m.put("hasOriginalFile",   doc.getOriginalFileUrl() != null && !doc.getOriginalFileUrl().isBlank());
         m.put("originalFileName",  doc.getOriginalFileName());
         m.put("originalFileSize",  formatSize(doc.getOriginalFileSize()));
 
         // Signed file (null if not yet signed)
-        m.put("signedFileUrl",     doc.getSignedFileUrl());
+        m.put("signedFileUrl",     null);
+        m.put("hasSignedFile",     doc.getSignedFileUrl() != null && !doc.getSignedFileUrl().isBlank());
         m.put("signedFileName",    doc.getSignedFileName());
         m.put("signedFileSize",    formatSize(doc.getSignedFileSize()));
 
@@ -316,9 +361,13 @@ public class HrDocumentService {
         return m;
     }
 
-    private void deleteCloudinaryFile(String publicId) {
+    private void deleteCloudinaryFile(String publicId, String resourceType, String accessType) {
         if (publicId != null && !publicId.isBlank()) {
-            try { cloudinaryService.delete(publicId); }
+            try {
+                if ("authenticated".equalsIgnoreCase(accessType))
+                    cloudinaryService.deleteAuthenticated(publicId, resourceType == null ? "raw" : resourceType);
+                else cloudinaryService.delete(publicId);
+            }
             catch (Exception e) {
                 System.err.println("Cloudinary delete failed [" + publicId + "]: " + e.getMessage());
             }

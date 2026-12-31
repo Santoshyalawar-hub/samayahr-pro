@@ -481,7 +481,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
       <div className="ap">
 
         {/* ── Hero ── */}
-        <PageHeader title="Auto Payroll" description="Automatically calculates salaries using attendance data, salary structures, PF, TDS and LOP deductions — exactly like a real-world HRMS." meta={<><Badge>Fetches salary structure from DB</Badge><Badge>Calculates LOP from attendance</Badge><Badge>Applies PF, TDS, PT automatically</Badge><Badge>Generates payslip PDF (optional)</Badge></>} actions={<><Button variant="secondary" onClick={() => go("finance")}><Ic d={ICONS.arrowL} size={13} sw={2.5}/> Finance Hub</Button><Button variant="secondary" onClick={() => go("payroll")}><Ic d={ICONS.file} size={13}/> View Payrolls</Button></>} />
+        <PageHeader title="Auto Payroll" description="Automatically calculates salaries using attendance data, salary structures, PF, TDS and LOP deductions — exactly like a real-world HRMS." meta={<><Badge>Fetches Salary Structure From Db</Badge><Badge>Calculates Lop From Attendance</Badge><Badge>Applies PF, TDS, Pt Automatically</Badge><Badge>Generates Payslip PDF (Optional)</Badge></>} actions={<><Button variant="secondary" onClick={() => go("finance")}><Ic d={ICONS.arrowL} size={13} sw={2.5}/> Finance Hub</Button><Button variant="secondary" onClick={() => go("payroll")}><Ic d={ICONS.file} size={13}/> View Payrolls</Button></>} />
         
 
         <div style={{ maxWidth:820, margin:"0 auto", padding:"0 20px 60px" }}>
@@ -495,7 +495,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
             ].map(m => (
               <button key={m.id} className={`ap-mode-btn ${mode===m.id?"active":""}`}
                 onClick={() => setMode(m.id)}>
-                <Ic d={ICONS[m.icon]} size={15} sw={2} color={mode===m.id?"#fff":C.muted}/>
+                <Ic d={ICONS[m.icon]} size={15} sw={2} color={mode===m.id?"#Fff":C.muted}/>
                 {m.label}
               </button>
             ))}
@@ -509,7 +509,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
               </div>
               <div>
                 <div style={{ fontFamily:"Sora,sans-serif",fontSize:15,fontWeight:800,color:C.navy }}>Payroll Configuration</div>
-                <div style={{ fontSize:12,color:"#8A98A9",marginTop:1 }}>Set the period and scope for this payroll run</div>
+                <div style={{ fontSize:12,color:"#8a98a9",marginTop:1 }}>Set The Period And Scope For This Payroll Run</div>
               </div>
             </div>
             <div className="ap-card-body" style={{ display:"flex",flexDirection:"column",gap:16 }}>
@@ -536,7 +536,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                     disabled={empLoading}
                   >
                     <option value="">
-                      {empLoading ? "Loading employees…" : employees.length === 0 ? "No employees found" : "— Select an employee —"}
+                      {empLoading ? "Loading Employees…" : employees.length === 0 ? "No Employees Found" : "— Select An Employee —"}
                     </option>
                     {employees.map(emp => (
                       <option key={emp.id} value={emp.id}>
@@ -546,12 +546,12 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                     ))}
                   </select>
                   {selectedEmployee && (
-                    <div style={{ marginTop:10,padding:"12px 14px",background:"rgba(0,194,168,.06)",borderRadius:12,border:"1.5px solid rgba(0,194,168,.2)",display:"flex",alignItems:"center",gap:10 }}>
+                    <div style={{ marginTop:10,padding:"12px 14px",background:"Rgba(0,194,168,.06)",borderRadius:12,border:"1.5px solid rgba(0,194,168,.2)",display:"flex",alignItems:"center",gap:10 }}>
                       <div style={{ width:32,height:32,borderRadius:9,background:`linear-gradient(135deg,${C.coral},#FF5722)`,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:13,fontWeight:900,flexShrink:0 }}>
                         {String(selectedEmployee.fullName || "?")[0].toUpperCase()}
                       </div>
                       <div>
-                        <div style={{ fontFamily:"Sora,sans-serif",fontSize:13,fontWeight:800,color:C.navy }}>
+                        <div style={{ fontFamily:"Sora,Sans-Serif",fontSize:13,fontWeight:800,color:C.navy }}>
                           {selectedEmployee.fullName || selectedEmployee.email}
                         </div>
                         <div style={{ fontSize:11,color:C.muted,marginTop:1 }}>
@@ -568,7 +568,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
 
               {/* All employees */}
               {mode === "all" && (
-                <div style={{ padding:"14px 16px",background:"rgba(99,102,241,.05)",borderRadius:14,border:"1.5px solid rgba(99,102,241,.2)" }}>
+                <div style={{ padding:"14px 16px",background:"Rgba(99,102,241,.05)",borderRadius:14,border:"1.5px solid rgba(99,102,241,.2)" }}>
                   <div style={{ display:"flex",alignItems:"center",gap:10 }}>
                     <Ic d={ICONS.info} size={15} color={C.indigo} sw={2}/>
                     <div>
@@ -583,7 +583,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                   {departments.length > 0 && (
                     <div style={{ display:"flex",gap:6,marginTop:10,flexWrap:"wrap" }}>
                       {departments.map(d => (
-                        <div key={d} style={{ fontSize:10,fontWeight:700,color:C.teal,background:"rgba(0,194,168,.1)",border:"1px solid rgba(0,194,168,.2)",borderRadius:999,padding:"3px 10px" }}>
+                        <div key={d} style={{ fontSize:10,fontWeight:700,color:C.teal,background:"Rgba(0,194,168,.1)",border:"1px solid rgba(0,194,168,.2)",borderRadius:999,padding:"3px 10px" }}>
                           {d}
                         </div>
                       ))}
@@ -603,7 +603,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                     disabled={empLoading || departments.length === 0}
                   >
                     <option value="">
-                      {departments.length === 0 ? "No departments found" : "— Select a department —"}
+                      {departments.length === 0 ? "No Departments Found" : "— Select A Department —"}
                     </option>
                     {departments.map(d => (
                       <option key={d} value={d}>
@@ -620,9 +620,9 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
               )}
 
               {/* Options */}
-              <div style={{ padding:"14px 16px",background:"#FAFBFD",borderRadius:14,border:`1.5px solid ${C.border}` }}>
+              <div style={{ padding:"14px 16px",background:"#fafbfd",borderRadius:14,border:`1.5px solid ${C.border}` }}>
                 <div style={{ fontSize:12,fontWeight:700,color:C.navy,marginBottom:12 }}>Options</div>
-                <Toggle value={generatePdf} onChange={setGeneratePdf} label="Generate payslip PDF (uploaded to Cloudinary)"/>
+                <Toggle value={generatePdf} onChange={setGeneratePdf} label="Generate Payslip PDF (Uploaded To Cloudinary)"/>
                 <div style={{ fontSize:11,color:C.muted,marginTop:6,marginLeft:52 }}>
                   If enabled, a PDF salary slip is created and stored for each employee. Slower but required for payslip downloads.
                 </div>
@@ -641,7 +641,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                   </>
                 ) : (
                   <>
-                    <Ic d={ICONS.play} size={16} color="#fff" sw={2}/>
+                    <Ic d={ICONS.play} size={16} color="#Fff" sw={2}/>
                     {mode === "single"     ? "Generate Payroll"
                    : mode === "all"        ? `Run Batch for All ${employees.length} Employees`
                    :                         `Run for ${selectedDept || "Selected Department"}`}
@@ -664,7 +664,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
 
               {/* Error */}
               {runError && !running && (
-                <div style={{ padding:"12px 14px",background:"rgba(239,68,68,.06)",borderRadius:12,border:"1.5px solid rgba(239,68,68,.2)",fontSize:13,color:C.red,fontWeight:600,display:"flex",alignItems:"flex-start",gap:8 }}>
+                <div style={{ padding:"12px 14px",background:"Rgba(239,68,68,.06)",borderRadius:12,border:"1.5px solid rgba(239,68,68,.2)",fontSize:13,color:C.red,fontWeight:600,display:"flex",alignItems:"flex-start",gap:8 }}>
                   <Ic d={ICONS.x} size={15} color={C.red} sw={2.5}/>
                   <span>{runError}</span>
                 </div>
@@ -680,15 +680,15 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
               {summary && (
                 <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:12 }}>
                   {[
-                    { label:"Total",        val:summary.total,               color:C.navy,  bg:"#fff"                          },
-                    { label:"Success",       val:summary.success,             color:C.green, bg:"rgba(16,185,129,.06)"           },
-                    { label:"Skipped",       val:summary.skipped,             color:C.amber, bg:"rgba(245,158,11,.06)"           },
-                    { label:"Failed",        val:summary.failed,              color:C.red,   bg:"rgba(239,68,68,.06)"            },
-                    { label:"Total Payout",  val:`₹${fmt(summary.totalNet)}`, color:C.coral, bg:"rgba(255,107,53,.05)", wide:true },
+                    { label:"Total",        val:summary.total,               color:C.navy,  bg:"#Fff"                          },
+                    { label:"Success",       val:summary.success,             color:C.green, bg:"Rgba(16,185,129,.06)"           },
+                    { label:"Skipped",       val:summary.skipped,             color:C.amber, bg:"Rgba(245,158,11,.06)"           },
+                    { label:"Failed",        val:summary.failed,              color:C.red,   bg:"Rgba(239,68,68,.06)"            },
+                    { label:"Total Payout",  val:`₹${fmt(summary.totalNet)}`, color:C.coral, bg:"Rgba(255,107,53,.05)", wide:true },
                   ].map(s => (
-                    <div key={s.label} style={{ background:s.bg,border:`1.5px solid ${C.border}`,borderRadius:16,padding:"14px 16px",gridColumn:s.wide?"span 2":undefined }}>
-                      <div style={{ fontSize:9,fontWeight:800,color:C.muted,textTransform:"uppercase",letterSpacing:".08em",marginBottom:4 }}>{s.label}</div>
-                      <div style={{ fontFamily:"Sora,sans-serif",fontSize:s.wide?18:24,fontWeight:900,color:s.color }}>{s.val}</div>
+                    <div key={s.label} style={{ background:s.bg,border:`1.5px solid ${C.border}`,borderRadius:16,padding:"14px 16px",gridColumn:s.wide?"Span 2":undefined }}>
+                      <div style={{ fontSize:9,fontWeight:800,color:C.muted,textTransform:"uppercase",letterSpacing:".08Em",marginBottom:4 }}>{s.label}</div>
+                      <div style={{ fontFamily:"Sora,Sans-Serif",fontSize:s.wide?18:24,fontWeight:900,color:s.color }}>{s.val}</div>
                     </div>
                   ))}
                 </div>
@@ -698,7 +698,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
               <div className="ap-card">
                 <div className="ap-card-head">
                   <Ic d={ICONS.file} size={16} color={C.teal} sw={2}/>
-                  <div style={{ fontFamily:"Sora,sans-serif",fontSize:14,fontWeight:800,color:C.navy }}>
+                  <div style={{ fontFamily:"Sora,Sans-Serif",fontSize:14,fontWeight:800,color:C.navy }}>
                     Payroll Results — {payrollMonth}
                   </div>
                   <div style={{ marginLeft:"auto",fontSize:11,color:C.muted,fontWeight:600 }}>
@@ -724,17 +724,17 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                           {status === "SUCCESS" && (
                             <div style={{ fontSize:11,color:C.muted,marginTop:2 }}>
                               Net: <b style={{color:C.green}}>₹{fmt(r.netSalary)}</b>
-                              {(r.lopDays > 0) && <> · LOP: <b style={{color:C.red}}>{r.lopDays} day(s)</b></>}
+                              {(r.lopDays > 0) && <> · Lop: <b style={{color:C.red}}>{r.lopDays} day(s)</b></>}
                             </div>
                           )}
                           {status === "SKIPPED" && (
                             <div style={{ fontSize:11,color:C.amber,marginTop:2 }}>
-                              {r.reason || "Skipped — no salary structure configured"}
+                              {r.reason || "Skipped — No Salary Structure Configured"}
                             </div>
                           )}
                           {status === "FAILED" && (
                             <div style={{ fontSize:11,color:C.red,marginTop:2 }}>
-                              {r.reason || "Unknown error"}
+                              {r.reason || "Unknown Error"}
                             </div>
                           )}
                         </div>
@@ -745,7 +745,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                               href={r.payslipUrl}
                               target="_blank"
                               rel="noreferrer"
-                              style={{ display:"inline-flex",alignItems:"center",gap:4,fontSize:10,fontWeight:700,color:C.teal,background:"rgba(0,194,168,.1)",padding:"3px 9px",borderRadius:999,border:"1px solid rgba(0,194,168,.2)",textDecoration:"none" }}
+                              style={{ display:"inline-flex",alignItems:"center",gap:4,fontSize:10,fontWeight:700,color:C.teal,background:"Rgba(0,194,168,.1)",padding:"3px 9px",borderRadius:999,border:"1px solid rgba(0,194,168,.2)",textDecoration:"none" }}
                             >
                               <Ic d={ICONS.pdf} size={11} color={C.teal} sw={2}/> PDF
                             </a>
@@ -769,29 +769,29 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                     body.style.display = body.style.display === "none" ? "block" : "none";
                   }}
                 >
-                  <div style={{ fontFamily:"Sora,sans-serif",fontSize:13,fontWeight:800,color:"#fff",display:"flex",alignItems:"center",gap:8 }}>
-                    <Ic d={ICONS.info} size={14} color="rgba(255,255,255,.6)" sw={2}/> How was salary calculated?
+                  <div style={{ fontFamily:"Sora,Sans-Serif",fontSize:13,fontWeight:800,color:"#fff",display:"flex",alignItems:"center",gap:8 }}>
+                    <Ic d={ICONS.info} size={14} color="Rgba(255,255,255,.6)" sw={2}/> How was salary calculated?
                   </div>
-                  <Ic d={ICONS.chevD} size={14} color="rgba(255,255,255,.5)" sw={2}/>
+                  <Ic d={ICONS.chevD} size={14} color="Rgba(255,255,255,.5)" sw={2}/>
                 </div>
                 <div style={{ padding:"18px 20px",display:"none" }}>
                   {[
-                    ["Step 1", "Fetch salary structure (basic, HRA, allowances, PF, TDS)", C.teal],
-                    ["Step 2", "Fetch monthly attendance → get working days, absent days, leave days, half days", C.coral],
+                    ["Step 1", "Fetch Salary Structure (Basic, Hra, Allowances, PF, TDS)", C.teal],
+                    ["Step 2", "Fetch Monthly Attendance → Get Working Days, Absent Days, Leave Days, Half Days", C.coral],
                     ["Step 3", "Calculate attendance factor = effectiveDays / totalWorkingDays", C.amber],
-                    ["Step 4", "Scale all earnings by attendance factor (LOP applied proportionally)", C.purple],
-                    ["Step 5", "Apply statutory deductions (PF, ESI, PT, TDS) on full structure", C.indigo],
-                    ["Step 6", "Net = (Scaled Earnings) − (Deductions). Saved as PayrollHistory (PENDING)", C.green],
-                    ["Step 7", "If generatePdf=true → create salary slip PDF → upload to Cloudinary", C.teal],
+                    ["Step 4", "Scale All Earnings By Attendance Factor (Lop Applied Proportionally)", C.purple],
+                    ["Step 5", "Apply Statutory Deductions (PF, ESI, Pt, TDS) On Full Structure", C.indigo],
+                    ["Step 6", "Net = (Scaled Earnings) − (Deductions). Saved As Payrollhistory (Pending)", C.green],
+                    ["Step 7", "If Generatepdf=True → Create Salary Slip PDF → Upload To Cloudinary", C.teal],
                   ].map(([step, desc, color]) => (
                     <div key={step} style={{ display:"flex",gap:12,marginBottom:12 }}>
-                      <div style={{ width:52,flexShrink:0,fontFamily:"Sora,sans-serif",fontSize:11,fontWeight:800,color,background:`rgba(0,0,0,.05)`,borderRadius:8,padding:"3px 6px",textAlign:"center",height:"fit-content",marginTop:1 }}>
+                      <div style={{ width:52,flexShrink:0,fontFamily:"Sora,Sans-Serif",fontSize:11,fontWeight:800,color,background:`rgba(0,0,0,.05)`,borderRadius:8,padding:"3px 6px",textAlign:"center",height:"fit-content",marginTop:1 }}>
                         {step}
                       </div>
                       <div style={{ fontSize:12,color:C.muted,fontWeight:500,lineHeight:1.6 }}>{desc}</div>
                     </div>
                   ))}
-                  <div style={{ marginTop:4,padding:"10px 14px",background:"rgba(255,107,53,.06)",borderRadius:10,fontSize:12,color:C.coral,fontWeight:600,border:"1px solid rgba(255,107,53,.15)" }}>
+                  <div style={{ marginTop:4,padding:"10px 14px",background:"Rgba(255,107,53,.06)",borderRadius:10,fontSize:12,color:C.coral,fontWeight:600,border:"1px solid rgba(255,107,53,.15)" }}>
                     ✓ All records are saved with status PENDING. Use Payroll Management to approve and mark as PAID.
                   </div>
                 </div>
@@ -809,13 +809,13 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                     setRunError("");
                   }}
                 >
-                  <Ic d={ICONS.refresh} size={14} color="#fff"/> Run Again
+                  <Ic d={ICONS.refresh} size={14} color="#Fff"/> Run Again
                 </button>
                 <button
                   onClick={() => go("payroll")}
                   style={{ flex:1,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,padding:"12px",border:`1.5px solid ${C.border}`,borderRadius:14,background:"#fff",color:C.navy,fontSize:13,fontWeight:700,cursor:"pointer" }}
-                  onMouseEnter={e => e.currentTarget.style.background="#f8fafc"}
-                  onMouseLeave={e => e.currentTarget.style.background="#fff"}
+                  onMouseEnter={e => e.currentTarget.style.background="#F8Fafc"}
+                  onMouseLeave={e => e.currentTarget.style.background="#Fff"}
                 >
                   <Ic d={ICONS.file} size={14} color={C.navy}/> View in Payroll Management
                 </button>

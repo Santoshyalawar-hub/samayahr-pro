@@ -1,383 +1,202 @@
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  CreditCard, CheckCircle, XCircle, Users, Building2,
-  RefreshCw, Loader2, AlertCircle, Download, TrendingUp, ChevronDown,
-} from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, AlertCircle, Building2, CheckCircle, CreditCard, Download, Loader2, RefreshCw, Search, Users } from "lucide-react";
 import api from "@/lib/apiClient";
+import { CompanyCardSelector, useGlobalAdminCompany } from "../companyWorkspace.jsx";
 
-const S = {
-  page: { fontFamily: "'Inter', system-ui, sans-serif", paddingBottom: 32 },
-  card: { background: "#fff", borderRadius: 14, border: "1px solid #eef0f4", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" },
-  btn: (bg, color = "#fff") => ({ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 9, background: bg, color, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600 }),
-  input: { width: "100%", padding: "9px 12px", borderRadius: 9, border: "1px solid #e2e8f0", fontSize: 13, color: "#1e293b", outline: "none", boxSizing: "border-box", background: "#fff" },
-};
-
-const PLAN_COLORS = {
-  Enterprise:   { bg: "#f5f3ff", color: "#7c3aed", border: "#c4b5fd" },
-  Professional: { bg: "#fff4ef", color: "#ff6b35", border: "#fed7aa" },
-  Basic:        { bg: "#f0fdf4", color: "#16a34a", border: "#bbf7d0" },
-  Starter:      { bg: "#f0f9ff", color: "#0ea5e9", border: "#bae6fd" },
-};
-
-const PLAN_PRICES = { Enterprise: 9999, Professional: 4999, Basic: 1999, Starter: 999 };
-
-const Th = ({ ch }) => (
-  <th style={{ textAlign: "left", padding: "10px 16px", fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.07em" }}>{ch}</th>
-);
+const palette = { navy: "#0D1F2D", orange: "#FF6B35", teal: "#00C2A8", border: "#E8ECF2", muted: "#64748B" };
+const card = { minWidth: 0, background: "#fff", border: `1px solid ${palette.border}`, borderRadius: 14, boxShadow: "0 1px 3px rgba(13,31,45,.04)" };
+const control = { minHeight: 38, padding: "8px 11px", border: `1px solid ${palette.border}`, borderRadius: 9, background: "#fff", color: palette.navy, font: "inherit", fontSize: 13 };
+const statusTone = value => ({ ACTIVE: ["#ECFDF5", "#047857"], PAST_DUE: ["#FFF7ED", "#C2410C"], CANCELLED: ["#F1F5F9", "#475569"], EXPIRED: ["#FEF2F2", "#B91C1C"], TRIAL: ["#EFF6FF", "#1D4ED8"] }[(value || "").toUpperCase()] || ["#F1F5F9", "#475569"]);
+const statusLabel = value => (value || "UNKNOWN").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
 
 function exportCSV(companies) {
-  const rows = [["Company", "Plan", "Employees", "Employee Limit", "Billing Cycle", "Status", "MRR (₹)", "Created"]];
-  companies.forEach(c => {
-    const mrr = PLAN_PRICES[c.plan] || 0;
-    rows.push([
-      `"${(c.displayName || "").replace(/"/g, '""')}"`,
-      c.plan || "—",
-      c.employees || 0,
-      c.employeeLimit || "—",
-      c.billingCycle || "monthly",
-      c.status || "—",
-      mrr,
-      c.createdDate || "—",
-    ]);
-  });
-  const csv = rows.map(r => r.join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
+  const rows = [["Company", "Plan", "Employees", "Employee limit", "Company status", "Subscription status", "Renewal status", "Billing cycle", "Expiry date"]];
+  companies.forEach(company => rows.push([
+    company.displayName || "", company.plan || "", company.employees ?? 0,
+    company.employeeLimit ?? "", company.status || "", company.subscriptionStatus || "",
+    company.renewalStatus || "", company.billingCycle || "", company.expiryDate || "",
+  ].map(value => `"${String(value).replaceAll('"', '""')}"`)));
+  const blob = new Blob([rows.map(row => row.join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = `subscriptions-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click(); URL.revokeObjectURL(url);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `subscriptions-${new Date().toISOString().slice(0, 10)}.csv`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function Metric({ label, value, icon: Icon, tone }) {
+  return <article style={{ ...card, padding: "17px 18px", display: "flex", alignItems: "center", gap: 13 }}>
+    <span style={{ width: 42, height: 42, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 12, color: tone, background: `${tone}14` }}><Icon size={19} /></span>
+    <div><p style={{ margin: 0, color: palette.muted, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }}>{label}</p><p style={{ margin: "3px 0 0", color: palette.navy, fontSize: 24, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{value}</p></div>
+  </article>;
 }
 
 export default function SubscriptionsBilling() {
+  const { selectedCompany } = useGlobalAdminCompany();
   const [companies, setCompanies] = useState([]);
-  const [stats,     setStats]     = useState({});
-  const [loading,   setLoading]   = useState(false);
-  const [error,     setError]     = useState("");
-  const [tab,       setTab]       = useState("overview");
-  const [planFilter,setPlanFilter]= useState("all");
-  const [search,    setSearch]    = useState("");
-  const [upgradingId, setUpgradingId] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [tab, setTab] = useState("overview");
+  const [search, setSearch] = useState("");
+  const [planFilter, setPlanFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(0);
+  const [extensionCompany, setExtensionCompany] = useState(null);
+  const [extensionDays, setExtensionDays] = useState("30");
+  const [extensionTrial, setExtensionTrial] = useState(false);
+  const pageSize = 12;
 
   const fetchData = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
+    setError("");
     try {
-      const [cRes, sRes] = await Promise.all([
+      const [companiesResponse, plansResponse] = await Promise.all([
         api.get("/api/global-admin/companies"),
-        api.get("/api/global-admin/companies/statistics"),
+        api.get("/api/global-admin/plans"),
       ]);
-      setCompanies(cRes.data?.data || []);
-      setStats(sRes.data?.data || {});
-    } catch {
-      setError("Failed to load subscription data.");
+      setCompanies(Array.isArray(companiesResponse.data?.data) ? companiesResponse.data.data : []);
+      setPlans(Array.isArray(plansResponse.data?.data) ? plansResponse.data.data : []);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Subscription data could not be loaded.");
     } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleUpgrade = async (companyId, newPlan) => {
-    setUpgradingId(companyId);
-    try {
-      await api.put(`/api/global-admin/companies/${companyId}`, { plan: newPlan });
-      setCompanies(prev => prev.map(c => c.id === companyId ? { ...c, plan: newPlan } : c));
-    } catch { /* ignore */ }
-    finally { setUpgradingId(null); }
-  };
-
-  const handleExpiry = async (companyId, expiryDate) => {
-    if (!expiryDate) return;
-    try {
-      await api.put(`/api/global-admin/companies/${companyId}`, { expiryDate });
-      setCompanies(prev => prev.map(c => c.id === companyId ? { ...c, expiryDate, subscriptionStatus: c.expiryDate && c.expiryDate !== expiryDate ? "ACTIVE" : c.subscriptionStatus, renewalStatus: c.expiryDate && c.expiryDate !== expiryDate ? "RENEWED" : c.renewalStatus } : c));
-    } catch { setError("Could not update subscription expiry date."); }
-  };
-
-  const handleSubscriptionStatus = async (companyId, subscriptionStatus) => {
-    try {
-      await api.put(`/api/global-admin/companies/${companyId}`, { subscriptionStatus });
-      setCompanies(prev => prev.map(c => c.id === companyId ? { ...c, subscriptionStatus } : c));
-    } catch { setError("Could not update subscription status."); }
-  };
-
-  const handleRenewalStatus = async (companyId, renewalStatus) => {
-    try {
-      await api.put(`/api/global-admin/companies/${companyId}`, { renewalStatus });
-      setCompanies(prev => prev.map(c => c.id === companyId ? { ...c, renewalStatus } : c));
-    } catch { setError("Could not update renewal status."); }
-  };
-
-  const active    = companies.filter(c => (c.status || "").toLowerCase() === "active");
-  const suspended = companies.filter(c => (c.status || "").toLowerCase() !== "active");
-  const mrr = active.reduce((sum, c) => sum + (PLAN_PRICES[c.plan] || 0), 0);
-  const totalEmployees = companies.reduce((s, c) => s + (c.employees || 0), 0);
-
-  const filtered = companies.filter(c => {
-    const q = search.toLowerCase();
-    const matchSearch = !q ||
-      (c.displayName || "").toLowerCase().includes(q) ||
-      (c.adminEmail  || "").toLowerCase().includes(q) ||
-      (c.tenantCode  || "").toLowerCase().includes(q);
-    const matchPlan = planFilter === "all" || c.plan === planFilter;
-    return matchSearch && matchPlan;
-  });
-
-  const planCounts = companies.reduce((acc, c) => {
-    acc[c.plan || "Basic"] = (acc[c.plan || "Basic"] || 0) + 1;
-    return acc;
+  const scopedCompanies = selectedCompany ? companies.filter(company => String(company.id) === String(selectedCompany.id)) : companies;
+  const active = scopedCompanies.filter(company => (company.subscriptionStatus || "").toUpperCase() === "ACTIVE");
+  const trial = scopedCompanies.filter(company => (company.subscriptionStatus || "").toUpperCase() === "TRIAL");
+  const employees = scopedCompanies.reduce((sum, company) => sum + (Number(company.employees) || 0), 0);
+  const planCounts = scopedCompanies.reduce((counts, company) => {
+    const name = company.plan || "Unassigned";
+    counts[name] = (counts[name] || 0) + 1;
+    return counts;
   }, {});
 
-  const PLANS = [
-    { name: "Starter",      price: 999,  emp: 10,  features: ["Core HR", "Attendance", "Leave"] },
-    { name: "Basic",        price: 1999, emp: 50,  features: ["All Starter", "Payroll", "Reports"] },
-    { name: "Professional", price: 4999, emp: 200, features: ["All Basic", "Custom Roles", "API Access"] },
-    { name: "Enterprise",   price: 9999, emp: "∞", features: ["All Pro", "Dedicated Support", "SLA"] },
-  ];
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return scopedCompanies.filter(company => {
+      const matchesQuery = !query || [company.displayName, company.adminEmail, company.tenantCode].some(value => String(value || "").toLowerCase().includes(query));
+      const matchesPlan = planFilter === "all" || company.plan === planFilter;
+      const matchesStatus = statusFilter === "all" || (company.subscriptionStatus || "UNKNOWN").toUpperCase() === statusFilter;
+      return matchesQuery && matchesPlan && matchesStatus;
+    });
+  }, [scopedCompanies, planFilter, search, statusFilter]);
+  const pageCount = Math.ceil(filtered.length / pageSize);
+  const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
 
-  const TABS = [
-    { key: "overview",  label: "Overview" },
-    { key: "companies", label: `Companies (${companies.length})` },
-    { key: "plans",     label: "Plan Catalog" },
-  ];
+  const updateCompany = async (company, changes, confirmation) => {
+    if (confirmation && !window.confirm(confirmation)) return;
+    setSavingId(company.id);
+    setError("");
+    setNotice("");
+    try {
+      const response = await api.put(`/api/global-admin/companies/${company.id}`, changes);
+      const updated = response.data?.data;
+      setCompanies(current => current.map(item => item.id === company.id ? { ...item, ...(updated || changes) } : item));
+      setNotice(`${company.displayName || "Company"} subscription updated.`);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "The subscription change could not be saved.");
+    } finally { setSavingId(null); }
+  };
 
-  return (
-    <div style={S.page}>
-      {/* Hero */}
-      <div style={{ background: "linear-gradient(135deg, #0f172a, #1e293b)", borderRadius: 18, padding: "24px 28px", marginBottom: 20, position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", top: -30, right: 60, width: 130, height: 130, borderRadius: "50%", background: "rgba(34,197,94,0.08)", pointerEvents: "none" }} />
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative" }}>
-          <div>
-            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 6px" }}>SamayaHR · Global Admin</p>
-            <h1 style={{ color: "#fff", fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>Subscriptions & Billing</h1>
-            <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "6px 0 0" }}>
-              {loading ? "Loading…" : `₹${mrr.toLocaleString("en-IN")} MRR · ${active.length} active subscriptions`}
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={fetchData} disabled={loading}
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 600, opacity: loading ? 0.6 : 1 }}>
-              {loading ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <RefreshCw size={14} />} Refresh
-            </button>
-            <button onClick={() => exportCSV(companies)}
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
-              <Download size={14} /> Export
-            </button>
-          </div>
-        </div>
-      </div>
+  const updateExpiry = (company, expiryDate) => {
+    if (!expiryDate) return;
+    updateCompany(company, { expiryDate });
+  };
 
-      {error && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", fontSize: 13, marginBottom: 14 }}>
-          <AlertCircle size={15} /> {error}
-        </div>
-      )}
+  const updateStatus = async (company, status) => {
+    setSavingId(company.id); setError(""); setNotice("");
+    try {
+      const response = await api.patch(`/api/global-admin/companies/${company.id}/subscription/status`, { status });
+      setCompanies(current => current.map(item => item.id === company.id ? { ...item, ...(response.data?.data || {}), subscriptionStatus: status } : item));
+      setNotice(`${company.displayName || "Company"} subscription status updated.`);
+    } catch (requestError) { setError(requestError.response?.data?.message || "Subscription status could not be changed."); }
+    finally { setSavingId(null); }
+  };
 
-      {/* KPI Stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 20 }}>
-        {[
-          { label: "Monthly Revenue",  value: `₹${mrr.toLocaleString("en-IN")}`, icon: TrendingUp,  accent: "#22c55e", bg: "#f0fdf4" },
-          { label: "Active",           value: active.length,                      icon: CheckCircle, accent: "#22c55e", bg: "#f0fdf4" },
-          { label: "Suspended",        value: suspended.length,                   icon: XCircle,     accent: "#ef4444", bg: "#fef2f2" },
-          { label: "Total Employees",  value: totalEmployees,                     icon: Users,       accent: "#8b5cf6", bg: "#f5f3ff" },
-        ].map(({ label, value, icon: Icon, accent, bg }) => (
-          <div key={label} style={{ ...S.card, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <Icon size={19} color={accent} />
-            </div>
-            <div>
-              <p style={{ fontSize: 11, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", margin: 0 }}>{label}</p>
-              <p style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", margin: "2px 0 0", letterSpacing: "-0.02em" }}>{value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+  const updatePlan = async (company, plan) => {
+    if (!window.confirm(`Change ${company.displayName}'s plan to ${plan.name}? The server will refresh tenant entitlements.`)) return;
+    setSavingId(company.id); setError(""); setNotice("");
+    try {
+      const response = await api.patch(`/api/global-admin/companies/${company.id}/subscription`, { planKey: plan.key, billingCycle: company.billingCycle || "MONTHLY", renew: false });
+      setCompanies(current => current.map(item => item.id === company.id ? { ...item, ...(response.data?.data || {}), plan: plan.name } : item));
+      setNotice(`${company.displayName || "Company"} plan assignment updated.`);
+    } catch (requestError) { setError(requestError.response?.data?.message || "Plan assignment could not be changed."); }
+    finally { setSavingId(null); }
+  };
 
-      {/* Tabs */}
-      <div style={{ display: "flex", gap: 6, marginBottom: 16, background: "#f1f5f9", padding: 4, borderRadius: 12, width: "fit-content" }}>
-        {TABS.map(({ key, label }) => (
-          <button key={key} onClick={() => setTab(key)}
-            style={{ padding: "7px 16px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, background: tab === key ? "#fff" : "transparent", color: tab === key ? "#0f172a" : "#64748b", boxShadow: tab === key ? "0 1px 4px rgba(0,0,0,0.08)" : "none" }}>
-            {label}
-          </button>
-        ))}
-      </div>
+  const renewCompany = async company => {
+    const plan = plans.find(item => item.name === company.plan && item.active !== false);
+    if (!plan) { setError("Choose An Active Plan Before Renewing This Subscription."); return; }
+    if (!window.confirm(`Renew ${company.displayName}'s ${plan.name} subscription for the next billing term? This records a subscription renewal; it does not record or charge a payment.`)) return;
+    setSavingId(company.id); setError(""); setNotice("");
+    try {
+      const response = await api.patch(`/api/global-admin/companies/${company.id}/subscription`, { planKey: plan.key, billingCycle: company.billingCycle || "MONTHLY", renew: true });
+      setCompanies(current => current.map(item => item.id === company.id ? { ...item, ...(response.data?.data || {}), plan: plan.name, renewalStatus: "RENEWED" } : item));
+      setNotice(`${company.displayName || "Company"} renewed. Create the applicable invoice separately in Billing & Invoices.`);
+    } catch (requestError) { setError(requestError.response?.data?.message || "Subscription renewal failed."); }
+    finally { setSavingId(null); }
+  };
 
-      {/* Overview Tab */}
-      {tab === "overview" && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-          {/* Plan Distribution */}
-          <div style={{ ...S.card, padding: "20px 24px" }}>
-            <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Plan Distribution</p>
-            {Object.keys(planCounts).length === 0 ? (
-              <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No companies yet</div>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {Object.entries(planCounts).map(([plan, count]) => {
-                  const total = companies.length;
-                  const pct = Math.round((count / total) * 100);
-                  const pc = PLAN_COLORS[plan] || { bg: "#f1f5f9", color: "#64748b", border: "#e2e8f0" };
-                  const price = PLAN_PRICES[plan] || 0;
-                  return (
-                    <div key={plan}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: pc.bg, color: pc.color }}>{plan}</span>
-                          <span style={{ fontSize: 12, color: "#94a3b8" }}>{count} companies</span>
-                        </div>
-                        <div style={{ textAlign: "right" }}>
-                          <span style={{ fontSize: 13, fontWeight: 800, color: "#1e293b" }}>₹{(price * count).toLocaleString("en-IN")}</span>
-                          <span style={{ fontSize: 11, color: "#94a3b8", marginLeft: 4 }}>/ mo</span>
-                        </div>
-                      </div>
-                      <div style={{ height: 6, borderRadius: 4, background: "#f1f5f9" }}>
-                        <div style={{ width: `${pct}%`, height: "100%", borderRadius: 4, background: pc.color, transition: "width 0.5s ease" }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+  const saveExtension = async event => {
+    event.preventDefault(); if (!extensionCompany) return;
+    setSavingId(extensionCompany.id); setError(""); setNotice("");
+    try {
+      const response = await api.post(`/api/global-admin/companies/${extensionCompany.id}/subscription/extend`, { days: Number(extensionDays), trial: extensionTrial });
+      setCompanies(current => current.map(item => item.id === extensionCompany.id ? { ...item, ...(response.data?.data || {}) } : item));
+      setNotice(`${extensionCompany.displayName || "Company"} subscription extended.`); setExtensionCompany(null);
+    } catch (requestError) { setError(requestError.response?.data?.message || "Subscription could not be extended."); }
+    finally { setSavingId(null); }
+  };
 
-          {/* Revenue Breakdown */}
-          <div style={{ ...S.card, padding: "20px 24px" }}>
-            <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Revenue Breakdown</p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {Object.entries(PLAN_PRICES).map(([plan, price]) => {
-                const count = planCounts[plan] || 0;
-                const revenue = price * count;
-                const pc = PLAN_COLORS[plan] || { bg: "#f1f5f9", color: "#64748b" };
-                return (
-                  <div key={plan} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px", borderRadius: 10, background: pc.bg + "80", border: `1px solid ${pc.border || "#e2e8f0"}` }}>
-                    <div>
-                      <p style={{ fontSize: 13, fontWeight: 700, color: pc.color, margin: 0 }}>{plan}</p>
-                      <p style={{ fontSize: 11, color: "#94a3b8", margin: "2px 0 0" }}>₹{price.toLocaleString("en-IN")}/mo × {count}</p>
-                    </div>
-                    <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: 0 }}>₹{revenue.toLocaleString("en-IN")}</p>
-                  </div>
-                );
-              })}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px", borderRadius: 10, background: "#0f172a", marginTop: 4 }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.7)", margin: 0 }}>Total MRR</p>
-                <p style={{ fontSize: 17, fontWeight: 800, color: "#fff", margin: 0 }}>₹{mrr.toLocaleString("en-IN")}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+  const tabs = [{ id: "overview", label: "Overview" }, { id: "companies", label: `Company subscriptions (${scopedCompanies.length})` }, { id: "plans", label: "Plan entitlements" }];
 
-      {/* Companies Tab */}
-      {tab === "companies" && (
-        <>
-          <div style={{ ...S.card, padding: "14px 18px", marginBottom: 16, display: "flex", gap: 12, alignItems: "center" }}>
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search by company name, email, or tenant…"
-              style={{ ...S.input, flex: 1 }} />
-            <div style={{ position: "relative" }}>
-              <select value={planFilter} onChange={e => setPlanFilter(e.target.value)}
-                style={{ ...S.input, width: "auto", minWidth: 140, appearance: "none", paddingRight: 28 }}>
-                <option value="all">All Plans</option>
-                {Object.keys(PLAN_PRICES).map(p => <option key={p} value={p}>{p}</option>)}
-              </select>
-              <ChevronDown size={13} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }} />
-            </div>
-          </div>
-          <div style={{ ...S.card, overflow: "hidden" }}>
-            {loading ? (
-              <div style={{ padding: "48px 0", textAlign: "center", color: "#94a3b8", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-                <Loader2 size={20} style={{ animation: "spin 1s linear infinite" }} /> Loading…
-              </div>
-            ) : (
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                <thead><tr style={{ background: "#0f172a" }}>
-                  {["Company", "Plan", "Employees", "MRR", "Company Status", "Subscription", "Renewal", "Billing", "Expiry Date", "Change Plan"].map(h => <Th key={h} ch={h} />)}
-                </tr></thead>
-                <tbody>
-                  {filtered.map((c, i) => {
-                    const pc = PLAN_COLORS[c.plan] || { bg: "#f1f5f9", color: "#64748b" };
-                    const isActive = (c.status || "").toLowerCase() === "active";
-                    const mrr_c = PLAN_PRICES[c.plan] || 0;
-                    return (
-                      <tr key={c.id || i} style={{ borderBottom: "1px solid #f1f5f9" }}
-                        onMouseEnter={e => e.currentTarget.style.background = "#fafbfc"}
-                        onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                        <td style={{ padding: "12px 16px" }}>
-                          <p style={{ fontWeight: 700, color: "#1e293b", margin: 0 }}>{c.displayName}</p>
-                          <p style={{ fontSize: 10, color: "#94a3b8", margin: "2px 0 0", fontFamily: "monospace" }}>{c.tenantCode}</p>
-                        </td>
-                        <td style={{ padding: "12px 16px" }}>
-                          <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: pc.bg, color: pc.color }}>{c.plan || "Basic"}</span>
-                        </td>
-                        <td style={{ padding: "12px 16px", fontSize: 12, color: "#475569", fontWeight: 600 }}>
-                          {c.employees || 0} / {c.employeeLimit || "∞"}
-                        </td>
-                        <td style={{ padding: "12px 16px", fontWeight: 700, color: "#22c55e" }}>
-                          ₹{mrr_c.toLocaleString("en-IN")}
-                        </td>
-                        <td style={{ padding: "12px 16px" }}>
-                          <span style={{ padding: "3px 9px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: isActive ? "#dcfce7" : "#fee2e2", color: isActive ? "#16a34a" : "#dc2626" }}>
-                            {isActive ? "Active" : "Suspended"}
-                          </span>
-                        </td>
-                        <td style={{ padding: "12px 16px" }}><select aria-label={`Subscription status for ${c.displayName}`} value={c.subscriptionStatus || "ACTIVE"} onChange={e => handleSubscriptionStatus(c.id, e.target.value)} style={{ border:"1px solid #e2e8f0", borderRadius:7, padding:"5px 7px", fontSize:11 }}><option value="ACTIVE">Active</option><option value="PAST_DUE">Past due</option><option value="CANCELLED">Cancelled</option><option value="EXPIRED">Expired</option></select></td>
-                        <td style={{ padding: "12px 16px" }}><select aria-label={`Renewal status for ${c.displayName}`} value={c.renewalStatus || "NOT_STARTED"} onChange={e => handleRenewalStatus(c.id, e.target.value)} style={{ border:"1px solid #e2e8f0", borderRadius:7, padding:"5px 7px", fontSize:11 }}><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option><option value="RENEWED">Renewed</option></select></td>
-                        <td style={{ padding: "12px 16px", fontSize: 12, color: "#64748b" }}>{c.billingCycle || "Monthly"}</td>
-                        <td style={{ padding: "12px 16px" }}><input aria-label={`Expiry date for ${c.displayName}`} type="date" value={c.expiryDate || ""} onChange={e => handleExpiry(c.id, e.target.value || null)} style={{ border:"1px solid #e2e8f0", borderRadius:7, padding:"5px 7px", fontSize:11, color:"#475569" }} /></td>
-                        <td style={{ padding: "12px 16px" }}>
-                          <div style={{ position: "relative" }}>
-                            <select
-                              value={c.plan || "Basic"}
-                              disabled={upgradingId === c.id}
-                              onChange={e => handleUpgrade(c.id, e.target.value)}
-                              style={{ padding: "5px 24px 5px 10px", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 12, outline: "none", appearance: "none", cursor: "pointer", background: "#fff" }}>
-                              {Object.keys(PLAN_PRICES).map(p => <option key={p} value={p}>{p}</option>)}
-                            </select>
-                            {upgradingId === c.id
-                              ? <Loader2 size={11} style={{ position: "absolute", right: 7, top: "50%", transform: "translateY(-50%)", animation: "spin 1s linear infinite" }} />
-                              : <ChevronDown size={11} style={{ position: "absolute", right: 7, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }} />
-                            }
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </>
-      )}
+  return <section style={{ color: palette.navy, paddingBottom: 32 }}>
+    <header style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, marginBottom: 20 }}>
+      <div><p style={{ margin: "0 0 5px", color: palette.teal, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em" }}>Platform Revenue Operations</p><h1 style={{ margin: 0, fontSize: 26, fontWeight: 800 }}>Subscriptions</h1><p style={{ margin: "5px 0 0", color: palette.muted, fontSize: 13 }}>Manage Tenant Plans, Subscription Lifecycle, And Renewals. Payment Processing Is Not Configured Here.</p></div>
+      <div style={{ display: "flex", gap: 8, flexShrink: 0 }}><button onClick={fetchData} disabled={loading} style={{ ...control, display: "inline-flex", alignItems: "center", gap: 7, cursor: "pointer" }}>{loading ? <Loader2 size={15} /> : <RefreshCw size={15} />}Refresh</button><button onClick={() => exportCSV(filtered)} disabled={!filtered.length} style={{ ...control, display: "inline-flex", alignItems: "center", gap: 7, cursor: filtered.length ? "pointer" : "not-allowed" }}><Download size={15} />Export</button></div>
+    </header>
 
-      {/* Plan Catalog Tab */}
-      {tab === "plans" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
-          {PLANS.map(({ name, price, emp, features }) => {
-            const pc = PLAN_COLORS[name] || { bg: "#f1f5f9", color: "#64748b", border: "#e2e8f0" };
-            const count = planCounts[name] || 0;
-            return (
-              <div key={name} style={{ ...S.card, padding: "24px 20px", border: `1px solid ${pc.border || "#e2e8f0"}` }}>
-                <div style={{ width: 44, height: 44, borderRadius: 12, background: pc.bg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
-                  <CreditCard size={20} color={pc.color} />
-                </div>
-                <p style={{ fontSize: 16, fontWeight: 800, color: "#0f172a", margin: "0 0 4px" }}>{name}</p>
-                <p style={{ fontSize: 24, fontWeight: 900, color: pc.color, margin: "0 0 4px", letterSpacing: "-0.02em" }}>
-                  ₹{price.toLocaleString("en-IN")}
-                  <span style={{ fontSize: 12, fontWeight: 500, color: "#94a3b8" }}>/mo</span>
-                </p>
-                <p style={{ fontSize: 12, color: "#94a3b8", margin: "0 0 16px" }}>Up to {emp} employees</p>
-                <p style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", margin: "0 0 8px", textTransform: "uppercase", letterSpacing: "0.06em" }}>{count} companies on this plan</p>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  {features.map(f => (
-                    <div key={f} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#475569" }}>
-                      <CheckCircle size={13} color={pc.color} /> {f}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+    <CompanyCardSelector title="Subscription Scope" description="Select a company to inspect and manage its subscription lifecycle." allowPlatform={false} />
 
-      <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
+    {error && <div role="alert" style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 10, border: "1px solid #FECACA", background: "#FEF2F2", color: "#B91C1C", fontSize: 13 }}><AlertCircle size={15} style={{ verticalAlign: "-3px", marginRight: 7 }} />{error}</div>}
+    {notice && <div role="status" style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 10, border: "1px solid #A7F3D0", background: "#ECFDF5", color: "#047857", fontSize: 13 }}>{notice}</div>}
+
+    <div className="subscription-metrics" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 12, marginBottom: 18 }}>
+      <Metric label={selectedCompany ? "Selected company" : "Companies"} value={scopedCompanies.length} icon={Building2} tone={palette.orange} />
+      <Metric label="Active Subscriptions" value={active.length} icon={CheckCircle} tone="#059669" />
+      <Metric label="Trials" value={trial.length} icon={Activity} tone="#2563EB" />
+      <Metric label="Employees On Platform" value={employees} icon={Users} tone="#7C3AED" />
     </div>
-  );
+
+    <nav aria-label="Subscription Views" style={{ display: "flex", gap: 4, overflowX: "auto", borderBottom: `1px solid ${palette.border}`, marginBottom: 16 }}>{tabs.map(item => <button key={item.id} onClick={() => { setTab(item.id); setPage(0); }} style={{ minHeight: 42, padding: "0 14px", border: 0, borderBottom: tab === item.id ? `2px solid ${palette.orange}` : "2px solid transparent", color: tab === item.id ? palette.navy : palette.muted, background: "transparent", fontWeight: 700, whiteSpace: "nowrap", cursor: "pointer" }}>{item.label}</button>)}</nav>
+
+    {tab === "overview" && <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.1fr) minmax(280px,.9fr)", gap: 14 }}>
+      <article style={{ ...card, padding: 20 }}><h2 style={{ margin: "0 0 15px", fontSize: 16 }}>Plan Distribution</h2>{Object.keys(planCounts).length ? <div style={{ display: "grid", gap: 14 }}>{Object.entries(planCounts).sort((a, b) => b[1] - a[1]).map(([name, count]) => <div key={name}><div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 6, fontSize: 13 }}><span style={{ fontWeight: 700 }}>{name}</span><span style={{ color: palette.muted }}>{count} {count === 1 ? "company" : "companies"} · {Math.round(count * 100 / scopedCompanies.length)}%</span></div><div style={{ height: 7, background: "#F1F5F9", borderRadius: 9, overflow: "hidden" }}><div style={{ height: "100%", width: `${count * 100 / scopedCompanies.length}%`, background: palette.orange, borderRadius: 9 }} /></div></div>)}</div> : <p style={{ color: palette.muted, fontSize: 13 }}>No Company Plan Assignments Yet.</p>}</article>
+      <article style={{ ...card, padding: 20 }}><h2 style={{ margin: "0 0 15px", fontSize: 16 }}>Subscription Status</h2>{["ACTIVE", "TRIAL", "PAST_DUE", "EXPIRED", "CANCELLED"].map(status => { const count = scopedCompanies.filter(company => (company.subscriptionStatus || "").toUpperCase() === status).length; const [bg, color] = statusTone(status); return <div key={status} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 0", borderBottom: `1px solid ${palette.border}` }}><span style={{ padding: "3px 9px", borderRadius: 20, background: bg, color, fontSize: 11, fontWeight: 700 }}>{statusLabel(status)}</span><b>{count}</b></div>; })}<p style={{ margin: "13px 0 0", color: palette.muted, fontSize: 12, lineHeight: 1.5 }}>Invoices And Manual Payment Records Are Managed In Billing &Amp; Invoices. No Online Payment Is Charged From This Subscription Workspace.</p></article>
+    </div>}
+
+    {tab === "companies" && (selectedCompany ? <>
+      <div style={{ ...card, display: "flex", flexWrap: "wrap", gap: 9, padding: 12, marginBottom: 12 }}>
+        <label style={{ position: "relative", flex: "1 1 220px" }}><Search size={15} style={{ position: "absolute", left: 11, top: 11, color: "#94A3B8" }} /><input value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} placeholder="Search Company, Tenant, Or Admin Email" style={{ ...control, width: "100%", paddingLeft: 34 }} /></label>
+        <select value={planFilter} onChange={event => { setPlanFilter(event.target.value); setPage(0); }} style={control} aria-label="Filter By Plan"><option value="all">All Plans</option>{[...new Set(companies.map(company => company.plan).filter(Boolean))].sort().map(plan => <option key={plan} value={plan}>{plan}</option>)}</select>
+        <select value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(0); }} style={control} aria-label="Filter By Subscription Status"><option value="all">All Subscription Statuses</option>{["ACTIVE", "TRIAL", "PAST_DUE", "CANCELLED", "EXPIRED"].map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}</select>
+      </div>
+      <div style={{ ...card, overflow: "hidden" }}><div style={{ overflowX: "auto" }}><table style={{ width: "100%", minWidth: 1250, borderCollapse: "collapse", textAlign: "left" }}><thead><tr style={{ background: "#F5F7FB" }}>{["Company", "Plan", "Employees", "Subscription", "Renewal", "Billing cycle", "Expires", "Change plan", "Term"].map(label => <th key={label} style={{ padding: "11px 13px", color: palette.muted, fontSize: 10, textTransform: "uppercase", letterSpacing: ".06em" }}>{label}</th>)}</tr></thead><tbody>{visible.map(company => { const [bg, color] = statusTone(company.subscriptionStatus); const planOptions = plans.filter(plan => plan.active !== false); const selectedPlanExists = planOptions.some(plan => plan.name === company.plan); return <tr key={company.id} style={{ borderTop: `1px solid ${palette.border}` }}><td style={{ padding: "12px 13px" }}><b style={{ display: "block", fontSize: 13 }}>{company.displayName || "Unnamed company"}</b></td><td style={{ padding: "12px 13px", fontSize: 12 }}>{company.plan || "Unassigned"}</td><td style={{ padding: "12px 13px", fontSize: 12, whiteSpace: "nowrap" }}>{company.employees ?? 0} / {company.employeeLimit ?? "—"}</td><td style={{ padding: "12px 13px" }}><select aria-label={`Subscription status for ${company.displayName}`} value={(company.subscriptionStatus || "ACTIVE").toUpperCase()} disabled={savingId === company.id} onChange={event => updateStatus(company, event.target.value)} style={{ ...control, minHeight: 33, padding: "5px 8px", fontSize: 11, background: bg, color }}><option value="ACTIVE">Active</option><option value="TRIAL">Trial</option><option value="PAST_DUE">Past Due</option><option value="SUSPENDED">Suspended</option><option value="CANCELLED">Cancelled</option><option value="EXPIRED">Expired</option></select></td><td style={{ padding: "12px 13px" }}><select aria-label={`Renewal status for ${company.displayName}`} value={(company.renewalStatus || "NOT_STARTED").toUpperCase()} disabled={savingId === company.id} onChange={event => updateCompany(company, { renewalStatus: event.target.value })} style={{ ...control, minHeight: 33, padding: "5px 8px", fontSize: 11 }}><option value="NOT_STARTED">Not Started</option><option value="IN_PROGRESS">In Progress</option><option value="RENEWED">Renewed</option></select></td><td style={{ padding: "12px 13px", fontSize: 12 }}>{company.billingCycle || "—"}</td><td style={{ padding: "12px 13px" }}><input type="date" aria-label={`Expiry date for ${company.displayName}`} value={company.expiryDate || ""} onChange={event => updateExpiry(company, event.target.value)} disabled={savingId === company.id} style={{ ...control, minHeight: 33, padding: "5px 7px", fontSize: 11 }} /></td><td style={{ padding: "12px 13px" }}><div style={{ display: "flex", gap: 6, alignItems: "center" }}><select aria-label={`Change plan for ${company.displayName}`} value={selectedPlanExists ? company.plan : ""} disabled={savingId === company.id || !planOptions.length} onChange={event => { const nextPlan = planOptions.find(plan => plan.name === event.target.value); if (nextPlan) updatePlan(company, nextPlan); }} style={{ ...control, minHeight: 33, padding: "5px 8px", fontSize: 11 }}><option value="" disabled>{company.plan || "Select plan"}</option>{planOptions.map(plan => <option key={plan.key} value={plan.name}>{plan.name}</option>)}</select>{savingId === company.id && <Loader2 size={14} style={{ animation: "spin .8s linear infinite" }} />}</div></td><td style={{ padding: "12px 13px" }}><div style={{ display: "flex", gap: 5 }}><button type="button" disabled={!selectedPlanExists || savingId === company.id} onClick={() => renewCompany(company)} style={{ ...control, minHeight: 31, padding: "4px 8px", fontSize: 11, cursor: "pointer" }}>Renew</button><button type="button" disabled={savingId === company.id} onClick={() => { setExtensionCompany(company); setExtensionDays("30"); setExtensionTrial((company.subscriptionStatus || "").toUpperCase() === "TRIAL"); }} style={{ ...control, minHeight: 31, padding: "4px 8px", fontSize: 11, cursor: "pointer" }}>Extend</button></div></td></tr>; })}</tbody></table></div>
+        {!loading && visible.length === 0 && <div style={{ padding: 30, textAlign: "center", color: palette.muted, fontSize: 13 }}>No Subscriptions Match These Filters.</div>}
+        {pageCount > 1 && <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 14px", borderTop: `1px solid ${palette.border}` }}><span style={{ color: palette.muted, fontSize: 12 }}>Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, filtered.length)} of {filtered.length}</span><div style={{ display: "flex", gap: 6 }}><button disabled={!page} onClick={() => setPage(current => current - 1)} style={control}>Previous</button><button disabled={page >= pageCount - 1} onClick={() => setPage(current => current + 1)} style={control}>Next</button></div></footer>}</div>
+      <p style={{ margin: "10px 2px 0", color: palette.muted, fontSize: 12 }}>Plan, Renewal, And Expiry Changes Are Manual Platform Administration. No Payment Is Charged From This Screen.</p>
+    </> : <div style={{ ...card, padding: 30, textAlign: "center", color: palette.muted, fontSize: 13 }}>Select A Company Card Above To Open And Manage Its Subscription.</div>)}
+
+    {tab === "plans" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(235px,1fr))", gap: 12 }}>{plans.map(plan => <article key={plan.key} style={{ ...card, padding: 18 }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}><div style={{ display: "flex", gap: 10, alignItems: "center" }}><span style={{ width: 38, height: 38, borderRadius: 11, display: "grid", placeItems: "center", color: palette.orange, background: "#FFF1EA" }}><CreditCard size={18} /></span><h2 style={{ margin: 0, fontSize: 15 }}>{plan.name}</h2></div><span style={{ color: plan.active ? "#047857" : "#64748B", fontSize: 11, fontWeight: 700 }}>{plan.active ? "Active" : "Inactive"}</span></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 18, paddingTop: 13, borderTop: `1px solid ${palette.border}`, color: palette.muted, fontSize: 12 }}><span>Companies Assigned</span><b style={{ color: palette.navy }}>{planCounts[plan.name] || 0}</b></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, color: palette.muted, fontSize: 12 }}><span>Enabled Features</span><b style={{ color: palette.navy }}>{plan.enabledCount ?? "—"} / {plan.availableCount ?? "—"}</b></div></article>)}{!plans.length && <article style={{ ...card, padding: 20, color: palette.muted, fontSize: 13 }}>No Subscription Plans Are Configured.</article>}</div>}
+
+    {extensionCompany && <div role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setExtensionCompany(null); }} style={{ position: "fixed", inset: 0, zIndex: 1000, display: "grid", placeItems: "center", padding: 16, background: "rgba(13,31,45,.55)" }}><form role="dialog" aria-modal="true" aria-labelledby="subscription-extension-title" onSubmit={saveExtension} style={{ width: "min(430px,100%)", padding: 22, borderRadius: 15, background: "#fff", boxShadow: "0 24px 70px rgba(0,0,0,.22)" }}><h2 id="subscription-extension-title" style={{ margin: "0 0 5px", fontSize: 17 }}>Extend Subscription</h2><p style={{ margin: "0 0 15px", color: palette.muted, fontSize: 12 }}>{extensionCompany.displayName} · current expiry {extensionCompany.expiryDate || "not set"}</p><label style={{ display: "grid", gap: 6, color: palette.navy, fontSize: 12, fontWeight: 700 }}>Extension Days<input required type="number" min="1" max="3650" value={extensionDays} onChange={event => setExtensionDays(event.target.value)} style={{ ...control, width: "100%", boxSizing: "border-box" }}/></label><label style={{ display: "flex", gap: 8, alignItems: "center", margin: "13px 0", color: palette.navy, fontSize: 12 }}><input type="checkbox" checked={extensionTrial} onChange={event => setExtensionTrial(event.target.checked)} disabled={(extensionCompany.subscriptionStatus || "").toUpperCase() !== "TRIAL"}/> Extend Trial Term</label><div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}><button type="button" onClick={() => setExtensionCompany(null)} style={control}>Cancel</button><button disabled={savingId === extensionCompany.id} style={{ ...control, color: "#fff", background: palette.orange, borderColor: palette.orange }}>{savingId === extensionCompany.id ? "Saving…" : "Save extension"}</button></div></form></div>}
+    {loading && <div role="status" style={{ marginTop: 14, color: palette.muted, fontSize: 12 }}><Loader2 size={13} style={{ verticalAlign: "-2px", marginRight: 6 }} />Loading Platform Subscription Data…</div>}
+    <style>{"@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:760px){.subscription-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}"}</style>
+  </section>;
 }

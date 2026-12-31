@@ -216,8 +216,9 @@ public class EmployeeNotificationController {
             }
         }
 
+        String scopedTenant = user != null ? user.getTenantCode() : null;
         List<EmployeeNotificationResponse> notifications =
-                notificationService.getNotificationsForEmployee(employeeId, department);
+                notificationService.getNotificationsForEmployee(employeeId, department, scopedTenant);
 
         return ResponseEntity.ok(notifications);
     }
@@ -242,7 +243,8 @@ public class EmployeeNotificationController {
 
         if (auth == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
-        notificationService.markAllRead(auth.getName());
+        User user = userRepository.findByEmail(auth.getName()).orElse(null);
+        notificationService.markAllRead(auth.getName(), user != null ? user.getTenantCode() : null);
         return ResponseEntity.ok().build();
     }
 

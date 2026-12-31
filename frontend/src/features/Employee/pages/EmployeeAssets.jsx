@@ -99,7 +99,7 @@ export default function EmployeeAssets() {
       if (d.success) setAssets(d.data || []);
       else setAssets([]);
     } catch {
-      setError("Unable to load equipment. Please refresh.");
+      setError("Unable To Load Equipment. Please Refresh.");
     }
   };
 
@@ -112,10 +112,10 @@ export default function EmployeeAssets() {
           setEmployee(user);
           await fetchEmployeeAssets(user.userId);   // always use numeric userId for API
         } else {
-          setError("Please log in to view your equipment.");
+          setError("Please Log In To View Your Equipment.");
         }
       } catch {
-        setError("Something went wrong. Please try again.");
+        setError("Something Went Wrong. Please Try Again.");
       } finally {
         setLoading(false);
       }
@@ -135,7 +135,7 @@ export default function EmployeeAssets() {
     <div className="ast" style={{minHeight:'100vh',background:T.bg,display:'flex',alignItems:'center',justifyContent:'center',padding:24}}>
       <style>{CSS}</style>
       <div className="ast-card" style={{maxWidth:380,width:'100%',padding:32,textAlign:'center'}}>
-        <div style={{width:56,height:56,borderRadius:'50%',background:'#FEF2F2',border:'2px solid #FECACA',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px',fontSize:24}}>⚠️</div>
+        <div style={{width:56,height:56,borderRadius:'50%',background:'#fef2f2',border:'2px solid #fecaca',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px',fontSize:24}}>⚠️</div>
         <p className="fd" style={{fontSize:16,fontWeight:800,color:T.navy,marginBottom:8}}>Access Problem</p>
         <p style={{fontSize:13,color:'#64748b',marginBottom:20}}>{error}</p>
         <button onClick={() => window.location.href = '/login'}
@@ -155,9 +155,9 @@ export default function EmployeeAssets() {
         <div style={{position:'absolute',top:-40,right:40,width:160,height:160,borderRadius:'50%',background:'rgba(255,107,53,.08)',pointerEvents:'none'}} />
         <div style={{position:'absolute',bottom:-20,right:200,width:90,height:90,borderRadius:'50%',background:'rgba(0,194,168,.07)',pointerEvents:'none'}} />
         <div style={{position:'relative'}}>
-          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.12em',marginBottom:4}}>SamayaHR · Equipment Registry</p>
+          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.12em',marginBottom:4}}>Equipment Registry</p>
           <h1 className="fd" style={{fontSize:22,fontWeight:900,color:'#fff',margin:0}}>My Issued Equipment</h1>
-          <p style={{fontSize:13,color:'rgba(255,255,255,.5)',marginTop:4}}>All company hardware and devices assigned to you.</p>
+          <p style={{fontSize:13,color:'rgba(255,255,255,.5)',marginTop:4}}>All Company Hardware And Devices Assigned To You.</p>
         </div>
       </div>
 
@@ -173,8 +173,8 @@ export default function EmployeeAssets() {
               {label:'Department',  val: employee.department},
               {label:'Designation', val: employee.role},
             ].map(f => (
-              <div key={f.label} style={{background:'#F8FAFF',borderRadius:10,padding:'10px 14px'}}>
-                <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:4}}>{f.label}</p>
+              <div key={f.label} style={{background:'#f8faff',borderRadius:10,padding:'10px 14px'}}>
+                <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08Em',marginBottom:4}}>{f.label}</p>
                 {loading ? <Skeleton /> : <p style={{fontSize:13,fontWeight:700,color:T.navy}}>{f.val || '—'}</p>}
               </div>
             ))}
@@ -185,14 +185,14 @@ export default function EmployeeAssets() {
         <div className="ast-kpi-grid ast-animate" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'14px',animationDelay:'.05s'}}>
           <style>{`@media(max-width:580px){.ast-kpi-grid{grid-template-columns:1fr!important}}`}</style>
           {[
-            {label:'Total Issued',   val:assets.length,  icon:'📦', color:T.coral,   bg:'rgba(255,107,53,.08)'},
-            {label:'Laptops',        val:laptopCount,    icon:'💻', color:'#6366F1', bg:'rgba(99,102,241,.08)'},
-            {label:'Mobile Devices', val:mobileCount,    icon:'📱', color:'#0891B2', bg:'rgba(8,145,178,.08)'},
+            {label:'Total Issued',   val:assets.length,  icon:'📦', color:T.coral,   bg:'Rgba(255,107,53,.08)'},
+            {label:'Laptops',        val:laptopCount,    icon:'💻', color:'#6366F1', bg:'Rgba(99,102,241,.08)'},
+            {label:'Mobile Devices', val:mobileCount,    icon:'📱', color:'#0891B2', bg:'Rgba(8,145,178,.08)'},
           ].map(k => (
             <div key={k.label} className="ast-card" style={{padding:'16px 18px',display:'flex',alignItems:'center',gap:14}}>
               <div style={{width:42,height:42,borderRadius:12,background:k.bg,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,flexShrink:0}}>{k.icon}</div>
               <div>
-                <p style={{fontSize:10,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07em',marginBottom:3}}>{k.label}</p>
+                <p style={{fontSize:10,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07Em',marginBottom:3}}>{k.label}</p>
                 <p className="fd" style={{fontSize:24,fontWeight:900,color:loading?'#e2e8f0':k.color}}>
                   {loading ? '—' : k.val}
                 </p>
@@ -213,7 +213,7 @@ export default function EmployeeAssets() {
               <thead>
                 <tr style={{background:`linear-gradient(90deg,${T.navy},${T.navyMid})`}}>
                   {['Preview','Category','Model / Make','Serial No.','Included Extras','Condition','Date Issued'].map(h => (
-                    <th key={h} style={{padding:'11px 14px',textAlign:'left',fontSize:11,fontWeight:700,color:'rgba(255,255,255,.8)',textTransform:'uppercase',letterSpacing:'.07em',whiteSpace:'nowrap'}}>{h}</th>
+                    <th key={h} style={{padding:'11px 14px',textAlign:'left',fontSize:11,fontWeight:700,color:'Rgba(255,255,255,.8)',textTransform:'uppercase',letterSpacing:'.07Em',whiteSpace:'nowrap'}}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -221,16 +221,16 @@ export default function EmployeeAssets() {
                 {loading ? (
                   <tr><td colSpan={7} style={{padding:'48px 24px',textAlign:'center'}}>
                     <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
-                      <div style={{width:32,height:32,borderRadius:'50%',border:`3px solid ${T.coral}`,borderTopColor:'transparent',animation:'astSpin .8s linear infinite'}} />
-                      <p style={{fontSize:13,color:'#94a3b8'}}>Loading your equipment…</p>
+                      <div style={{width:32,height:32,borderRadius:'50%',border:`3px solid ${T.coral}`,borderTopColor:'transparent',animation:'Astspin .8S Linear Infinite'}} />
+                      <p style={{fontSize:13,color:'#94a3b8'}}>Loading Your Equipment…</p>
                     </div>
                   </td></tr>
                 ) : assets.length === 0 ? (
                   <tr><td colSpan={7} style={{padding:'48px 24px',textAlign:'center'}}>
                     <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
                       <span style={{fontSize:40}}>📭</span>
-                      <p style={{fontSize:14,fontWeight:700,color:T.navy}}>No equipment assigned yet</p>
-                      <p style={{fontSize:12,color:'#94a3b8'}}>Items will appear here once your IT team issues them.</p>
+                      <p style={{fontSize:14,fontWeight:700,color:T.navy}}>No Equipment Assigned Yet</p>
+                      <p style={{fontSize:12,color:'#94a3b8'}}>Items Will Appear Here Once Your It Team Issues Them.</p>
                     </div>
                   </td></tr>
                 ) : assets.map((asset, i) => {
@@ -241,11 +241,11 @@ export default function EmployeeAssets() {
                       {/* Preview */}
                       <td style={{padding:'12px 14px'}}>
                         {asset.imagePath ? (
-                          <img src={`${API_BASE_URL}/uploads/assets/${asset.imagePath}`} alt="device"
+                          <img src={`${API_BASE_URL}/uploads/assets/${asset.imagePath}`} alt="Device"
                             style={{width:52,height:52,objectFit:'cover',borderRadius:10,border:`1.5px solid ${T.border}`}}
                             onError={e => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
                         ) : null}
-                        <div style={{width:52,height:52,borderRadius:10,background:'#F1F5F9',border:`1.5px solid ${T.border}`,display:asset.imagePath?'none':'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>
+                        <div style={{width:52,height:52,borderRadius:10,background:'#f1f5f9',border:`1.5px solid ${T.border}`,display:asset.imagePath?'none':'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>
                           {meta.emoji}
                         </div>
                       </td>
@@ -259,10 +259,10 @@ export default function EmployeeAssets() {
                       <td style={{padding:'12px 14px',fontSize:13,fontWeight:600,color:T.navy}}>{asset.makeModel || '—'}</td>
                       {/* Serial */}
                       <td style={{padding:'12px 14px'}}>
-                        <code style={{fontSize:11,fontFamily:'monospace',background:'#F1F5F9',padding:'3px 8px',borderRadius:6,color:'#475569',border:`1px solid ${T.border}`}}>{asset.serialNumber || '—'}</code>
+                        <code style={{fontSize:11,fontFamily:'monospace',background:'#f1f5f9',padding:'3px 8px',borderRadius:6,color:'#475569',border:`1px solid ${T.border}`}}>{asset.serialNumber || '—'}</code>
                       </td>
                       {/* Extras */}
-                      <td style={{padding:'12px 14px',fontSize:12,color:'#64748b'}}>{asset.accessories || 'None included'}</td>
+                      <td style={{padding:'12px 14px',fontSize:12,color:'#64748b'}}>{asset.accessories || 'None Included'}</td>
                       {/* Condition */}
                       <td style={{padding:'12px 14px'}}>
                         <span style={{padding:'4px 10px',borderRadius:999,fontSize:11,fontWeight:700,background:cond.bg,color:cond.color,border:`1px solid ${cond.border}`}}>{asset.condition || '—'}</span>

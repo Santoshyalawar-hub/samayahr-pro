@@ -3,6 +3,7 @@ package com.samayahr.service;
 import com.samayahr.dto.request.BankDetailRequest;
 import com.samayahr.entity.EmployeeBankDetail;
 import com.samayahr.entity.User;
+import com.samayahr.service.StoragePathResolver;
 import com.samayahr.repository.EmployeeBankDetailRepository;
 import com.samayahr.repository.UserRepository;
 
@@ -30,6 +31,9 @@ public class EmployeeBankService {
 
     @Autowired
     private StorageCoordinator storageCoordinator;
+
+    @Autowired
+    private UserService userService;
 
     // ── Save or update bank details ───────────────────────────────────────────
 
@@ -98,19 +102,60 @@ public class EmployeeBankService {
 
         // Delete old document from Cloudinary if exists
         String oldPublicId = detail.getProofDocumentPublicId();
+        String oldResourceType = detail.getProofDocumentResourceType() == null
+                ? ("application/pdf".equals(file.getContentType()) ? "raw" : "image") : detail.getProofDocumentResourceType();
+        String oldAccessType = detail.getProofDocumentAccessType() == null ? "upload" : detail.getProofDocumentAccessType();
         StorageCoordinator.UploadedAsset result = storageCoordinator.uploadCompanyFile(
                 user.getCompanyId(), StoragePathResolver.Category.BANK_PROOF, file,
-                10L * 1024 * 1024, StorageCoordinator.Access.PUBLIC);
+                10L * 1024 * 1024, StorageCoordinator.Access.PRIVATE);
         detail.setProofDocumentUrl(result.secureUrl());
         detail.setProofDocumentPublicId(result.publicId());
+        detail.setProofDocumentResourceType(result.resourceType());
+        detail.setProofDocumentAccessType("authenticated");
+        detail.setProofDocumentFileType(result.mimeType());
+        detail.setProofDocumentFileName(result.originalFilename());
         if (proofDocumentType != null) detail.setProofDocumentType(proofDocumentType);
         detail.setVerificationStatus(EmployeeBankDetail.VerificationStatus.PENDING);
 
         EmployeeBankDetail saved = bankRepo.save(detail);
         if (oldPublicId != null && !oldPublicId.equals(result.publicId()))
-            storageCoordinator.deleteAfterCommit(oldPublicId, "application/pdf".equals(result.mimeType()) ? "raw" : "image");
+            storageCoordinator.deleteAfterCommit(oldPublicId, oldResourceType, oldAccessType);
         return saved;
     }
+
+    public BankProofFile getProofFile(Long userId, String tenantCode) throws IOException {
+        User actor = userService.getCurrentUser();
+        User owner = userRepo.findByIdAndDeletedAtIsNull(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Employee not found."));
+        if (!java.util.Objects.equals(owner.getTenantCode(), tenantCode))
+            throw new org.springframework.security.access.AccessDeniedException("Employee is outside the requested tenant.");
+        boolean sameUser = java.util.Objects.equals(actor.getId(), owner.getId());
+        boolean globalAdmin = actor.getRole() == User.Role.GLOBAL_ADMIN || actor.getRole() == User.Role.SUPER_ADMIN;
+        boolean companyAdmin = actor.getRole() == User.Role.ADMIN || actor.getRole() == User.Role.COMPANY_ADMIN;
+        if (!sameUser && !globalAdmin && (!companyAdmin
+                || !java.util.Objects.equals(actor.getTenantCode(), owner.getTenantCode())
+                || !java.util.Objects.equals(actor.getCompanyId(), owner.getCompanyId())))
+            throw new org.springframework.security.access.AccessDeniedException("Bank proof access denied.");
+        EmployeeBankDetail detail = bankRepo.findByUserIdAndTenantCode(userId, tenantCode)
+                .orElseThrow(() -> new IllegalArgumentException("Bank proof not found."));
+        if (detail.getProofDocumentUrl() == null || detail.getProofDocumentUrl().isBlank())
+            throw new IllegalArgumentException("Bank proof is unavailable.");
+        String fileType = detail.getProofDocumentFileType() == null
+                ? (detail.getProofDocumentUrl().toLowerCase(java.util.Locale.ROOT).contains(".pdf")
+                        ? "application/pdf" : "application/octet-stream")
+                : detail.getProofDocumentFileType();
+        String resourceType = detail.getProofDocumentResourceType() == null
+                ? ("application/pdf".equals(fileType) ? "raw" : "image") : detail.getProofDocumentResourceType();
+        String accessType = detail.getProofDocumentAccessType() == null ? "upload" : detail.getProofDocumentAccessType();
+        String deliveryUrl = detail.getProofDocumentPublicId() != null && !detail.getProofDocumentPublicId().isBlank()
+                ? cloudinaryService.signedDeliveryUrl(detail.getProofDocumentPublicId(), resourceType, accessType, null)
+                : detail.getProofDocumentUrl();
+        byte[] bytes = cloudinaryService.downloadDeliveryUrl(deliveryUrl, 20L * 1024 * 1024);
+        String fileName = detail.getProofDocumentFileName() == null ? "bank-proof" : detail.getProofDocumentFileName();
+        return new BankProofFile(bytes, fileName, fileType);
+    }
+
+    public record BankProofFile(byte[] bytes, String fileName, String fileType) {}
 
     // ── Verify bank details ───────────────────────────────────────────────────
 

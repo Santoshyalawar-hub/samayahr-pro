@@ -9,6 +9,8 @@ import com.samayahr.repository.HrDocumentRepository;
 import com.samayahr.repository.UserRepository;
 import com.samayahr.service.CloudinaryService;
 import com.samayahr.service.UserService;
+import com.samayahr.service.StorageCoordinator;
+import com.samayahr.service.StoragePathResolver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,6 +30,7 @@ public class SignedDocumentController {
     @Autowired private UserService            userService;
     @Autowired private UserRepository         userRepository;
     @Autowired private PasswordEncoder        passwordEncoder;
+    @Autowired private StorageCoordinator     storageCoordinator;
 
     // ─────────────────────────────────────────────────────────────────────────
     //  1. Upload signed PDF for an HR Document
@@ -47,32 +50,33 @@ public class SignedDocumentController {
             if (!doc.getEmployeeId().equals(me.getId()))
                 throw new RuntimeException("Access denied: not your document");
 
-            String tc = (tenantCode != null && !tenantCode.isBlank())
-                    ? tenantCode
-                    : (me.getTenantCode() != null ? me.getTenantCode() : "global");
-
-            String folder = "hr_documents/signed/"
-                    + (doc.getDocType() != null ? doc.getDocType().name().toLowerCase() : "other");
-
-            Map<String, Object> result = cloudinaryService.upload(file, tc, folder);
-            String signedUrl      = cloudinaryService.getSecureUrl(result);
-            String signedPublicId = cloudinaryService.getPublicId(result);
+            if (!java.util.Objects.equals(doc.getTenantCode(), me.getTenantCode())
+                    || !java.util.Objects.equals(doc.getCompanyId(), me.getCompanyId()))
+                throw new org.springframework.security.access.AccessDeniedException("Document is outside your company.");
+            StorageCoordinator.UploadedAsset asset = storageCoordinator.uploadCompanyFile(
+                    doc.getCompanyId(), StoragePathResolver.Category.HR_SIGNED_DOCUMENT,
+                    file, 20L * 1024 * 1024, StorageCoordinator.Access.PRIVATE);
+            storageCoordinator.deleteAfterCommit(doc.getSignedFilePublicId(),
+                    doc.getSignedFileResourceType() == null ? "raw" : doc.getSignedFileResourceType(),
+                    doc.getSignedFileAccessType() == null ? "upload" : doc.getSignedFileAccessType());
+            String signedUrl = asset.secureUrl();
+            String signedPublicId = asset.publicId();
 
             doc.setSignedFileUrl(signedUrl);
             doc.setSignedFilePublicId(signedPublicId);
+            doc.setSignedFileResourceType(asset.resourceType());
+            doc.setSignedFileAccessType("authenticated");
             doc.setSignedFileName(file.getOriginalFilename());
             doc.setSignedFileSize(file.getSize());
             doc.setUpdatedAt(LocalDateTime.now());
             hrDocRepo.save(doc);
 
-            return ResponseEntity.ok(ApiResponse.success(
-                    "Signed HR document uploaded",
-                    Map.of("signedFileUrl", signedUrl, "docId", docId.toString())
-            ));
+            return ResponseEntity.ok(ApiResponse.success("Signed HR Document Uploaded",
+                    Map.of("hasSignedFile", "true", "docId", docId.toString())));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error("Upload failed: " + e.getMessage()));
+                    .body(ApiResponse.error("Upload Failed: " + e.getMessage()));
         }
     }
 
@@ -100,31 +104,23 @@ public class SignedDocumentController {
             if (!doc.getUserId().equals(me.getId()))
                 throw new RuntimeException("Access denied: not your document");
 
-            // Delete old signed file from Cloudinary before uploading new one
-            if (doc.getSignedFilePublicId() != null && !doc.getSignedFilePublicId().isBlank()) {
-                try {
-                    cloudinaryService.delete(doc.getSignedFilePublicId());
-                } catch (Exception ignored) {
-                    System.err.println("Non-fatal: could not delete old signed file: "
-                            + doc.getSignedFilePublicId());
-                }
-            }
+            StorageCoordinator.UploadedAsset asset = storageCoordinator.uploadCompanyFile(
+                    me.getCompanyId(), StoragePathResolver.Category.EMPLOYEE_DOCUMENT,
+                    file, 10L * 1024 * 1024, StorageCoordinator.Access.PRIVATE);
+            storageCoordinator.deleteAfterCommit(doc.getSignedFilePublicId(),
+                    doc.getSignedFileResourceType() == null ? "raw" : doc.getSignedFileResourceType(),
+                    doc.getSignedFileAccessType() == null ? "upload" : doc.getSignedFileAccessType());
 
-            String tenantCode = (me.getTenantCode() != null && !me.getTenantCode().isBlank())
-                    ? me.getTenantCode() : "global";
-
-            // Upload the signed PDF to Cloudinary under documents/signed/
-            Map<String, Object> result = cloudinaryService.upload(
-                    file, tenantCode, "documents/signed");
-
-            String signedUrl      = cloudinaryService.getSecureUrl(result);
-            String signedPublicId = cloudinaryService.getPublicId(result);
+            String signedUrl = asset.secureUrl();
+            String signedPublicId = asset.publicId();
 
             // Save ALL signed fields atomically in ONE db.save()
             // Even if the subsequent PATCH sign-status call fails,
             // the signature URL + flag are already persisted here.
             doc.setSignedFileUrl(signedUrl);
             doc.setSignedFilePublicId(signedPublicId);
+            doc.setSignedFileResourceType(asset.resourceType());
+            doc.setSignedFileAccessType("authenticated");
             doc.setSigned(Boolean.TRUE);
             doc.setSignedAt(LocalDateTime.now());
 
@@ -142,10 +138,9 @@ public class SignedDocumentController {
             documentRepository.save(doc);
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Signed document uploaded and persisted",
+                    "Signed Document Uploaded And Persisted",
                     Map.of(
-                            "signedFileUrl",  signedUrl,
-                            "signedPublicId", signedPublicId,
+                            "hasSignedFile",  true,
                             "signed",         true,
                             "signerName",     resolvedName,
                             "signedAt",       doc.getSignedAt().toString(),
@@ -155,7 +150,7 @@ public class SignedDocumentController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error("Upload failed: " + e.getMessage()));
+                    .body(ApiResponse.error("Upload Failed: " + e.getMessage()));
         }
     }
 
@@ -209,10 +204,10 @@ public class SignedDocumentController {
             documentRepository.save(doc);
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Sign metadata saved",
+                    "Sign Metadata Saved",
                     Map.of(
                             "docId",         docId,
-                            "signedFileUrl", doc.getSignedFileUrl() != null ? doc.getSignedFileUrl() : "",
+                            "hasSignedFile", doc.getSignedFileUrl() != null,
                             "signerName",    signerName,
                             "signed",        true,
                             "signedAt",      doc.getSignedAt().toString()
@@ -221,7 +216,7 @@ public class SignedDocumentController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error("Failed to save sign metadata: " + e.getMessage()));
+                    .body(ApiResponse.error("Failed To Save Sign Metadata: " + e.getMessage()));
         }
     }
 
@@ -238,20 +233,20 @@ public class SignedDocumentController {
 
             if (email.isEmpty() || password.isEmpty())
                 return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("Email and password are required."));
+                        .body(ApiResponse.error("Email And Password Are Required."));
 
             User currentUser = userService.getCurrentUser();
 
             if (!currentUser.getEmail().equalsIgnoreCase(email))
                 return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("Email does not match your account."));
+                        .body(ApiResponse.error("Email Does Not Match Your Account."));
 
             if (!passwordEncoder.matches(password, currentUser.getPassword()))
                 return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("Incorrect password. Please try again."));
+                        .body(ApiResponse.error("Incorrect Password. Please Try Again."));
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Identity verified. You can now re-sign.",
+                    "Identity Verified. You Can Now Re-Sign.",
                     Map.of(
                             "verified",   true,
                             "employeeId", currentUser.getId(),
@@ -262,7 +257,7 @@ public class SignedDocumentController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error("Verification failed: " + e.getMessage()));
+                    .body(ApiResponse.error("Verification Failed: " + e.getMessage()));
         }
     }
 }

@@ -98,13 +98,13 @@ function FeatureCard({ card, onClick }) {
         background: hov ? NAVY : "#fff",
         border: `1.5px solid ${hov ? NAVY : "#f0f0f0"}`,
         padding: "22px 22px 18px", cursor: "pointer", transition: "all .22s",
-        transform: hov ? "translateY(-4px)" : "none",
+        transform: hov ? "translatey(-4px)" : "none",
         boxShadow: hov ? "0 20px 48px rgba(13,31,45,.20)" : "0 1px 6px rgba(13,31,45,.05)",
-        textAlign: "left", fontFamily: "'DM Sans', sans-serif",
+        textAlign: "left", fontFamily: "'dm sans', sans-serif",
       }}>
       <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12, marginBottom:16 }}>
         <div>
-          <h3 style={{ fontSize:14, fontWeight:800, color: hov ? "#fff" : NAVY, margin:"0 0 6px", fontFamily:"'Sora', sans-serif" }}>
+          <h3 style={{ fontSize:14, fontWeight:800, color: hov ? "#fff" : NAVY, margin:"0 0 6px", fontFamily:"'sora', sans-serif" }}>
             {card.title}
           </h3>
           <p style={{ fontSize:12, color: hov ? "rgba(255,255,255,.45)" : "#9ca3af", margin:0, maxWidth:220 }}>
@@ -132,12 +132,12 @@ function QuickTile({ action, onClick }) {
       onClick={onClick}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
-      style={{ display:"flex", alignItems:"center", gap:14, borderRadius:16, background:"#fff", border:`1.5px solid ${hov ? CORAL : "#f0f0f0"}`, padding:"14px 18px", cursor:"pointer", transition:"all .18s", textAlign:"left", boxShadow: hov ? "0 8px 22px rgba(255,107,53,.15)" : "0 1px 4px rgba(13,31,45,.04)", transform: hov ? "translateY(-2px)" : "none", fontFamily:"'DM Sans', sans-serif" }}>
+      style={{ display:"flex", alignItems:"center", gap:14, borderRadius:16, background:"#fff", border:`1.5px solid ${hov ? CORAL : "#f0f0f0"}`, padding:"14px 18px", cursor:"pointer", transition:"all .18s", textAlign:"left", boxShadow: hov ? "0 8px 22px rgba(255,107,53,.15)" : "0 1px 4px rgba(13,31,45,.04)", transform: hov ? "translatey(-2px)" : "none", fontFamily:"'dm sans', sans-serif" }}>
       <div style={{ width:40, height:40, borderRadius:11, background:"rgba(255,107,53,.1)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
         <Ic d={ICONS[action.icon]} size={18} sw={2} color={CORAL} />
       </div>
       <div>
-        <h3 style={{ fontSize:13, fontWeight:700, color:NAVY, margin:"0 0 2px", fontFamily:"'Sora', sans-serif" }}>{action.title}</h3>
+        <h3 style={{ fontSize:13, fontWeight:700, color:NAVY, margin:"0 0 2px", fontFamily:"'sora', sans-serif" }}>{action.title}</h3>
         <p style={{ fontSize:11, color:"#9ca3af", margin:0 }}>{action.description}</p>
       </div>
     </button>

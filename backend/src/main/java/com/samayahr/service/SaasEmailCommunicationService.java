@@ -28,6 +28,29 @@ public class SaasEmailCommunicationService {
     @Transactional
     public boolean sendOnce(String type, String key, Company company, Long relatedId, String to,
                             String subject, String trigger, String bodyHtml) {
+        return sendOnce(type, key, company, relatedId, to, subject, trigger, bodyHtml, null, null);
+    }
+
+    @Transactional
+    public boolean sendOnce(String type, String key, Company company, Long relatedId, String to,
+                            String subject, String trigger, String bodyHtml, String attachmentName, byte[] attachment) {
+        List<EmailService.MailAttachment> files = attachment == null || attachmentName == null
+                ? List.of() : List.of(new EmailService.MailAttachment(attachmentName, "application/pdf", attachment));
+        return sendOnceWithAttachments(type, key, company, relatedId, to, subject, trigger, bodyHtml, files);
+    }
+
+    @Transactional
+    public boolean sendOnceWithAttachments(String type, String key, Company company, Long relatedId, String to,
+                            String subject, String trigger, String bodyHtml,
+                            List<EmailService.MailAttachment> attachments) {
+        return sendOnceWithAttachments(type, key, company, relatedId, to, null, null,
+                subject, trigger, bodyHtml, attachments);
+    }
+
+    @Transactional
+    public boolean sendOnceWithAttachments(String type, String key, Company company, Long relatedId, String to,
+                            String cc, String bcc, String subject, String trigger, String bodyHtml,
+                            List<EmailService.MailAttachment> attachments) {
         if (to == null || to.isBlank()) return false;
         EmailCommunication record = records.findByIdempotencyKey(key).orElse(null);
         if (record != null && ("SUBMITTED".equals(record.getStatus()) || record.getAttemptCount() >= 4)) return false;
@@ -46,7 +69,8 @@ public class SaasEmailCommunicationService {
         records.saveAndFlush(record);
         try {
             String html = shell(bodyHtml);
-            emailService.sendSaasHtmlEmail(to, subject, toPlainText(bodyHtml), html);
+            emailService.sendSaasHtmlEmailWithAttachments(to, cc, bcc, subject, toPlainText(bodyHtml), html,
+                    attachments == null ? List.of() : attachments);
             record.setStatus("SUBMITTED"); record.setSentAt(LocalDateTime.now()); record.setFailureReason(null); record.setNextRetryAt(null);
             records.save(record);
             return true;

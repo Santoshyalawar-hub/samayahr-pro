@@ -31,7 +31,7 @@ public class EmployeeSalaryController {
             @RequestBody SalaryDetailRequest request) {
         try {
             EmployeeSalaryDetail detail = salaryService.saveOrUpdate(userId, tenantCode, request);
-            return ResponseEntity.ok(ApiResponse.success("Salary details saved", detail));
+            return ResponseEntity.ok(ApiResponse.success("Salary Details Saved", detail));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -45,7 +45,7 @@ public class EmployeeSalaryController {
         try {
             EmployeeSalaryDetail detail = salaryService.findByUserAndTenant(userId, tenantCode)
                     .orElseThrow(() -> new RuntimeException("Salary details not found for this employee"));
-            return ResponseEntity.ok(ApiResponse.success("Salary details fetched", detail));
+            return ResponseEntity.ok(ApiResponse.success("Salary Details Fetched", detail));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -57,7 +57,7 @@ public class EmployeeSalaryController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             List<EmployeeSalaryDetail> list = salaryService.findAllByTenant(tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Salary list fetched", list));
+            return ResponseEntity.ok(ApiResponse.success("Salary List Fetched", list));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -70,7 +70,7 @@ public class EmployeeSalaryController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             salaryService.delete(userId, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Salary details deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Salary Details Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

@@ -77,6 +77,15 @@ public class EmployeeBankDetail {
     @Column(name = "proof_document_public_id", length = 500)
     private String proofDocumentPublicId;
 
+    @Column(name = "proof_document_resource_type", length = 20)
+    private String proofDocumentResourceType;
+    @Column(name = "proof_document_access_type", length = 20)
+    private String proofDocumentAccessType;
+    @Column(name = "proof_document_file_type", length = 120)
+    private String proofDocumentFileType;
+    @Column(name = "proof_document_file_name", length = 255)
+    private String proofDocumentFileName;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status")
     private VerificationStatus verificationStatus = VerificationStatus.PENDING;
@@ -149,11 +158,23 @@ public class EmployeeBankDetail {
     public String getProofDocumentType() { return proofDocumentType; }
     public void setProofDocumentType(String proofDocumentType) { this.proofDocumentType = proofDocumentType; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getProofDocumentUrl() { return proofDocumentUrl; }
     public void setProofDocumentUrl(String proofDocumentUrl) { this.proofDocumentUrl = proofDocumentUrl; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getProofDocumentPublicId() { return proofDocumentPublicId; }
     public void setProofDocumentPublicId(String proofDocumentPublicId) { this.proofDocumentPublicId = proofDocumentPublicId; }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getProofDocumentResourceType() { return proofDocumentResourceType; }
+    public void setProofDocumentResourceType(String value) { this.proofDocumentResourceType = value; }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getProofDocumentAccessType() { return proofDocumentAccessType; }
+    public void setProofDocumentAccessType(String value) { this.proofDocumentAccessType = value; }
+    public String getProofDocumentFileType() { return proofDocumentFileType; }
+    public void setProofDocumentFileType(String value) { this.proofDocumentFileType = value; }
+    public String getProofDocumentFileName() { return proofDocumentFileName; }
+    public void setProofDocumentFileName(String value) { this.proofDocumentFileName = value; }
 
     public VerificationStatus getVerificationStatus() { return verificationStatus; }
     public void setVerificationStatus(VerificationStatus verificationStatus) { this.verificationStatus = verificationStatus; }

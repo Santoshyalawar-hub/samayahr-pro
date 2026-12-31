@@ -1,21 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import api from "@/lib/apiClient";
-
-/* Fetch company logo by tenantCode from API */
-function useCompanyLogo(tenantCode) {
-  const [logoUrl, setLogoUrl] = useState(() => localStorage.getItem("companyLogoUrl") || "");
-  useEffect(() => {
-    if (!tenantCode) return;
-    api.get(`/api/global-admin/companies/by-tenant/${tenantCode}`)
-      .then(res => {
-        const url = (res.data?.data ?? res.data)?.logoUrl || "";
-        if (url) { setLogoUrl(url); localStorage.setItem("companyLogoUrl", url); }
-      })
-      .catch(() => {});
-  }, [tenantCode]);
-  return logoUrl;
-}
+import { ChevronLeft } from "lucide-react";
+import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
 
 /* Company logo — image or initials fallback */
 function CompanyLogo({ logoUrl, companyName, size = 38 }) {
@@ -59,6 +44,7 @@ const Ic = ({ d, size = 15, strokeWidth = 1.8 }) => (
 const ICONS = {
   grid:     "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
   users:    "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
+  work:     "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
   shield:   "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
   file:     "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
   onboard:  "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z",
@@ -76,6 +62,7 @@ const NAV_SECTIONS = [
     items: [
       { key: "sa_home",    label: "Dashboard",        icon: "grid"     },
       { key: "sa_team",    label: "Manage Employees", icon: "users"    },
+      { key: "sa_work",    label: "Work Arrangements", icon: "work"    },
       { key: "sa_admins",  label: "Manage Admins",    icon: "shield"   },
       { key: "sa_onboard", label: "Add Employee",     icon: "onboard"  },
       { key: "sa_org",     label: "Org Chart",        icon: "org"      },
@@ -100,6 +87,7 @@ const NAV_SECTIONS = [
     label: "System",
     items: [
       { key: "sa_company", label: "Company Settings", icon: "company"  },
+      { key: "sa_security", label: "Account Security", icon: "audit" },
       { key: "sa_audit",   label: "Audit Logs",       icon: "audit"    },
     ],
   },
@@ -145,14 +133,14 @@ const CSS = `
 }
 
 .sasb-collapse-btn {
-  position:absolute; top:50%; transform:translateY(-50%); right:-11px; z-index:10;
-  width:24px; height:24px; border-radius:999px;
+  position:absolute; top:12px; transform:none; right:8px; z-index:10;
+  width:32px; height:32px; border-radius:9px;
   background:linear-gradient(135deg,${T.coral},#FF8C5A);
   color:#fff; border:2.5px solid #fff;
   display:flex; align-items:center; justify-content:center;
   cursor:pointer; box-shadow:0 4px 12px rgba(255,107,53,.30); transition:all .18s ease;
 }
-.sasb-collapse-btn:hover { transform:translateY(-50%) scale(1.05); }
+.sasb-collapse-btn:hover { transform:scale(1.05); }
 
 .sasb-help-btn {
   display:flex; align-items:center; gap:10px; padding:10px 12px;
@@ -165,12 +153,12 @@ const CSS = `
 .sasb-help-btn.collapsed { justify-content:center; padding:11px 0; gap:0; }
 `;
 
-export default function SuperAdminSidebar({ currentPage, navigateTo }) {
-  const [collapsed, setCollapsed] = useState(false);
+export default function SuperAdminSidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
+  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const collapsed = layoutCollapsed ?? localCollapsed;
+  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
 
-  const companyName = (localStorage.getItem("companyName") || "Company").trim();
-  const tenantCode  = (localStorage.getItem("tenantCode")  || "").trim();
-  const logoUrl     = useCompanyLogo(tenantCode);
+  const { companyName, logoUrl } = useCompanyBranding();
 
   return (
     <aside className={`sasb${collapsed ? " is-collapsed" : ""}`} style={{
@@ -187,27 +175,21 @@ export default function SuperAdminSidebar({ currentPage, navigateTo }) {
       <style>{CSS}</style>
 
       {/* LOGO */}
-      <div style={{
-        padding: collapsed ? "18px 0" : "18px 16px 14px",
+      <div className="sasb-brand-header" style={{
+        padding: "8px 42px 8px 12px",
         borderBottom: `1px solid ${T.border}`,
-        display: "flex", alignItems: "center", gap: 10,
-        justifyContent: collapsed ? "center" : "flex-start",
+        display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 9,
         flexShrink: 0,
         background: "linear-gradient(180deg,rgba(255,255,255,1) 0%,rgba(250,251,253,1) 100%)",
       }}>
-        {collapsed ? (
-          <img src="/SamayaHRSidebar.png" alt="SamayaHR"
-            style={{ width: 40, height: 40, borderRadius: 12, objectFit: "contain", flexShrink: 0 }} />
-        ) : (
-          <img src="/SamayaHR.png" alt="SamayaHR"
-            style={{ height: 44, maxWidth: 180, objectFit: "contain", objectPosition: "left", flexShrink: 0 }} />
-        )}
+        <CompanyLogo logoUrl={logoUrl} companyName={companyName} size={collapsed ? 32 : 38} />
+        <span className="sasb-brand-name" title={companyName}>{companyName}</span>
       </div>
 
       {/* COLLAPSE TOGGLE */}
       <div style={{ position: "relative", height: 0, flexShrink: 0 }}>
-        <button className="sasb-collapse-btn" onClick={() => setCollapsed(c => !c)} title={collapsed ? "Expand" : "Collapse"}>
-          {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+        <button className="sasb-collapse-btn" onClick={() => setCollapsed(c => !c)} title="Collapse Sidebar">
+          <ChevronLeft size={17} />
         </button>
       </div>
 
@@ -239,7 +221,7 @@ export default function SuperAdminSidebar({ currentPage, navigateTo }) {
       {/* FOOTER */}
       <div style={{ padding: "8px 8px 16px", borderTop: `1px solid ${T.border}`, background: "rgba(250,251,253,.8)", flexShrink: 0 }}>
         {!collapsed && (
-          <p style={{ fontSize: 10, color: "#94A3B8", fontWeight: 600, margin: "0 4px 4px" }}>v2.0.1 · SamayaHR</p>
+          <p style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600, margin: "0 4px 4px" }}>Company Workspace</p>
         )}
         {!collapsed && (
           <p style={{ fontSize: 10, color: "#cbd5e1", fontWeight: 500, margin: "0 4px" }}>Super Admin Portal</p>

@@ -36,7 +36,7 @@ public class UserController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             List<User> users = userService.getAllUsersByTenant(tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Users fetched for tenant", users));
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched For Tenant", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -47,7 +47,7 @@ public class UserController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             List<User> users = userService.getEmployeesByTenant(tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Employees fetched for tenant", users));
+            return ResponseEntity.ok(ApiResponse.success("Employees Fetched For Tenant", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -58,7 +58,7 @@ public class UserController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             long count = userService.getEmployeeCountByTenant(tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Employee count fetched",
+            return ResponseEntity.ok(ApiResponse.success("Employee Count Fetched",
                     Map.of("employeeCount", count)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -71,7 +71,7 @@ public class UserController {
             @RequestParam("query") String query) {
         try {
             List<User> users = userService.searchUsersByTenant(tenantCode, query);
-            return ResponseEntity.ok(ApiResponse.success("Search results for tenant", users));
+            return ResponseEntity.ok(ApiResponse.success("Search Results For Tenant", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -83,7 +83,7 @@ public class UserController {
             @PathVariable("department") String department) {
         try {
             List<User> users = userService.getUsersByTenantAndDepartment(tenantCode, department);
-            return ResponseEntity.ok(ApiResponse.success("Users fetched by department", users));
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched By Department", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -95,7 +95,7 @@ public class UserController {
             @PathVariable("status") String status) {
         try {
             List<User> users = userService.getUsersByTenantAndStatus(tenantCode, status);
-            return ResponseEntity.ok(ApiResponse.success("Users fetched by status", users));
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched By Status", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -107,7 +107,7 @@ public class UserController {
             @PathVariable("id") Long id) {
         try {
             User user = userService.getUserByIdWithTenantValidation(id, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("User fetched", user));
+            return ResponseEntity.ok(ApiResponse.success("User Fetched", user));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -120,7 +120,7 @@ public class UserController {
             @RequestBody User user) {
         try {
             User updated = userService.updateUserWithTenantValidation(id, user, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("User updated", updated));
+            return ResponseEntity.ok(ApiResponse.success("User Updated", updated));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -132,7 +132,7 @@ public class UserController {
             @PathVariable("id") Long id) {
         try {
             userService.deleteUserWithTenantValidation(id, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("User deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("User Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -144,7 +144,7 @@ public class UserController {
     public ResponseEntity<ApiResponse<List<User>>> getAllUsers() {
         try {
             List<User> users = userService.getAllUsers();
-            return ResponseEntity.ok(ApiResponse.success("Users fetched", users));
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -155,7 +155,7 @@ public class UserController {
             @PathVariable("id") Long id) {
         try {
             User user = userService.getUserById(id);
-            return ResponseEntity.ok(ApiResponse.success("User fetched", user));
+            return ResponseEntity.ok(ApiResponse.success("User Fetched", user));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -165,7 +165,7 @@ public class UserController {
     public ResponseEntity<ApiResponse<User>> getCurrentUser() {
         try {
             User user = userService.getCurrentUser();
-            return ResponseEntity.ok(ApiResponse.success("Current user fetched", user));
+            return ResponseEntity.ok(ApiResponse.success("Current User Fetched", user));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -177,7 +177,7 @@ public class UserController {
             @RequestBody User user) {
         try {
             User updated = userService.updateUser(id, user);
-            return ResponseEntity.ok(ApiResponse.success("User updated", updated));
+            return ResponseEntity.ok(ApiResponse.success("User Updated", updated));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -187,7 +187,7 @@ public class UserController {
     public ResponseEntity<ApiResponse<User>> updateCurrentUser(@RequestBody User user) {
         try {
             User updated = userService.updateCurrentUser(user);
-            return ResponseEntity.ok(ApiResponse.success("Profile updated", updated));
+            return ResponseEntity.ok(ApiResponse.success("Profile Updated", updated));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -205,7 +205,7 @@ public class UserController {
             @RequestParam("photo") MultipartFile file) {
         try {
             String photoUrl = userService.uploadUserPhotoSimple(userId, file);
-            return ResponseEntity.ok(ApiResponse.success("Photo uploaded",
+            return ResponseEntity.ok(ApiResponse.success("Photo Uploaded",
                     Map.of("photoUrl", photoUrl,
                            "message", "Profile photo uploaded successfully")));
         } catch (Exception e) {
@@ -219,7 +219,7 @@ public class UserController {
         try {
             Long userId = userService.getCurrentUser().getId();
             String photoUrl = userService.uploadUserPhotoSimple(userId, file);
-            return ResponseEntity.ok(ApiResponse.success("Photo uploaded",
+            return ResponseEntity.ok(ApiResponse.success("Photo Uploaded",
                     Map.of("photoUrl", photoUrl,
                            "message", "Profile photo uploaded successfully")));
         } catch (Exception e) {
@@ -231,7 +231,7 @@ public class UserController {
     public ResponseEntity<ApiResponse<String>> deleteCurrentUserPhoto() {
         try {
             userService.deleteUserPhotoSimple(userService.getCurrentUser().getId());
-            return ResponseEntity.ok(ApiResponse.success("Profile photo deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Profile Photo Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -242,7 +242,7 @@ public class UserController {
             @PathVariable("userId") Long userId) {
         try {
             String photoUrl = userService.getUserPhotoUrl(userId);
-            return ResponseEntity.ok(ApiResponse.success("Photo URL fetched",
+            return ResponseEntity.ok(ApiResponse.success("Photo URL Fetched",
                     Map.of("photoUrl", photoUrl != null ? photoUrl : "")));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -254,7 +254,7 @@ public class UserController {
             @PathVariable("userId") Long userId) {
         try {
             userService.deleteUserPhotoSimple(userId);
-            return ResponseEntity.ok(ApiResponse.success("Profile photo deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Profile Photo Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -268,7 +268,7 @@ public class UserController {
             @RequestParam("file") MultipartFile file) {
         try {
             String url = userService.uploadOfferLetter(userId, file);
-            return ResponseEntity.ok(ApiResponse.success("Offer letter uploaded",
+            return ResponseEntity.ok(ApiResponse.success("Offer Letter Uploaded",
                     Map.of("offerLetterUrl", url,
                            "message", "Offer letter uploaded successfully")));
         } catch (Exception e) {
@@ -281,7 +281,7 @@ public class UserController {
             @PathVariable("userId") Long userId) {
         try {
             userService.deleteOfferLetter(userId);
-            return ResponseEntity.ok(ApiResponse.success("Offer letter deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Offer Letter Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -296,7 +296,7 @@ public class UserController {
             userService.changePassword(
                     request.get("oldPassword"), request.get("newPassword"));
             return ResponseEntity.ok(
-                    ApiResponse.success("Password changed successfully", null));
+                    ApiResponse.success("Password Changed Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -308,7 +308,7 @@ public class UserController {
             @PathVariable("id") Long id) {
         try {
             userService.deleteUser(id);
-            return ResponseEntity.ok(ApiResponse.success("User deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("User Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -320,7 +320,7 @@ public class UserController {
             @PathVariable("role") String role) {
         try {
             List<User> users = userService.getUsersByRole(role);
-            return ResponseEntity.ok(ApiResponse.success("Users fetched", users));
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -332,7 +332,7 @@ public class UserController {
             @PathVariable("status") String status) {
         try {
             List<User> users = userService.getUsersByStatus(status);
-            return ResponseEntity.ok(ApiResponse.success("Users fetched", users));
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -344,7 +344,7 @@ public class UserController {
             @RequestParam("query") String query) {
         try {
             List<User> users = userService.searchUsers(query);
-            return ResponseEntity.ok(ApiResponse.success("Search results", users));
+            return ResponseEntity.ok(ApiResponse.success("Search Results", users));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -356,7 +356,7 @@ public class UserController {
             @RequestHeader("X-Company-Id") Long companyId) {
         try {
             List<User> admins = userService.getAdminsByTenantCompany(tenantCode, companyId);
-            return ResponseEntity.ok(ApiResponse.success("Admins fetched", admins));
+            return ResponseEntity.ok(ApiResponse.success("Admins Fetched", admins));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

@@ -59,7 +59,7 @@ h1,h2,h3,.fd{font-family:'Sora',sans-serif}
 
 export default function ChangelogPage() {
   return (
-    <div style={{ minHeight: "100vh", background: "#F7F8FA" }}>
+    <div style={{ minHeight: "100vh", background: "#f7f8fa" }}>
       <style>{S}</style>
 
       {/* NAVBAR */}
@@ -87,14 +87,14 @@ export default function ChangelogPage() {
           <Link
             to="/"
             style={{
-              fontFamily: "Sora,sans-serif",
+              fontFamily: "sora,sans-serif",
               fontWeight: 900,
               fontSize: 20,
-              color: "#0D1F2D",
+              color: "#0d1f2d",
               textDecoration: "none",
             }}
           >
-            Samaya<span style={{ color: "#FF6B35" }}>HR</span>
+            Samaya<span style={{ color: "#ff6b35" }}>HR</span>
           </Link>
 
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -156,7 +156,7 @@ export default function ChangelogPage() {
             style={{
               fontSize: "clamp(2rem,5vw,3rem)",
               fontWeight: 900,
-              color: "#0D1F2D",
+              color: "#0d1f2d",
               lineHeight: 1.12,
               margin: "16px 0 20px",
             }}
@@ -209,7 +209,7 @@ export default function ChangelogPage() {
                 borderRadius: 12,
                 textDecoration: "none",
                 border: "2px solid #e5e7eb",
-                color: "#0D1F2D",
+                color: "#0d1f2d",
                 background: "#fff",
               }}
             >
@@ -229,7 +229,7 @@ export default function ChangelogPage() {
             style={{
               fontSize: "clamp(1.5rem,3vw,2rem)",
               fontWeight: 900,
-              color: "#0D1F2D",
+              color: "#0d1f2d",
               marginTop: 12,
             }}
           >
@@ -239,12 +239,12 @@ export default function ChangelogPage() {
 
         <div className="grid3">
           {[
-            ["✨", "New features", "Brand new capabilities shipped based on real user requests."],
-            ["⚡", "Performance improvements", "Faster load times, snappier dashboards, smoother flows."],
-            ["🐛", "Bug fixes", "Every fix logged with the issue and resolution clearly stated."],
-            ["🔌", "New integrations", "Fresh connectors to popular tools added every month."],
-            ["📱", "Mobile updates", "iOS and Android app improvements released bi-weekly."],
-            ["🛡️", "Security patches", "All security updates applied proactively — zero-day ready."],
+            ["✨", "New Features", "Brand New Capabilities Shipped Based On Real User Requests."],
+            ["⚡", "Performance Improvements", "Faster Load Times, Snappier Dashboards, Smoother Flows."],
+            ["🐛", "Bug Fixes", "Every Fix Logged With The Issue And Resolution Clearly Stated."],
+            ["🔌", "New Integrations", "Fresh Connectors To Popular Tools Added Every Month."],
+            ["📱", "Mobile Updates", "Ios And Android App Improvements Released Bi-Weekly."],
+            ["🛡️", "Security Patches", "All Security Updates Applied Proactively — Zero-Day Ready."],
           ].map((f, i) => (
             <div className="gcard" key={i}>
               <div style={{ fontSize: 28, marginBottom: 12 }}>{f[0]}</div>
@@ -253,7 +253,7 @@ export default function ChangelogPage() {
                 style={{
                   fontSize: 16,
                   fontWeight: 800,
-                  color: "#0D1F2D",
+                  color: "#0d1f2d",
                   marginBottom: 6,
                 }}
               >
@@ -270,7 +270,7 @@ export default function ChangelogPage() {
       {/* CTA */}
       <section
         style={{
-          background: "linear-gradient(135deg,#0D1F2D 0%,#162639 100%)",
+          background: "linear-gradient(135deg,#0d1f2d 0%,#162639 100%)",
           padding: "72px 24px",
           textAlign: "center",
         }}

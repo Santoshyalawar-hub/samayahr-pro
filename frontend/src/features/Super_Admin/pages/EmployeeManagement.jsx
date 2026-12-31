@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "@/lib/apiClient";
+import EmployeeWorkArrangementEditor from "@/features/shared/EmployeeWorkArrangementEditor";
 
 /* ── design tokens ── */
 const C = {
@@ -39,7 +40,7 @@ function Toast({ message, type, onClose }) {
     <div style={{ position:"fixed", top:20, right:24, zIndex:100000,
       display:"flex", alignItems:"center", gap:10, padding:"13px 20px", borderRadius:14,
       background:type==="success"?C.green:C.red, color:"#fff", fontSize:13, fontWeight:700,
-      boxShadow:"0 8px 28px rgba(0,0,0,.25)", animation:"fadeUp .25s ease",
+      boxShadow:"0 8px 28px rgba(0,0,0,.25)", animation:"fadeup .25s ease",
     }}>
       <Ic d={type==="success"?"M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z":"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"} size={15} sw={2.2}/>
       {message}
@@ -53,7 +54,7 @@ function ConfirmModal({ title, body, onConfirm, onCancel }) {
     <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,.6)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:99999, padding:20 }} onClick={onCancel}>
       <div style={{ background:"#fff", borderRadius:20, width:"100%", maxWidth:400, boxShadow:"0 24px 60px rgba(0,0,0,.25)", overflow:"hidden" }} onClick={e=>e.stopPropagation()}>
         <div style={{ background:`linear-gradient(135deg,${C.navy},${C.mid})`, padding:"20px 24px" }}>
-          <p style={{ color:"#fff", fontSize:16, fontWeight:800, margin:0, fontFamily:"'Sora',sans-serif" }}>{title}</p>
+          <p style={{ color:"#fff", fontSize:16, fontWeight:800, margin:0, fontFamily:"'sora',sans-serif" }}>{title}</p>
         </div>
         <div style={{ padding:"20px 24px" }}>
           <p style={{ fontSize:13, color:"#475569", margin:"0 0 20px", lineHeight:1.6 }}>{body}</p>
@@ -92,16 +93,16 @@ function EmployeeModal({ mode, emp, onClose, onSubmit, saving }) {
   };
 
   return (
-    <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,.6)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:99999, padding:20 }} onClick={onClose}>
-      <div style={{ background:"#fff", borderRadius:22, width:"100%", maxWidth:520, maxHeight:"90vh", overflow:"auto", boxShadow:"0 32px 80px rgba(0,0,0,.28)" }} onClick={e=>e.stopPropagation()}>
+    <div className="saem-dialog-backdrop" style={{ position:"fixed", inset:0, background:"rgba(15,23,42,.6)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:99999, padding:20 }} onClick={onClose}>
+      <div className="saem-dialog-card" style={{ background:"#fff", borderRadius:22, width:"100%", maxWidth:520, maxHeight:"90vh", overflow:"auto", boxShadow:"0 32px 80px rgba(0,0,0,.28)" }} onClick={e=>e.stopPropagation()}>
         {/* Header */}
         <div style={{ background:isView?"linear-gradient(135deg,#6366f1,#0ea5e9)":`linear-gradient(135deg,${C.navy},${C.mid})`, padding:"20px 26px", display:"flex", alignItems:"flex-start", justifyContent:"space-between", position:"sticky", top:0, zIndex:2 }}>
           <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-            <div style={{ width:48, height:48, borderRadius:14, background:"linear-gradient(135deg,#6366f1,#0ea5e9)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:900, fontSize:16, fontFamily:"'Sora',sans-serif", flexShrink:0 }}>
+            <div style={{ width:48, height:48, borderRadius:14, background:"linear-gradient(135deg,#6366f1,#0ea5e9)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:900, fontSize:16, fontFamily:"'sora',sans-serif", flexShrink:0 }}>
               {initials(emp)}
             </div>
             <div>
-              <p style={{ color:"#fff", fontSize:15, fontWeight:900, margin:0, fontFamily:"'Sora',sans-serif" }}>{isView?"Employee Profile":"Edit Employee"}</p>
+              <p style={{ color:"#fff", fontSize:15, fontWeight:900, margin:0, fontFamily:"'sora',sans-serif" }}>{isView?"Employee Profile":"Edit Employee"}</p>
               <p style={{ color:"rgba(255,255,255,.45)", fontSize:11, margin:"2px 0 0" }}>{displayName(emp)}</p>
             </div>
           </div>
@@ -125,7 +126,7 @@ function EmployeeModal({ mode, emp, onClose, onSubmit, saving }) {
               ].map(([label,val])=>(
                 <div key={label}>
                   <label style={lbl}>{label}</label>
-                  <div style={{ padding:"10px 13px", borderRadius:10, background:"#f8fafc", border:`1.5px solid #f1f5f9`, fontSize:13, color:label==="Status"?(val==="ACTIVE"?C.green:C.red):"#1e293b", fontWeight:label==="Status"?700:400 }}>{val}</div>
+                  <div style={{ padding:"10px 13px", borderRadius:10, background:"#f8fafc", border:`1.5px solid #f1f5f9`, fontSize:13, color:label==="status"?(val==="active"?C.green:C.red):"#1e293b", fontWeight:label==="status"?700:400 }}>{val}</div>
                 </div>
               ))}
             </div>
@@ -138,23 +139,23 @@ function EmployeeModal({ mode, emp, onClose, onSubmit, saving }) {
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"14px 16px" }}>
               <div>
                 <label style={lbl}>First Name *</label>
-                <input required style={inp()} value={form.firstName} onChange={e=>set("firstName",e.target.value)} placeholder="First name"/>
+                <input required style={inp()} value={form.firstName} onChange={e=>set("Firstname",e.target.value)} placeholder="First Name"/>
               </div>
               <div>
                 <label style={lbl}>Last Name</label>
-                <input style={inp()} value={form.lastName} onChange={e=>set("lastName",e.target.value)} placeholder="Last name"/>
+                <input style={inp()} value={form.lastName} onChange={e=>set("Lastname",e.target.value)} placeholder="Last Name"/>
               </div>
               <div style={{ gridColumn:"1 / -1" }}>
                 <label style={lbl}>Email *</label>
-                <input required type="email" style={inp()} value={form.email} onChange={e=>set("email",e.target.value)} placeholder="email@company.com"/>
+                <input required type="email" style={inp()} value={form.email} onChange={e=>set("email",e.target.value)} placeholder="Email@Company.Com"/>
               </div>
               <div>
                 <label style={lbl}>Phone</label>
-                <input style={inp()} value={form.phoneNumber} onChange={e=>set("phoneNumber",e.target.value)} placeholder="+91 98765 43210"/>
+                <input style={inp()} value={form.phoneNumber} onChange={e=>set("Phonenumber",e.target.value)} placeholder="+91 98765 43210"/>
               </div>
               <div>
                 <label style={lbl}>Employee ID</label>
-                <input style={inp(true)} value={form.employeeId} disabled placeholder="Auto-assigned"/>
+                <input style={inp(true)} value={form.employeeId} disabled placeholder="Auto-Assigned"/>
               </div>
               <div>
                 <label style={lbl}>Department</label>
@@ -165,6 +166,7 @@ function EmployeeModal({ mode, emp, onClose, onSubmit, saving }) {
                 <input style={inp()} value={form.designation} onChange={e=>set("designation",e.target.value)} placeholder="Software Engineer"/>
               </div>
             </div>
+            {String(emp?.role || "").toUpperCase().replace(/^ROLE_/, "") === "EMPLOYEE" && <EmployeeWorkArrangementEditor key={emp.id} employeeId={emp.id} />}
             <div style={{ display:"flex", justifyContent:"flex-end", gap:10, marginTop:22, paddingTop:18, borderTop:`1px solid ${C.border}` }}>
               <button type="button" onClick={onClose} style={{ padding:"10px 22px", borderRadius:11, border:`1.5px solid ${C.border}`, background:"#fff", color:"#475569", fontSize:13, fontWeight:700, cursor:"pointer" }}>Cancel</button>
               <button type="submit" disabled={saving} style={{
@@ -192,6 +194,9 @@ const CSS = `
 @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
 @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
 .saem-card { background:#fff; border-radius:16px; border:1px solid ${C.border}; box-shadow:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.04); }
+.saem-dialog-backdrop { overflow-y:auto; }
+.saem-dialog-card { width:min(100%,700px) !important; max-width:calc(100vw - 32px) !important; max-height:calc(100dvh - 32px) !important; overflow:auto; }
+@media(max-width:600px) { .saem-dialog-backdrop { padding:8px !important; align-items:flex-start !important; } .saem-dialog-card { width:100% !important; max-width:100% !important; } }
 .saem-row:hover { background:#f8fafc !important; }
 .saem-stat:hover { transform:translateY(-2px); box-shadow:0 4px 20px rgba(0,0,0,.08); }
 .saem-stat { transition:all .2s; }
@@ -344,11 +349,11 @@ export default function EmployeeManagement({ navigateTo }) {
           <div>
             <p style={{ color:"rgba(255,255,255,.4)", fontSize:11, fontWeight:700, textTransform:"uppercase", letterSpacing:".12em", margin:"0 0 5px" }}>{companyName} · Super Admin</p>
             <h1 className="fd" style={{ color:"#fff", fontSize:24, fontWeight:900, margin:0, letterSpacing:"-.02em" }}>Manage Employees</h1>
-            <p style={{ color:"rgba(255,255,255,.45)", fontSize:12, margin:"5px 0 0" }}>View, search, and manage your entire workforce</p>
+            <p style={{ color:"rgba(255,255,255,.45)", fontSize:12, margin:"5px 0 0" }}>View, Search, And Manage Your Entire Workforce</p>
           </div>
           <button onClick={()=>navigateTo?.("sa_onboard")} style={{
             padding:"11px 22px", borderRadius:13,
-            background:"linear-gradient(135deg,#FF6B35,#FF8C5A)",
+            background:"linear-gradient(135deg,#ff6b35,#ff8c5a)",
             color:"#fff", border:"none", cursor:"pointer",
             fontSize:13, fontWeight:800,
             boxShadow:"0 4px 16px rgba(255,107,53,.35)",
@@ -362,10 +367,10 @@ export default function EmployeeManagement({ navigateTo }) {
       {/* ── Stats ── */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:22 }}>
         {[
-          { label:"Total Employees", value:totalEmp,    icon:"M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z", accent:C.purple, bg:"rgba(99,102,241,.08)" },
-          { label:"Active",          value:activeEmp,   icon:"M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",                                                                                                                                                                          accent:C.green,  bg:"rgba(16,185,129,.08)" },
-          { label:"Inactive",        value:inactiveEmp, icon:"M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636",                                                                                                                        accent:C.red,    bg:"rgba(239,68,68,.08)" },
-          { label:"Departments",     value:totalDepts,  icon:"M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",                                                                          accent:C.amber,  bg:"rgba(245,158,11,.08)" },
+          { label:"Total Employees", value:totalEmp,    icon:"M17 20H5V-2A3 3 0 00-5.356-1.857M17 20H7M10 0V-2C0-.656-.126-1.283-.356-1.857M7 20H2V-2A3 3 0 015.356-1.857M7 20V-2C0-.656.126-1.283.356-1.857M0 0A5.002 5.002 0 019.288 0M15 7A3 3 0 11-6 0 3 3 0 016 0Z", accent:C.purple, bg:"Rgba(99,102,241,.08)" },
+          { label:"Active",          value:activeEmp,   icon:"M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z",                                                                                                                                                                          accent:C.green,  bg:"Rgba(16,185,129,.08)" },
+          { label:"Inactive",        value:inactiveEmp, icon:"M18.364 18.364A9 9 0 005.636 5.636M12.728 12.728A9 9 0 015.636 5.636M12.728 12.728L5.636 5.636",                                                                                                                        accent:C.red,    bg:"Rgba(239,68,68,.08)" },
+          { label:"Departments",     value:totalDepts,  icon:"M19 21V5A2 2 0 00-2-2H7A2 2 0 00-2 2V16M14 0H2M-2 0H-5M-9 0H3M2 0H5M9 7H1M-1 4H1M4-4H1M-1 4H1M-2 10V-5A1 1 0 011-1H2A1 1 0 011 1V5M-4 0H4",                                                                          accent:C.amber,  bg:"Rgba(245,158,11,.08)" },
         ].map((s,i)=>(
           <div key={s.label} className="saem-card saem-stat" style={{ padding:"18px 20px", display:"flex", alignItems:"center", gap:14, animation:`fadeUp .35s ease ${i*70}ms both` }}>
             <div style={{ width:46, height:46, borderRadius:13, background:s.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
@@ -384,16 +389,16 @@ export default function EmployeeManagement({ navigateTo }) {
       {/* ── Filters ── */}
       <div className="saem-card" style={{ padding:"14px 16px", marginBottom:16, display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
         <div style={{ position:"relative", flex:"1 1 220px" }}>
-          <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", pointerEvents:"none" }}>
+          <span style={{ position:"absolute", left:12, top:"50%", transform:"translatey(-50%)", pointerEvents:"none" }}>
             <Ic d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" size={14} color="#94a3b8" sw={2}/>
           </span>
-          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email, ID, department…"
-            style={{ width:"100%", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 13px 9px 36px", fontSize:13, color:"#1e293b", outline:"none", fontFamily:"'DM Sans',sans-serif", background:"#fff" }}/>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Name, Email, ID, Department…"
+            style={{ width:"100%", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 13px 9px 36px", fontSize:13, color:"#1e293b", outline:"none", fontFamily:"'dm sans',sans-serif", background:"#fff" }}/>
         </div>
         <select value={deptFilt} onChange={e=>setDeptFilt(e.target.value)} style={{
           border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 13px",
           fontSize:13, color:deptFilt!=="all"?C.navy:"#94a3b8", outline:"none", background:"#fff",
-          fontFamily:"'DM Sans',sans-serif", cursor:"pointer", minWidth:160,
+          fontFamily:"'dm sans',sans-serif", cursor:"pointer", minWidth:160,
         }}>
           <option value="all">All Departments</option>
           {depts.map(d=><option key={d} value={d}>{d}</option>)}
@@ -420,11 +425,11 @@ export default function EmployeeManagement({ navigateTo }) {
         ) : filtered.length===0 ? (
           <div style={{ padding:"60px 0", textAlign:"center" }}>
             <div style={{ width:56, height:56, borderRadius:16, background:"#f1f5f9", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-              <Ic d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" size={24} color="#cbd5e1"/>
+              <Ic d="M17 20H5V-2A3 3 0 00-5.356-1.857M17 20H7M10 0V-2C0-.656-.126-1.283-.356-1.857M7 20H2V-2A3 3 0 015.356-1.857M7 20V-2C0-.656.126-1.283.356-1.857M0 0A5.002 5.002 0 019.288 0M15 7A3 3 0 11-6 0 3 3 0 016 0Z" size={24} color="#Cbd5E1"/>
             </div>
-            <p style={{ fontSize:14, fontWeight:700, color:"#94a3b8", margin:0 }}>No employees found</p>
+            <p style={{ fontSize:14, fontWeight:700, color:"#94a3b8", margin:0 }}>No Employees Found</p>
             <p style={{ fontSize:12, color:"#cbd5e1", margin:"4px 0 0" }}>
-              {search||deptFilt!=="all"||statusFilt!=="all"?"Try different filters":"Add your first employee to get started"}
+              {search||deptFilt!=="all"||statusFilt!=="all"?"Try Different Filters":"Add Your First Employee To Get Started"}
             </p>
           </div>
         ) : (
@@ -445,7 +450,7 @@ export default function EmployeeManagement({ navigateTo }) {
                     <tr key={emp.id||i} className="saem-row" style={{ borderBottom:`1px solid ${C.border}`, background:"transparent", transition:"background .15s" }}>
                       <td style={{ padding:"13px 16px" }}>
                         <div style={{ display:"flex", alignItems:"center", gap:11 }}>
-                          <div style={{ width:38, height:38, borderRadius:11, background:grad, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:800, fontSize:13, flexShrink:0, fontFamily:"'Sora',sans-serif" }}>
+                          <div style={{ width:38, height:38, borderRadius:11, background:grad, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:800, fontSize:13, flexShrink:0, fontFamily:"'sora',sans-serif" }}>
                             {initials(emp)}
                           </div>
                           <div>
@@ -466,7 +471,7 @@ export default function EmployeeManagement({ navigateTo }) {
                       </td>
                       <td style={{ padding:"13px 16px", color:"#475569", fontSize:12 }}>{emp.phoneNumber||emp.phone||"—"}</td>
                       <td style={{ padding:"13px 16px" }}>
-                        <button onClick={()=>handleToggle(emp)} title="Click to toggle" style={{
+                        <button onClick={()=>handleToggle(emp)} title="Click To Toggle" style={{
                           padding:"4px 12px", borderRadius:20, fontSize:10, fontWeight:700, cursor:"pointer", border:"none",
                           background:isActive?"rgba(16,185,129,.10)":"rgba(239,68,68,.08)",
                           color:isActive?C.green:C.red, transition:"all .15s",
@@ -478,12 +483,12 @@ export default function EmployeeManagement({ navigateTo }) {
                           <button onClick={()=>setModal({mode:"edit",emp})} style={{ padding:"6px 12px", borderRadius:9, border:`1.5px solid rgba(14,165,233,.3)`, background:"rgba(14,165,233,.07)", color:"#0ea5e9", fontSize:11, fontWeight:700, cursor:"pointer" }}>Edit</button>
                           {credSentMap[String(emp.id)]
                             ? <span style={{ display:"flex", alignItems:"center", gap:4, padding:"6px 12px", borderRadius:9, background:"rgba(16,185,129,.10)", color:C.green, fontSize:11, fontWeight:700, whiteSpace:"nowrap" }}>
-                                <Ic d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" size={11} sw={2.5} color={C.green}/> Sent ✓
+                                <Ic d="M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z" size={11} sw={2.5} color={C.green}/> Sent ✓
                               </span>
                             : <button
                                 onClick={()=>handleSendCredentials(emp)}
                                 disabled={sendingCred===emp.id}
-                                title="Send login credentials to employee's email"
+                                title="Send Login Credentials To Employee's Email"
                                 style={{
                                   padding:"6px 12px", borderRadius:9,
                                   border:`1.5px solid rgba(16,185,129,.3)`,
@@ -495,7 +500,7 @@ export default function EmployeeManagement({ navigateTo }) {
                                 }}>
                                 {sendingCred===emp.id
                                   ? <SpinIcon/>
-                                  : <Ic d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" size={11} sw={2}/>}
+                                  : <Ic d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z" size={11} sw={2}/>}
                                 {sendingCred===emp.id ? "Sending…" : "Send Creds"}
                               </button>
                           }

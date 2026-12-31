@@ -160,6 +160,23 @@ public class UserService {
                 .filter(user -> java.util.Objects.equals(caller.getCompanyId(), user.getCompanyId())).toList();
     }
 
+    public List<User> getGlobalAdminUserDirectory() {
+        User caller = getAuthenticatedUser();
+        if (caller.getRole() != User.Role.GLOBAL_ADMIN)
+            throw new org.springframework.security.access.AccessDeniedException("Global Admin access required");
+        // Include inactive accounts so Global Admin can inspect and reactivate them.
+        return userRepository.findAll();
+    }
+
+    public List<User> getEmployeesForGlobalAdminCompany(String tenantCode, Long companyId) {
+        User caller = getAuthenticatedUser();
+        if (caller.getRole() != User.Role.GLOBAL_ADMIN)
+            throw new org.springframework.security.access.AccessDeniedException("Global Admin access required");
+        if (tenantCode == null || tenantCode.isBlank() || companyId == null)
+            throw new IllegalArgumentException("Company tenant context is required");
+        return userRepository.findEmployeesByTenantCompany(tenantCode.trim(), companyId);
+    }
+
     public User getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(
@@ -439,10 +456,13 @@ public class UserService {
 
         if (name.isEmpty())      throw new RuntimeException("Name is required");
         if (email.isEmpty())     throw new RuntimeException("Email is required");
-        if (password.isEmpty())  throw new RuntimeException("Password is required");
         if (adminRole.isEmpty()) throw new RuntimeException("Role is required");
         if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
             throw new RuntimeException("A valid email address is required");
+        // The account setup email lets the administrator choose a password. Until
+        // setup, store a unique unshared credential instead of asking the platform
+        // admin to invent or transmit a reusable password.
+        if (password.isEmpty()) password = UUID.randomUUID().toString();
         if (password.length() < 8) throw new RuntimeException("Password must be at least 8 characters");
 
         if (userRepository.existsByEmail(email)) throw new RuntimeException("Email is already registered");
@@ -467,6 +487,10 @@ public class UserService {
         boolean emailSent = passwordResetService != null
                 && passwordResetService.sendAccountSetupEmail(created);
         return Map.of("user", created, "emailSent", emailSent);
+    }
+
+    public boolean isEmailRegistered(String email) {
+        return email != null && userRepository.existsByEmailIgnoreCase(email.trim());
     }
 
     @Transactional

@@ -46,7 +46,7 @@ public class TicketController {
     public ResponseEntity<ApiResponse<Ticket>> createTicket(@RequestBody TicketRequest request) {
         try {
             Ticket ticket = ticketService.createTicket(request);
-            return ResponseEntity.ok(ApiResponse.success("Ticket created successfully", ticket));
+            return ResponseEntity.ok(ApiResponse.success("Ticket Created Successfully", ticket));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -59,7 +59,7 @@ public class TicketController {
     public ResponseEntity<ApiResponse<List<Ticket>>> getMyTickets() {
         try {
             List<Ticket> tickets = ticketService.getMyTickets();
-            return ResponseEntity.ok(ApiResponse.success("Tickets fetched successfully", tickets));
+            return ResponseEntity.ok(ApiResponse.success("Tickets Fetched Successfully", tickets));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -84,7 +84,7 @@ public class TicketController {
                 
                 if (tenantCode == null || companyId == null) {
                     return ResponseEntity.badRequest()
-                        .body(ApiResponse.error("Admin user not properly configured with tenant/company"));
+                        .body(ApiResponse.error("Admin User Not Properly Configured With Tenant/Company"));
                 }
                 
                 tickets = ticketService.getAllTicketsByTenantCompany(tenantCode, companyId);
@@ -94,12 +94,12 @@ public class TicketController {
             }
             
             return ResponseEntity.ok(
-                ApiResponse.success("Tickets fetched successfully", tickets)
+                ApiResponse.success("Tickets Fetched Successfully", tickets)
             );
         } catch (Exception e) {
             e.printStackTrace(); // For debugging
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to fetch tickets: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Fetch Tickets: " + e.getMessage()));
         }
     }
 
@@ -110,7 +110,7 @@ public class TicketController {
     public ResponseEntity<ApiResponse<Ticket>> getTicketById(@PathVariable Long id) {
         try {
             Ticket ticket = ticketService.getTicketById(id);
-            return ResponseEntity.ok(ApiResponse.success("Ticket fetched successfully", ticket));
+            return ResponseEntity.ok(ApiResponse.success("Ticket Fetched Successfully", ticket));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -130,7 +130,7 @@ public class TicketController {
                 Long.parseLong(request.get("assignedToId").toString()) : null;
             
             Ticket ticket = ticketService.updateTicketStatus(id, status, assignedToId);
-            return ResponseEntity.ok(ApiResponse.success("Ticket status updated successfully", ticket));
+            return ResponseEntity.ok(ApiResponse.success("Ticket Status Updated Successfully", ticket));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -147,7 +147,7 @@ public class TicketController {
             String comment = request.get("comment");
             ticketService.addComment(id, comment);
             Ticket updatedTicket = ticketService.getTicketById(id);
-            return ResponseEntity.ok(ApiResponse.success("Comment added successfully", updatedTicket));
+            return ResponseEntity.ok(ApiResponse.success("Comment Added Successfully", updatedTicket));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -160,7 +160,7 @@ public class TicketController {
     public ResponseEntity<ApiResponse<?>> getTicketStats() {
         try {
             var stats = ticketService.getTicketStats();
-            return ResponseEntity.ok(ApiResponse.success("Stats fetched successfully", stats));
+            return ResponseEntity.ok(ApiResponse.success("Stats Fetched Successfully", stats));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

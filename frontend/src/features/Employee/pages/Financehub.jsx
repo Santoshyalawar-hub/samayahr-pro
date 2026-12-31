@@ -157,7 +157,7 @@ export default function FinanceHub() {
   useEffect(() => {
     if (!userId) {
       setLoading(false);
-      setError("User ID not found. Please re-login.");
+      setError("User ID Not Found. Please Re-Login.");
       return;
     }
     const doFetch = () =>
@@ -171,7 +171,7 @@ export default function FinanceHub() {
           else setSelectedYear(new Date().getFullYear());
           setLoading(false);
         });
-    doFetch().catch(e => { setError("Failed to load payrolls: " + e.message); setLoading(false); });
+    doFetch().catch(e => { setError("Failed To Load Payrolls: " + e.message); setLoading(false); });
   }, [userId]);
 
   /* ── 2. Fetch company details + slip settings (non-fatal) ────────────── */
@@ -224,7 +224,7 @@ export default function FinanceHub() {
 
   /* ═══════════════════════════════════════════════════════════════════════ */
   return (
-    <div style={{ fontFamily:"'Inter',system-ui,sans-serif", paddingBottom: 48 }}>
+    <div style={{ fontFamily:"'inter',system-ui,sans-serif", paddingBottom: 48 }}>
 
       {/* ── Page Header ─────────────────────────────────────────────────── */}
       <div style={{ background:"linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#0f172a 100%)", borderRadius:18, padding:"22px 28px", marginBottom:20, position:"relative", overflow:"hidden" }}>
@@ -233,7 +233,7 @@ export default function FinanceHub() {
           <div>
             <p style={{ color:"rgba(255,255,255,0.4)", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.1em", margin:"0 0 5px" }}>Finance Hub</p>
             <h1 style={{ color:"#fff", fontSize:22, fontWeight:800, margin:0 }}>My Payslips</h1>
-            <p style={{ color:"rgba(255,255,255,0.4)", fontSize:13, margin:"5px 0 0" }}>View and download your monthly salary statements</p>
+            <p style={{ color:"rgba(255,255,255,0.4)", fontSize:13, margin:"5px 0 0" }}>View And Download Your Monthly Salary Statements</p>
           </div>
 
           <div style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
@@ -257,8 +257,8 @@ export default function FinanceHub() {
             {/* Stats */}
             {yearPayrolls.length > 0 && (
               <>
-                <Chip label="Payslips" value={yearPayrolls.length} color="#ff6b35"/>
-                <Chip label="Total Net" value={fmt(totalNet)} color="#22c55e"/>
+                <Chip label="Payslips" value={yearPayrolls.length} color="#Ff6B35"/>
+                <Chip label="Total Net" value={fmt(totalNet)} color="#22C55E"/>
               </>
             )}
           </div>
@@ -278,7 +278,7 @@ export default function FinanceHub() {
           <AlertCircle style={{ width:18, height:18, color:"#ef4444", flexShrink:0 }}/>
           <div>
             <p style={{ margin:0, fontWeight:700, color:"#1e293b", fontSize:13 }}>{error}</p>
-            <p style={{ margin:"4px 0 0", fontSize:12, color:"#94a3b8" }}>Check that your userId is stored correctly in localStorage.</p>
+            <p style={{ margin:"4px 0 0", fontSize:12, color:"#94a3b8" }}>Check That Your Userid Is Stored Correctly In Localstorage.</p>
           </div>
         </div>
       )}
@@ -331,7 +331,7 @@ export default function FinanceHub() {
                     return (
                       <tr key={mi}
                         style={{ borderBottom:"1px solid #f1f5f9", transition:"background 0.12s" }}
-                        onMouseEnter={e => e.currentTarget.style.background="#fafbfc"}
+                        onMouseEnter={e => e.currentTarget.style.background="#Fafbfc"}
                         onMouseLeave={e => e.currentTarget.style.background="transparent"}
                       >
                         {/* Month */}
@@ -385,10 +385,10 @@ export default function FinanceHub() {
                         {/* Actions */}
                         <td style={{ padding:"13px 18px" }}>
                           <div style={{ display:"flex", gap:6 }}>
-                            <IconBtn title="View Payslip"  bg="#eef2ff" color="#6366f1" hoverBg="#6366f1" onClick={() => setViewPayroll(p)}>
+                            <IconBtn title="View Payslip"  bg="#Eef2Ff" color="#6366F1" hoverBg="#6366F1" onClick={() => setViewPayroll(p)}>
                               <Eye style={{ width:14, height:14 }}/>
                             </IconBtn>
-                            <IconBtn title="Download PDF" bg="#fff4ef" color="#ff6b35" hoverBg="#ff6b35" disabled={isDownloading} onClick={() => downloadPDF(p)}>
+                            <IconBtn title="Download PDF" bg="#Fff4Ef" color="#Ff6B35" hoverBg="#Ff6B35" disabled={isDownloading} onClick={() => downloadPDF(p)}>
                               {isDownloading
                                 ? <Loader2 style={{ width:13, height:13, animation:"spin 1s linear infinite" }}/>
                                 : <Download style={{ width:14, height:14 }}/>
@@ -425,12 +425,12 @@ export default function FinanceHub() {
                   };
                 });
               })()} barSize={22}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false}
+                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false}
                   tickFormatter={v => v >= 1000 ? `₹${(v/1000).toFixed(0)}k` : `₹${v}`} />
                 <Tooltip formatter={(v) => [`₹${Number(v).toLocaleString("en-IN")}`, "Net Pay"]}
-                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #eef0f4" }} />
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1Px Solid #Eef0F4" }} />
                 <Bar dataKey="net" fill="#FF6B35" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -461,8 +461,8 @@ export default function FinanceHub() {
                 : [{ name: "Total Deductions", value: Number(latest.totalDeductions || 0) }];
 
               const allSlices = [
-                ...earningItems.map((e, i) => ({ ...e, fill: ["#22c55e","#16a34a","#00C2A8","#34d399","#6ee7b7"][i % 5] })),
-                ...deductionItems.map((d, i) => ({ ...d, fill: ["#FF6B35","#ef4444","#f97316","#fb923c","#fca5a5"][i % 5] })),
+                ...earningItems.map((e, i) => ({ ...e, fill: ["#22C55E","#16A34A","#00C2A8","#34D399","#6Ee7B7"][i % 5] })),
+                ...deductionItems.map((d, i) => ({ ...d, fill: ["#FF6B35","#Ef4444","#F97316","#Fb923C","#Fca5A5"][i % 5] })),
               ].filter(s => s.value > 0);
 
               return (
@@ -473,7 +473,7 @@ export default function FinanceHub() {
                       {allSlices.map((s, i) => <Cell key={i} fill={s.fill} />)}
                     </Pie>
                     <Tooltip formatter={(v) => `₹${Number(v).toLocaleString("en-IN")}`}
-                      contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #eef0f4" }} />
+                      contentStyle={{ fontSize: 11, borderRadius: 8, border: "1Px Solid #Eef0F4" }} />
                     <Legend iconType="circle" iconSize={8}
                       formatter={(v) => <span style={{ fontSize: 10, color: "#64748b" }}>{v}</span>} />
                   </PieChart>
@@ -901,7 +901,7 @@ function SlipModal({ payroll:p, company:c, settings:s, resolvedCompanyName, onCl
         <div style={{ background:"linear-gradient(135deg,#0f172a,#253352)", padding:"20px 26px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <div style={{ display:"flex", alignItems:"center", gap:14 }}>
             {logoSrc
-              ? <img src={logoSrc} alt="logo"
+              ? <img src={logoSrc} alt="Logo"
                   style={{ height:56, maxWidth:130, objectFit:"contain", borderRadius:8, background:"#fff", padding:4 }}/>
               : <div style={{ width:52, height:52, borderRadius:12, background:"linear-gradient(135deg,#ff6b35,#8b5cf6)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:900, fontSize:22 }}>
                   {resolvedCompanyName.charAt(0).toUpperCase()}
@@ -971,7 +971,7 @@ function SlipModal({ payroll:p, company:c, settings:s, resolvedCompanyName, onCl
                 </tfoot>
               </table>
             ) : (
-              <p style={{ padding:"20px 18px", fontSize:12, color:"#94a3b8", textAlign:"center" }}>No earnings configured</p>
+              <p style={{ padding:"20px 18px", fontSize:12, color:"#94a3b8", textAlign:"center" }}>No Earnings Configured</p>
             )}
           </div>
 
@@ -1005,7 +1005,7 @@ function SlipModal({ payroll:p, company:c, settings:s, resolvedCompanyName, onCl
                 </tfoot>
               </table>
             ) : (
-              <p style={{ padding:"20px 18px", fontSize:12, color:"#94a3b8", textAlign:"center" }}>No deductions configured</p>
+              <p style={{ padding:"20px 18px", fontSize:12, color:"#94a3b8", textAlign:"center" }}>No Deductions Configured</p>
             )}
           </div>
         </div>

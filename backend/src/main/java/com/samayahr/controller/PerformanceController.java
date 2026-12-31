@@ -52,17 +52,17 @@
 //
 //        if (user == null) {
 //            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//                    .body(ApiResponse.error("User not found"));
+//                    .body(ApiResponse.error("User Not Found"));
 //        }
 //
 //        if (user.getRole() != User.Role.EMPLOYEE) {
 //            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-//                    .body(ApiResponse.error("Access denied"));
+//                    .body(ApiResponse.error("Access Denied"));
 //        }
 //
 //        try {
 //            PerformanceResponse data = performanceService.getPerformanceByUserId(user.getId());
-//            return ResponseEntity.ok(ApiResponse.success("Performance fetched successfully", data));
+//            return ResponseEntity.ok(ApiResponse.success("Performance Fetched Successfully", data));
 //        } catch (Exception e) {
 //            return ResponseEntity.status(HttpStatus.NOT_FOUND)
 //                    .body(ApiResponse.error(e.getMessage()));
@@ -74,7 +74,7 @@
 //    @PreAuthorize("hasRole('ADMIN')")
 //    public ResponseEntity<ApiResponse<List<PerformanceResponse>>> getAllPerformance() {
 //        List<PerformanceResponse> data = performanceService.getAllPerformance();
-//        return ResponseEntity.ok(ApiResponse.success("Performance data fetched successfully", data));
+//        return ResponseEntity.ok(ApiResponse.success("Performance Data Fetched Successfully", data));
 //    }
 //
 //    // ✅ Tenant all (dashboard)
@@ -84,7 +84,7 @@
 //            @RequestHeader("X-Tenant-Code") String tenantCode
 //    ) {
 //        List<PerformanceResponse> data = performanceService.getTenantPerformance(tenantCode);
-//        return ResponseEntity.ok(ApiResponse.success("Tenant performance fetched successfully", data));
+//        return ResponseEntity.ok(ApiResponse.success("Tenant Performance Fetched Successfully", data));
 //    }
 //
 //    @PostMapping
@@ -96,7 +96,7 @@
 //        try {
 //            PerformanceResponse created = performanceService.createPerformance(request, tenantCode);
 //            return ResponseEntity.status(HttpStatus.CREATED)
-//                    .body(ApiResponse.success("Performance record created successfully", created));
+//                    .body(ApiResponse.success("Performance Record Created Successfully", created));
 //        } catch (Exception e) {
 //            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 //                    .body(ApiResponse.error(e.getMessage()));
@@ -112,7 +112,7 @@
 //    ) {
 //        try {
 //            PerformanceResponse updated = performanceService.updatePerformance(id, request, tenantCode);
-//            return ResponseEntity.ok(ApiResponse.success("Performance record updated successfully", updated));
+//            return ResponseEntity.ok(ApiResponse.success("Performance Record Updated Successfully", updated));
 //        } catch (Exception e) {
 //            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 //                    .body(ApiResponse.error(e.getMessage()));
@@ -147,7 +147,7 @@
 //    ) {
 //        try {
 //            performanceService.deletePerformance(id, tenantCode);
-//            return ResponseEntity.ok(ApiResponse.success("Performance record deleted successfully", null));
+//            return ResponseEntity.ok(ApiResponse.success("Performance Record Deleted Successfully", null));
 //        } catch (Exception e) {
 //            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 //                    .body(ApiResponse.error(e.getMessage()));
@@ -214,16 +214,16 @@ public ResponseEntity<ApiResponse<PerformanceResponse>> getMyPerformance() {
 
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("User not found"));
+                    .body(ApiResponse.error("User Not Found"));
         }
 
         if (user.getRole() != User.Role.EMPLOYEE) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("Access denied"));
+                    .body(ApiResponse.error("Access Denied"));
         }
 
         PerformanceResponse data = performanceService.getPerformanceByUserId(user.getId());
-        return ResponseEntity.ok(ApiResponse.success("Performance fetched successfully", data));
+        return ResponseEntity.ok(ApiResponse.success("Performance Fetched Successfully", data));
     } catch (Exception e) {
         e.printStackTrace(); // Log the full error
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -235,7 +235,7 @@ public ResponseEntity<ApiResponse<PerformanceResponse>> getMyPerformance() {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<PerformanceResponse>>> getAllPerformance() {
         List<PerformanceResponse> data = performanceService.getAllPerformance();
-        return ResponseEntity.ok(ApiResponse.success("Performance data fetched successfully", data));
+        return ResponseEntity.ok(ApiResponse.success("Performance Data Fetched Successfully", data));
     }
 
     @GetMapping("/tenant/all")
@@ -244,7 +244,7 @@ public ResponseEntity<ApiResponse<PerformanceResponse>> getMyPerformance() {
             @RequestHeader("X-Tenant-Code") String tenantCode
     ) {
         List<PerformanceResponse> data = performanceService.getTenantPerformance(tenantCode);
-        return ResponseEntity.ok(ApiResponse.success("Tenant performance fetched successfully", data));
+        return ResponseEntity.ok(ApiResponse.success("Tenant Performance Fetched Successfully", data));
     }
 
     /* ================= NEW: MONTH-BASED ENDPOINTS ================= */
@@ -256,7 +256,7 @@ public ResponseEntity<ApiResponse<PerformanceResponse>> getMyPerformance() {
             @RequestParam String month
     ) {
         List<PerformanceResponse> data = performanceService.getTenantPerformanceByMonth(tenantCode, month);
-        return ResponseEntity.ok(ApiResponse.success("Performance data for month fetched successfully", data));
+        return ResponseEntity.ok(ApiResponse.success("Performance Data For Month Fetched Successfully", data));
     }
 
     @GetMapping("/tenant/months")
@@ -265,7 +265,7 @@ public ResponseEntity<ApiResponse<PerformanceResponse>> getMyPerformance() {
             @RequestHeader("X-Tenant-Code") String tenantCode
     ) {
         List<String> months = performanceService.getAvailableMonths(tenantCode);
-        return ResponseEntity.ok(ApiResponse.success("Available months fetched successfully", months));
+        return ResponseEntity.ok(ApiResponse.success("Available Months Fetched Successfully", months));
     }
 
 @GetMapping("/leaderboard")
@@ -278,7 +278,7 @@ public ResponseEntity<ApiResponse<LeaderboardResponse>> getLeaderboard() {
         }
 
         LeaderboardResponse data = performanceService.getLeaderboardForCurrentUser();
-        return ResponseEntity.ok(ApiResponse.success("Leaderboard fetched successfully", data));
+        return ResponseEntity.ok(ApiResponse.success("Leaderboard Fetched Successfully", data));
     } catch (Exception e) {
         e.printStackTrace(); // Log the full error
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -297,7 +297,7 @@ public ResponseEntity<ApiResponse<LeaderboardResponse>> getLeaderboard() {
         try {
             PerformanceResponse created = performanceService.createPerformance(request, tenantCode);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("Performance record created successfully", created));
+                    .body(ApiResponse.success("Performance Record Created Successfully", created));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -313,7 +313,7 @@ public ResponseEntity<ApiResponse<LeaderboardResponse>> getLeaderboard() {
     ) {
         try {
             PerformanceResponse updated = performanceService.updatePerformance(id, request, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Performance record updated successfully", updated));
+            return ResponseEntity.ok(ApiResponse.success("Performance Record Updated Successfully", updated));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));
@@ -348,7 +348,7 @@ public ResponseEntity<ApiResponse<LeaderboardResponse>> getLeaderboard() {
     ) {
         try {
             performanceService.deletePerformance(id, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Performance record deleted successfully", null));
+            return ResponseEntity.ok(ApiResponse.success("Performance Record Deleted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(e.getMessage()));

@@ -4,6 +4,7 @@ import {
   Download, RefreshCw, Loader2, AlertCircle, Calendar,
 } from "lucide-react";
 import api from "@/lib/apiClient";
+import { CompanyCardSelector, useGlobalAdminCompany } from "../companyWorkspace.jsx";
 
 const S = {
   page: { fontFamily: "'Inter', system-ui, sans-serif", paddingBottom: 32 },
@@ -15,7 +16,7 @@ function Bar({ value, max, color }) {
   return (
     <div style={{ position: "relative", height: 160, display: "flex", alignItems: "flex-end" }}>
       <div style={{ width: "100%", borderRadius: "6px 6px 0 0", background: color, height: `${pct}%`, transition: "height 0.5s ease", position: "relative" }}>
-        <span style={{ position: "absolute", top: -22, left: "50%", transform: "translateX(-50%)", fontSize: 11, fontWeight: 700, color: "#1e293b", whiteSpace: "nowrap" }}>{value}</span>
+        <span style={{ position: "absolute", top: -22, left: "50%", transform: "translatex(-50%)", fontSize: 11, fontWeight: 700, color: "#1e293b", whiteSpace: "nowrap" }}>{value}</span>
       </div>
     </div>
   );
@@ -45,7 +46,7 @@ function exportCSV(companies, stats, logs) {
 }
 
 // Group companies by month of creation
-function buildMonthlyData(companies) {
+function buildMonthlyData(companies, monthCount = 7) {
   const map = {};
   companies.forEach(c => {
     if (!c.createdDate) return;
@@ -61,7 +62,7 @@ function buildMonthlyData(companies) {
       const parse = s => new Date("1 " + s);
       return parse(a.label) - parse(b.label);
     })
-    .slice(-7);
+    .slice(-monthCount);
   return allMonths.length > 0 ? allMonths : [];
 }
 
@@ -69,7 +70,7 @@ function buildMonthlyData(companies) {
 function buildPlanDist(companies) {
   const map = {};
   companies.forEach(c => {
-    const plan = c.plan || "Basic";
+    const plan = c.plan || "Unassigned";
     map[plan] = (map[plan] || 0) + 1;
   });
   return Object.entries(map).map(([plan, count]) => ({ plan, count }));
@@ -88,13 +89,16 @@ function buildActivityDist(logs) {
     .map(([tag, count]) => ({ tag, count }));
 }
 
-const PLAN_COLORS = { Enterprise: "#7c3aed", Professional: "#ff6b35", Basic: "#22c55e", Starter: "#0ea5e9" };
+const PLAN_COLORS = { Enterprise: "#7c3aed", Professional: "#ff6b35", Unassigned: "#64748b", Starter: "#0ea5e9" };
 const TAG_COLORS  = { Company: "#ff6b35", Auth: "#6366f1", Payment: "#22c55e", Subscription: "#0ea5e9", System: "#f59e0b", Support: "#8b5cf6" };
 
 export default function ReportsAnalytics() {
+  const { selectedCompany } = useGlobalAdminCompany();
+  const [monthsToShow, setMonthsToShow] = useState(6);
   const [companies, setCompanies] = useState([]);
   const [stats,     setStats]     = useState({});
   const [logs,      setLogs]      = useState([]);
+  const [selectedEmployeeCount, setSelectedEmployeeCount] = useState(0);
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState("");
 
@@ -104,34 +108,38 @@ export default function ReportsAnalytics() {
       const [cRes, sRes, aRes] = await Promise.all([
         api.get("/api/global-admin/companies"),
         api.get("/api/global-admin/companies/statistics"),
-        api.get("/api/global-admin/activity?limit=200"),
+        api.get("/api/global-admin/activity", { params: { limit: 100, ...(selectedCompany ? { companyId: selectedCompany.id } : {}) } }),
       ]);
       setCompanies(cRes.data?.data || []);
       setStats(sRes.data?.data || {});
       const arr = Array.isArray(aRes.data) ? aRes.data : (aRes.data?.data || []);
       setLogs(arr);
+      if (selectedCompany) {
+        const employeeResponse = await api.get(`/api/global-admin/companies/${selectedCompany.id}/employees`);
+        setSelectedEmployeeCount(Array.isArray(employeeResponse.data?.data) ? employeeResponse.data.data.length : 0);
+      } else setSelectedEmployeeCount(0);
     } catch {
-      setError("Failed to load analytics data.");
+      setError("Failed To Load Analytics Data.");
     } finally { setLoading(false); }
-  }, []);
+  }, [selectedCompany]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const monthly     = buildMonthlyData(companies);
-  const planDist    = buildPlanDist(companies);
-  const activityDist = buildActivityDist(logs);
+  const scopedCompanies = selectedCompany ? companies.filter(company => String(company.id) === String(selectedCompany.id)) : companies;
+  const scopedLogs = logs;
+  const monthly     = buildMonthlyData(scopedCompanies, monthsToShow);
+  const planDist    = buildPlanDist(scopedCompanies);
+  const activityDist = buildActivityDist(scopedLogs);
   const maxMonthly  = Math.max(...monthly.map(m => m.count), 1);
 
-  const totalEmployees = companies.reduce((s, c) => s + (c.employees || 0), 0);
-  const avgEmployees   = companies.length > 0 ? Math.round(totalEmployees / companies.length) : 0;
-  const growthRate     = companies.length > 0
-    ? Math.round((companies.filter(c => {
+  const totalEmployees = selectedCompany ? selectedEmployeeCount : scopedCompanies.reduce((s, c) => s + (c.employees || 0), 0);
+  const avgEmployees   = scopedCompanies.length > 0 ? Math.round(totalEmployees / scopedCompanies.length) : 0;
+  const recentCompanyCount = scopedCompanies.filter(c => {
         const d = new Date(c.createdDate);
         const now = new Date();
         const diff = (now - d) / (1000 * 60 * 60 * 24);
-        return diff <= 30;
-      }).length / companies.length) * 100)
-    : 0;
+        return Number.isFinite(d.getTime()) && diff >= 0 && Diff <= 30;
+      }).length;
 
   return (
     <div style={S.page}>
@@ -143,7 +151,7 @@ export default function ReportsAnalytics() {
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 6px" }}>SamayaHR · Global Admin</p>
             <h1 style={{ color: "#fff", fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>Reports & Analytics</h1>
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "6px 0 0" }}>
-              {loading ? "Loading…" : `Live data · ${companies.length} companies · ${logs.length} events tracked`}
+              {loading ? "Loading…" : `Live data · ${scopedCompanies.length} companies · ${scopedLogs.length} events tracked`}
             </p>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -151,13 +159,16 @@ export default function ReportsAnalytics() {
               style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 600, opacity: loading ? 0.6 : 1 }}>
               {loading ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <RefreshCw size={14} />} Refresh
             </button>
-            <button onClick={() => exportCSV(companies, stats, logs)}
+            <button onClick={() => exportCSV(scopedCompanies, { ...stats, totalEmployees }, scopedLogs)}
               style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
               <Download size={14} /> Export CSV
             </button>
           </div>
         </div>
       </div>
+
+      <CompanyCardSelector title="Analytics Scope" description="Review platform-wide trends or focus the available company and activity data on one tenant." />
+      <label style={{ display: "inline-flex", alignItems: "center", gap: 8, margin: "0 0 14px", color: "#64748b", fontSize: 12, fontWeight: 700 }}>Registration Trend Range <select value={monthsToShow} onChange={event => setMonthsToShow(Number(event.target.value))} style={{ padding: "8px 10px", border: "1px solid #e8ecf2", borderRadius: 9, background: "#fff", color: "#0d1f2d" }}><option value={3}>3 Months</option><option value={6}>6 Months</option><option value={12}>12 Months</option></select></label>
 
       {error && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", fontSize: 13, marginBottom: 14 }}>
@@ -174,10 +185,10 @@ export default function ReportsAnalytics() {
           {/* KPI Cards */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 20 }}>
             {[
-              { label: "Total Companies",  value: stats.totalCompanies   || 0, icon: Building2,   accent: "#ff6b35", bg: "#fff4ef", sub: `${stats.activeCompanies || 0} active` },
-              { label: "Total Employees",  value: totalEmployees,              icon: Users,        accent: "#0ea5e9", bg: "#f0f9ff", sub: `avg ${avgEmployees} / company` },
-              { label: "Platform Events",  value: logs.length,                 icon: Activity,     accent: "#6366f1", bg: "#eef2ff", sub: "all time" },
-              { label: "Growth This Month",value: `${growthRate}%`,            icon: TrendingUp,   accent: "#22c55e", bg: "#f0fdf4", sub: "new companies" },
+              { label: selectedCompany ? "Selected Company" : "Total Companies", value: selectedCompany ? scopedCompanies.length : (stats.totalCompanies || 0), icon: Building2, accent: "#Ff6B35", bg: "#Fff4Ef", sub: `${scopedCompanies.filter(company => (company.status || "").toLowerCase() === "active").length} active` },
+              { label: "Total Employees",  value: totalEmployees,              icon: Users,        accent: "#0Ea5E9", bg: "#F0F9Ff", sub: `avg ${avgEmployees} / company` },
+              { label: selectedCompany ? "Company Events" : "Platform Events", value: scopedLogs.length, icon: Activity, accent: "#6366F1", bg: "#Eef2Ff", sub: "Available Audit Sample" },
+              { label: "New Companies (30D)",value: recentCompanyCount,       icon: TrendingUp,   accent: "#22C55E", bg: "#F0Fdf4", sub: "Registered In The Last 30 Days" },
             ].map(({ label, value, icon: Icon, accent, bg, sub }) => (
               <div key={label} style={{ ...S.card, padding: "16px 18px" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
@@ -200,9 +211,9 @@ export default function ReportsAnalytics() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
                 <div>
                   <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: 0 }}>Company Registrations</p>
-                  <p style={{ fontSize: 12, color: "#94a3b8", margin: "3px 0 0" }}>Monthly breakdown (last 7 months)</p>
+                  <p style={{ fontSize: 12, color: "#94a3b8", margin: "3px 0 0" }}>Monthly Breakdown (Last 7 Months)</p>
                 </div>
-                <Calendar size={16} color="#94a3b8" />
+                <Calendar size={16} color="#94A3B8" />
               </div>
               {monthly.length === 0 ? (
                 <div style={{ height: 160, display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: 13 }}>
@@ -212,7 +223,7 @@ export default function ReportsAnalytics() {
                 <div style={{ display: "flex", gap: 12, alignItems: "flex-end", height: 180 }}>
                   {monthly.map(({ label, count }) => (
                     <div key={label} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                      <Bar value={count} max={maxMonthly} color="#ff6b35" />
+                      <Bar value={count} max={maxMonthly} color="#Ff6B35" />
                       <span style={{ fontSize: 10, fontWeight: 600, color: "#94a3b8", whiteSpace: "nowrap" }}>{label}</span>
                     </div>
                   ))}
@@ -224,13 +235,13 @@ export default function ReportsAnalytics() {
             <div style={{ ...S.card, padding: "20px 24px" }}>
               <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Plan Distribution</p>
               {planDist.length === 0 ? (
-                <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No data</div>
+                <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No Data</div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {planDist.map(({ plan, count }) => {
                     const total = planDist.reduce((s, p) => s + p.count, 0);
                     const pct = Math.round((count / total) * 100);
-                    const color = PLAN_COLORS[plan] || "#64748b";
+                    const color = PLAN_COLORS[plan] || "#64748B";
                     return (
                       <div key={plan}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
@@ -251,15 +262,15 @@ export default function ReportsAnalytics() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
             {/* Activity Breakdown */}
             <div style={{ ...S.card, padding: "20px 24px" }}>
-              <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Activity by Type</p>
+              <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Activity By Type</p>
               {activityDist.length === 0 ? (
-                <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No activity data yet</div>
+                <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No Activity Data Yet</div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {activityDist.map(({ tag, count }) => {
                     const total = activityDist.reduce((s, a) => s + a.count, 0);
                     const pct = Math.round((count / total) * 100);
-                    const color = TAG_COLORS[tag] || "#64748b";
+                    const color = TAG_COLORS[tag] || "#64748B";
                     return (
                       <div key={tag}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
@@ -278,16 +289,16 @@ export default function ReportsAnalytics() {
 
             {/* Top Companies by Employees */}
             <div style={{ ...S.card, padding: "20px 24px" }}>
-              <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Top Companies by Employees</p>
-              {companies.length === 0 ? (
-                <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No company data</div>
+              <p style={{ fontSize: 15, fontWeight: 800, color: "#0f172a", margin: "0 0 20px" }}>Top Companies By Employees</p>
+              {scopedCompanies.length === 0 ? (
+                <div style={{ color: "#94a3b8", fontSize: 13, textAlign: "center", padding: "30px 0" }}>No Company Data</div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {[...companies]
+                  {[...scopedCompanies]
                     .sort((a, b) => (b.employees || 0) - (a.employees || 0))
                     .slice(0, 5)
                     .map((c, i) => {
-                      const maxEmp = companies.reduce((m, x) => Math.max(m, x.employees || 0), 1);
+                      const maxEmp = scopedCompanies.reduce((m, x) => Math.max(m, x.employees || 0), 1);
                       const pct = Math.round(((c.employees || 0) / maxEmp) * 100);
                       return (
                         <div key={c.id || i}>

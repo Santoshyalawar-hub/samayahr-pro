@@ -1,0 +1,22 @@
+CREATE TABLE employee_temporary_work_locations (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    tenant_code VARCHAR(120) NOT NULL,
+    company_id BIGINT NOT NULL,
+    employee_id BIGINT NOT NULL,
+    location_name VARCHAR(160) NOT NULL,
+    address TEXT NOT NULL,
+    latitude DECIMAL(10,7) NOT NULL,
+    longitude DECIMAL(10,7) NOT NULL,
+    radius_meters INT NOT NULL,
+    effective_from DATE NOT NULL,
+    effective_to DATE NOT NULL,
+    reason VARCHAR(1000) NOT NULL,
+    created_by BIGINT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT chk_temp_work_location_dates CHECK (effective_to >= effective_from),
+    CONSTRAINT chk_temp_work_location_radius CHECK (radius_meters > 0),
+    INDEX idx_temp_location_employee_dates (tenant_code, company_id, employee_id, effective_from, effective_to),
+    INDEX idx_temp_location_company_dates (tenant_code, company_id, effective_from, effective_to)
+);

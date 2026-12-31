@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   LayoutDashboard, Building2, CreditCard, UserCog, BarChart3,
-  Lock, Headphones, FileText, Settings, ChevronLeft, ChevronRight, Receipt, SlidersHorizontal,
+  Lock, Headphones, FileText, Settings, ChevronLeft, Receipt, SlidersHorizontal,
   Wrench, Mail,
 } from "lucide-react";
 
@@ -39,31 +39,44 @@ const T = {
 
 const NAV_SECTIONS = [
   {
-    label: "Platform",
+    label: "Platform Overview",
     items: [
       { key: "ga_home",     label: "Dashboard",            Icon: LayoutDashboard },
       { key: "ga_org",      label: "Companies",            Icon: Building2       },
-      { key: "ga_billing",  label: "Subscriptions",        Icon: CreditCard      },
-      { key: "ga_features", label: "Plans & Features",      Icon: SlidersHorizontal },
-      { key: "ga_users",    label: "User Management",      Icon: UserCog         },
-    ],
-  },
-  {
-    label: "Insights",
-    items: [
       { key: "ga_reports",  label: "Analytics",            Icon: BarChart3       },
-      { key: "ga_paysetup", label: "Salary Slip Settings", Icon: Receipt         },
-      { key: "ga_audit",    label: "System Logs",          Icon: FileText        },
     ],
   },
   {
-    label: "Security & Config",
+    label: "SaaS Business Management",
     items: [
-      { key: "ga_security", label: "Security",             Icon: Lock            },
+      { key: "ga_billing",  label: "Subscriptions",        Icon: CreditCard      },
+      { key: "ga_invoices", label: "Billing & Invoices",    Icon: Receipt         },
+      { key: "ga_revenue", label: "Revenue Management",     Icon: BarChart3       },
+      { key: "ga_features", label: "Plans & Features",      Icon: SlidersHorizontal },
+    ],
+  },
+  {
+    label: "Tenant Management",
+    items: [
+      { key: "ga_users",    label: "User Management",      Icon: UserCog         },
+      { key: "ga_paysetup", label: "Salary Slip Settings", Icon: Receipt         },
+    ],
+  },
+  {
+    label: "Platform Operations",
+    items: [
       { key: "ga_tickets",  label: "Support",              Icon: Headphones      },
-      { key: "ga_config",   label: "Settings",             Icon: Settings        },
-      { key: "ga_maintenance", label: "Maintenance Mode", Icon: Wrench },
       { key: "ga_communications", label: "Email Communications", Icon: Mail },
+      { key: "ga_audit",    label: "System Logs",          Icon: FileText        },
+      { key: "ga_security", label: "Security & Compliance", Icon: Lock            },
+    ],
+  },
+  {
+    label: "Platform Configuration",
+    items: [
+      { key: "ga_config",   label: "Platform Settings",    Icon: Settings        },
+      { key: "ga_account", label: "Account Security", Icon: Lock },
+      { key: "ga_maintenance", label: "Maintenance Mode", Icon: Wrench },
     ],
   },
 ];
@@ -108,18 +121,20 @@ const CSS = `
 }
 
 .gasb-collapse-btn {
-  position:absolute; top:50%; transform:translateY(-50%); right:-11px; z-index:10;
-  width:24px; height:24px; border-radius:999px;
+  position:absolute; top:12px; transform:none; right:8px; z-index:10;
+  width:32px; height:32px; border-radius:9px;
   background:linear-gradient(135deg,${T.coral},#FF8C5A);
   color:#fff; border:2.5px solid #fff;
   display:flex; align-items:center; justify-content:center;
   cursor:pointer; box-shadow:0 4px 12px rgba(255,107,53,.30); transition:all .18s ease;
 }
-.gasb-collapse-btn:hover { transform:translateY(-50%) scale(1.05); }
+.gasb-collapse-btn:hover { transform:scale(1.05); }
 `;
 
-export default function Sidebar({ currentPage, navigateTo }) {
-  const [collapsed, setCollapsed] = useState(false);
+export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
+  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const collapsed = layoutCollapsed ?? localCollapsed;
+  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
 
   return (
     <aside className={`gasb${collapsed ? " is-collapsed" : ""}`} style={{
@@ -136,26 +151,21 @@ export default function Sidebar({ currentPage, navigateTo }) {
       <style>{CSS}</style>
 
       {/* LOGO */}
-      <div style={{
-        padding: collapsed ? "18px 0" : "18px 16px 14px",
+      <div className="gasb-brand-header" style={{
+        padding: "8px 42px 8px 12px",
         borderBottom:`1px solid ${T.border}`,
-        display:"flex", alignItems:"center", gap:10,
-        justifyContent: collapsed ? "center" : "flex-start",
+        display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"flex-start", gap:9,
         flexShrink:0,
         background:"linear-gradient(180deg,rgba(255,255,255,1) 0%,rgba(250,251,253,1) 100%)",
       }}>
-        {collapsed ? (
-          <SamayaIcon size={40} />
-        ) : (
-          <img src="/SamayaHR.png" alt="SamayaHR"
-            style={{ height: 44, maxWidth: 180, objectFit: "contain", objectPosition: "left", flexShrink: 0 }} />
-        )}
+        {collapsed ? <SamayaIcon size={32} /> : <img src="/SamayaHR.png" alt="SamayaHR" style={{ width: 38, height: 38, objectFit: "contain", flexShrink: 0 }} />}
+        <span className="gasb-brand-name" title="SamayaHR">SamayaHR</span>
       </div>
 
       {/* COLLAPSE TOGGLE */}
       <div style={{ position:"relative", height:0, flexShrink:0 }}>
-        <button className="gasb-collapse-btn" onClick={() => setCollapsed(c => !c)} title={collapsed ? "Expand" : "Collapse"}>
-          {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+        <button className="gasb-collapse-btn" onClick={() => setCollapsed(c => !c)} title="Collapse Sidebar">
+          <ChevronLeft size={17} />
         </button>
       </div>
 
@@ -169,7 +179,7 @@ export default function Sidebar({ currentPage, navigateTo }) {
               const active = currentPage === key;
               return (
                 <button key={key} onClick={() => navigateTo(key)} title={collapsed ? label : undefined}
-                  className={`gasb-link${active ? " active" : ""}${collapsed ? " collapsed-link" : ""}`}>
+                  className={`gasb-link${active ? " active" : ""}$}${collapsed ? " collapsed-link" : ""}`}>
                   <span className="gasb-icon-wrap"><Icon size={15} strokeWidth={active ? 2.2 : 1.8} /></span>
                   {!collapsed && <span style={{ flex:1 }}>{label}</span>}
                   {!collapsed && active && (
@@ -189,37 +199,31 @@ export default function Sidebar({ currentPage, navigateTo }) {
         flexShrink: 0,
         background: "rgba(250,251,253,.8)",
       }}>
-        {/* Live status pill */}
+        {/* Service health is shown only when it is backed by a health endpoint. */}
         <div style={{
           display: "flex", alignItems: "center",
           gap: collapsed ? 0 : 8,
           justifyContent: collapsed ? "center" : "flex-start",
           padding: collapsed ? "8px 0" : "8px 10px",
           borderRadius: 12,
-          background: collapsed ? "transparent" : "linear-gradient(135deg,rgba(16,185,129,.08),rgba(16,185,129,.03))",
-          border: collapsed ? "none" : "1px solid rgba(16,185,129,.18)",
+          background: collapsed ? "transparent" : "#f5f7fb",
+          border: collapsed ? "none" : `1px solid ${T.border}`,
           marginBottom: collapsed ? 0 : 8,
         }}>
-          <span style={{
-            width: 7, height: 7, borderRadius: "50%", background: "#10b981",
-            flexShrink: 0, display: "inline-block",
-            animation: "gasb-pulse 2s ease-in-out infinite",
-          }} />
           {!collapsed && (
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#059669", whiteSpace: "nowrap" }}>
-              All Systems <span style={{ color: "#10b981" }}>Online</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: T.soft, whiteSpace: "nowrap" }}>
+              Global administration workspace
             </span>
           )}
         </div>
 
         {/* Version */}
         {!collapsed && (
-          <p style={{ fontSize: 10, color: "#94A3B8", fontWeight: 600, margin: 0, textAlign: "center", letterSpacing: ".04em" }}>
+          <p style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600, margin: 0, textAlign: "center", letterSpacing: ".04Em" }}>
             v2.0.1 · © {new Date().getFullYear()} ZlabsHR
           </p>
         )}
 
-        <style>{`@keyframes gasb-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.6)} }`}</style>
       </div>
     </aside>
   );

@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
+import NotificationBell from "@/features/shared/NotificationBell";
+import RolePageSearch from "@/features/shared/RolePageSearch";
 
 const Ic = ({ d, size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -9,46 +12,33 @@ const Ic = ({ d, size = 18 }) => (
 
 const BELL   = "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9";
 const LOGOUT = "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1";
-const SEARCH = "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z";
 const CLOCK  = "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z";
 
 /* Company logo pill — reads cached logo from localStorage */
 function CompanyBrandPill({ role }) {
-  const [logoUrl, setLogoUrl] = useState(() => localStorage.getItem("companyLogoUrl") || "");
+  const { logoUrl, companyName, initials } = useCompanyBranding();
   const [logoErr, setLogoErr] = useState(false);
-  const companyName = (localStorage.getItem("companyName") || "Company").trim();
-  const initials = companyName.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase();
-
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === "companyLogoUrl" && e.newValue) { setLogoUrl(e.newValue); setLogoErr(false); }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  useEffect(() => setLogoErr(false), [logoUrl]);
 
   return (
-    <div style={{ display:"flex", alignItems:"center", gap:10, padding:"6px 14px 6px 8px", borderRadius:12, background:"linear-gradient(135deg, #0f172a, #1e293b)", boxShadow:"0 2px 10px rgba(15,23,42,0.25)" }}>
+    <div style={{ display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"flex-start", gap:9, minWidth:0, maxWidth:210, padding:0, borderRadius:0, background:"transparent", boxShadow:"none" }}>
       {logoUrl && !logoErr ? (
         <img src={logoUrl} alt={companyName} onError={() => setLogoErr(true)}
-          style={{ width:30, height:30, borderRadius:8, objectFit:"contain", background:"#fff", padding:3, flexShrink:0 }} />
+          style={{ width:36, height:36, borderRadius:9, objectFit:"contain", background:"#fff", padding:3, flexShrink:0 }} />
       ) : (
-        <div style={{ width:30, height:30, borderRadius:8, flexShrink:0, background:"linear-gradient(135deg, #ff6b35, #f97316)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:900, color:"#fff" }}>
+        <div style={{ width:36, height:36, borderRadius:9, flexShrink:0, background:"linear-gradient(135deg, #ff6b35, #f97316)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:900, color:"#fff" }}>
           {initials || "C"}
         </div>
       )}
-      <div style={{ lineHeight:1.15, overflow:"hidden" }}>
-        <div className="brand" style={{ fontSize:13, fontWeight:800, color:"#fff", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:130 }}>{companyName}</div>
-        <div className="role-badge" style={{ marginTop:1 }}>{role}</div>
+      <div style={{ lineHeight:1.15, overflow:"hidden", maxWidth:155 }}>
+        <div className="brand" style={{ fontSize:13, fontWeight:800, color:"#0f172a", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", textAlign:"left", maxWidth:155 }}>{companyName}</div>
       </div>
     </div>
   );
 }
 
-export default function TopNav({ onLogout }) {
+export default function TopNav({ onLogout, navigateTo, pageOptions }) {
   const [time, setTime] = useState(new Date());
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchVal, setSearchVal] = useState("");
 
   useEffect(() => {
     const id = setInterval(() => setTime(new Date()), 1000);
@@ -113,6 +103,35 @@ export default function TopNav({ onLogout }) {
           to   { opacity: 1; transform: translateY(0); }
         }
         .samaya-topnav { animation: nav-in 0.35s ease forwards; }
+        .samaya-topnav { box-sizing:border-box; width:100%; min-width:0; }
+        .samaya-topnav > * { min-width:0; }
+        .samaya-brand-pill { flex:0 1 auto; min-width:0; max-width:min(34vw,250px); }
+        .samaya-brand-pill > div:last-child { min-width:0; max-width:100%; }
+        .samaya-clock-pill, .samaya-search-box, .samaya-user-pill, .samaya-logout { flex:0 0 auto; }
+        .samaya-user-copy { min-width:0; }
+        @media (max-width: 1100px) {
+          .samaya-topnav { padding-inline:10px !important; gap:7px !important; }
+          .samaya-clock-pill { display:none !important; }
+          .samaya-brand-pill { max-width:160px; padding-right:8px !important; }
+          .samaya-brand-pill .brand { max-width:90px !important; }
+          .samaya-search-box { width:38px !important; height:38px; justify-content:center; padding:6px !important; }
+          .samaya-search-box > span { display:none; }
+          .samaya-user-pill { padding-right:4px !important; }
+          .samaya-user-copy { display:none; }
+          .samaya-logout { width:38px; height:38px; justify-content:center; padding:0 !important; }
+          .samaya-logout > span { display:none; }
+        }
+        @media (max-width: 720px) {
+          .samaya-topnav { padding-inline:8px !important; gap:6px !important; }
+          .samaya-brand-pill { max-width:calc(100% - 205px); padding-right:8px !important; }
+          .samaya-brand-pill .brand { max-width:90px !important; font-size:10px !important; }
+          .samaya-brand-pill > div > img,
+          .samaya-brand-pill > div > div:first-child { width:34px !important; height:34px !important; }
+        }
+        @media (max-width: 380px) {
+          .samaya-brand-pill { max-width:calc(100% - 132px); gap:6px !important; }
+          .samaya-brand-pill .role-badge { padding-inline:5px; font-size:8px; }
+        }
       `}</style>
 
       <nav className="samaya-topnav"
@@ -123,22 +142,22 @@ export default function TopNav({ onLogout }) {
           borderBottom: "1px solid rgba(226,232,240,0.8)",
           boxShadow: "0 1px 20px rgba(15,23,42,0.06)",
           padding: "0 28px",
-          height: 64,
+          height: 72,
           display: "flex", alignItems: "center",
           gap: 16,
         }}>
 
         {/* ── Left: Brand pill (company logo + name) ── */}
-        <CompanyBrandPill role={role} />
+        <div className="samaya-brand-pill"><CompanyBrandPill role={role} /></div>
 
         {/* ── Live clock ── */}
-        <div style={{
+        <div className="samaya-clock-pill" style={{
           display: "flex", alignItems: "center", gap: 7, padding: "5px 12px",
           borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0",
         }}>
           <Ic d={CLOCK} size={13} />
           <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>
-            <span style={{ color: "#0f172a", fontWeight: 700, fontFamily: "'Outfit', monospace" }}>{formatted}</span>
+            <span style={{ color: "#0f172a", fontWeight: 700, fontFamily: "'outfit', monospace" }}>{formatted}</span>
             <span style={{ margin: "0 4px", color: "#cbd5e1" }}>·</span>
             {dateStr}
           </div>
@@ -147,48 +166,13 @@ export default function TopNav({ onLogout }) {
         {/* ── Spacer ── */}
         <div style={{ flex: 1 }} />
 
-        {/* ── Search ── */}
-        <div style={{
-          display: "flex", alignItems: "center", gap: 8,
-          padding: "6px 14px",
-          borderRadius: 10,
-          background: searchOpen ? "#fff" : "#f8fafc",
-          border: `1px solid ${searchOpen ? "#ff6b35" : "#e2e8f0"}`,
-          boxShadow: searchOpen ? "0 0 0 3px rgba(255,107,53,0.1)" : "none",
-          transition: "all 0.2s",
-          width: searchOpen ? 240 : 140,
-          cursor: "pointer",
-        }} onClick={() => { if (!searchOpen) setSearchOpen(true); }}>
-          <Ic d={SEARCH} size={14} />
-          {searchOpen ? (
-            <input
-              className="search-input"
-              autoFocus
-              placeholder="Search anything…"
-              value={searchVal}
-              onChange={e => setSearchVal(e.target.value)}
-              onBlur={() => { setSearchOpen(false); setSearchVal(""); }}
-            />
-          ) : (
-            <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 500 }}>Quick search…</span>
-          )}
-        </div>
+        <RolePageSearch pages={pageOptions} navigateTo={navigateTo} />
 
         {/* ── Notification bell ── */}
-        <div style={{ position: "relative" }}>
-          <button className="icon-btn">
-            <Ic d={BELL} size={17} />
-          </button>
-          {/* unread dot */}
-          <span style={{
-            position: "absolute", top: 7, right: 7,
-            width: 7, height: 7, borderRadius: "50%",
-            background: "#ff6b35", border: "2px solid #fff",
-          }} />
-        </div>
+        <NotificationBell roleGroup="SUPER_ADMIN" navigateTo={navigateTo} className="icon-btn" />
 
         {/* ── User avatar ── */}
-        <div style={{
+        <div className="samaya-user-pill" style={{
           display: "flex", alignItems: "center", gap: 9,
           padding: "4px 12px 4px 4px",
           borderRadius: 11, background: "#f8fafc",
@@ -200,15 +184,14 @@ export default function TopNav({ onLogout }) {
             background: "linear-gradient(135deg, #0f172a, #334155)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 11, fontWeight: 800, color: "#fff",
-          }}>SA</div>
-          <div style={{ lineHeight: 1.2 }}>
+          }}>Sa</div>
+          <div className="samaya-user-copy" style={{ lineHeight: 1.2 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>Super Admin</div>
-            <div style={{ fontSize: 10, color: "#94a3b8", fontWeight: 500 }}>Administrator</div>
           </div>
         </div>
 
         {/* ── Logout ── */}
-        <button className="logout-btn" onClick={onLogout}>
+        <button className="logout-btn samaya-logout" onClick={onLogout}>
           <Ic d={LOGOUT} size={15} />
           <span>Logout</span>
         </button>

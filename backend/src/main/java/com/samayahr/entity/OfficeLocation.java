@@ -31,10 +31,10 @@ public class OfficeLocation {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String address;
 
-    @Column(nullable = false, precision = 10, scale = 7)
+    @Column(precision = 10, scale = 7)
     private BigDecimal latitude;
 
-    @Column(nullable = false, precision = 10, scale = 7)
+    @Column(precision = 10, scale = 7)
     private BigDecimal longitude;
 
     @Column(name = "geofence_radius_meters", nullable = false)
@@ -42,6 +42,9 @@ public class OfficeLocation {
 
     @Column(name = "geofence_radius_override", nullable = false)
     private boolean geofenceRadiusOverride;
+
+    @Column(name = "geofence_enabled", nullable = false)
+    private boolean geofenceEnabled = true;
 
     @Column(nullable = false)
     private boolean active = true;

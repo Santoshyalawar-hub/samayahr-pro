@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -33,6 +35,11 @@ public interface AttendanceSessionRepository extends JpaRepository<AttendanceSes
            "ORDER BY a.startTime DESC")
     Optional<AttendanceSession> findActiveSessionByEmployeeId(
             @Param("employeeId") Long employeeId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM AttendanceSession a WHERE a.employeeId = :employeeId "
+            + "AND a.status IN ('WORKING', 'ON_BREAK') ORDER BY a.startTime DESC")
+    Optional<AttendanceSession> findActiveSessionByEmployeeIdForUpdate(@Param("employeeId") Long employeeId);
 
     @Query("SELECT a FROM AttendanceSession a " +
            "WHERE a.employeeId = :employeeId " +

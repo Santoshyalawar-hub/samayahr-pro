@@ -31,6 +31,9 @@ public class GlobalAdminService {
                 || !request.getSecretKey().equals(globalAdminSecret))
             throw new RuntimeException("Invalid secret key. Unauthorized.");
 
+        if (globalAdminExists())
+            throw new IllegalStateException("Global Admin setup has already been completed.");
+
         if (request.getFullName() == null
                 || request.getFullName().trim().isEmpty())
             throw new RuntimeException("Full name is required");

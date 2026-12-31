@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Eye,
   Edit,
@@ -291,11 +291,11 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
   };
 
   return (
-    <div className="w-full h-full bg-[#F9FAFF] p-6">
+    <div className="w-full h-full bg-[#f9faff] p-6">
       
 
       {/* Header */}
-      <PageHeader title="Payroll Management" description={`Manage all payroll records (${filteredRecords.length} shown)`} actions={<><Button variant="secondary" onClick={() => (onBack ? onBack() : navigateTo?.("ad_finance"))}><ArrowLeft size={16}/> Back to Finance Dashboard</Button><Button variant="secondary" onClick={fetchPayrollRecords} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/><span>{loading ? "Refreshing..." : "Refresh"}</span></Button><Button onClick={handleManualEntry}><Plus size={16}/> Manual Entry</Button><Button variant="secondary" onClick={handleExport} disabled={exporting}><FileText size={16}/><span>{exporting ? "Exporting…" : "Export"}</span></Button></>} />
+      <PageHeader title="Payroll Management" description={`Manage all payroll records (${filteredRecords.length} shown)`} actions={<><Button variant="secondary" onClick={() => (onBack ? onBack() : navigateTo?.("ad_finance"))}><ArrowLeft size={16}/> Back To Finance Dashboard</Button><Button variant="secondary" onClick={fetchPayrollRecords} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/><span>{loading ? "Refreshing..." : "Refresh"}</span></Button><Button onClick={handleManualEntry}><Plus size={16}/> Manual Entry</Button><Button variant="secondary" onClick={handleExport} disabled={exporting}><FileText size={16}/><span>{exporting ? "Exporting…" : "Export"}</span></Button></>} />
       
 
       {/* Filters */}
@@ -309,10 +309,10 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             />
             <input
               type="text"
-              placeholder="Search by employee name or ID..."
+              placeholder="Search By Employee Name Or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-[#F9FAFF] py-2.5 pl-10 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
+              className="w-full rounded-xl border border-gray-200 bg-[#f9faff] py-2.5 pl-10 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
             />
           </div>
 
@@ -321,7 +321,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-[#F9FAFF] px-4 py-2.5 text-sm text-gray-700 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
+              className="rounded-xl border border-gray-200 bg-[#f9faff] px-4 py-2.5 text-sm text-gray-700 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
             >
               <option>All Status</option>
               <option value="PENDING">Pending</option>
@@ -334,7 +334,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-[#F9FAFF] px-4 py-2.5 text-sm text-gray-700 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
+              className="rounded-xl border border-gray-200 bg-[#f9faff] px-4 py-2.5 text-sm text-gray-700 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
             >
               <option>All Months</option>
               {(() => {
@@ -361,7 +361,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gradient-to-r from-[#EEF0FF] to-[#E0E7FF]">
+            <thead className="bg-gradient-to-r from-[#eef0ff] to-[#e0e7ff]">
               <tr>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                   Employee
@@ -406,7 +406,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                 <tr>
                   <td colSpan={12} className="px-6 py-12 text-center">
                     <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#0f172a]" />
-                    <p className="mt-2 text-sm text-gray-500">Loading payroll records...</p>
+                    <p className="mt-2 text-sm text-gray-500">Loading Payroll Records...</p>
                   </td>
                 </tr>
               ) : loadError ? (
@@ -425,9 +425,9 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                 <tr>
                   <td colSpan={12} className="px-6 py-12 text-center">
                     <FileText className="mx-auto h-12 w-12 text-gray-400" />
-                    <p className="mt-2 text-sm font-medium text-gray-900">No payroll records found</p>
+                    <p className="mt-2 text-sm font-medium text-gray-900">No Payroll Records Found</p>
                     <p className="text-sm text-gray-500">
-                      {searchTerm ? "Try adjusting your search" : "No records match your filters"}
+                      {searchTerm ? "Try Adjusting Your Search" : "No Records Match Your Filters"}
                     </p>
                   </td>
                 </tr>
@@ -459,7 +459,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                     <td className="px-4 py-4">
                       <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                         record.autoGenerated 
-                          ? 'bg-green-100 text-green-800' 
+                          ? 'bg-green-100 text-green-800'
                           : 'bg-orange-100 text-[#ff6b35]lue-800'
                       }`}>
                         {record.autoGenerated ? "Auto" : "Manual"}
@@ -527,7 +527,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                           <button
                             onClick={() => doAction(record.id, "pay")}
                             disabled={actionLoading[`${record.id}_pay`]}
-                            title="Mark as Paid"
+                            title="Mark As Paid"
                             className="inline-flex h-8 px-2 items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 text-xs font-semibold hover:bg-orange-100 transition disabled:opacity-50"
                           >
                             {actionLoading[`${record.id}_pay`]
@@ -541,7 +541,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                           <button
                             onClick={() => doAction(record.id, "lock")}
                             disabled={actionLoading[`${record.id}_lock`]}
-                            title="Lock (finalise)"
+                            title="Lock (Finalise)"
                             className="inline-flex h-8 px-2 items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 text-xs font-semibold hover:bg-gray-100 transition disabled:opacity-50"
                           >
                             {actionLoading[`${record.id}_lock`]
@@ -568,11 +568,11 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                         {record.payslipPath && (
                           <>
                             <button onClick={() => handleDownloadPayslip(record)} disabled={actionLoading[`${record.id}_download`]}
-                              title="Download payslip PDF"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#FF6B35]/30 bg-orange-50 text-[#FF6B35] hover:bg-orange-100 transition disabled:opacity-50">
+                              title="Download Payslip PDF"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#ff6b35]/30 bg-orange-50 text-[#ff6b35] hover:bg-orange-100 transition disabled:opacity-50">
                               {actionLoading[`${record.id}_download`] ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
                             </button>
-                            <button onClick={() => handlePrintPayslip(record)} title="Open payslip PDF for printing"
+                            <button onClick={() => handlePrintPayslip(record)} title="Open Payslip PDF For Printing"
                               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
                               <Printer size={13} />
                             </button>
@@ -590,31 +590,31 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
 
       {/* ── Detail Modal ─────────────────────────────────────────────────── */}
       {detailRecord && (
-        <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:1000, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}
+        <div style={{ position:"fixed", inset:0, background:"Rgba(0,0,0,0.45)", zIndex:1000, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}
           onClick={() => setDetailRecord(null)}>
-          <div style={{ background:"#fff", borderRadius:18, width:"100%", maxWidth:560, maxHeight:"90vh", overflowY:"auto", padding:"28px 30px" }}
+          <div style={{ background:"#fff", borderRadius:18, width:"100%", maxWidth:560, maxHeight:"90Vh", overflowY:"auto", padding:"28px 30px" }}
             onClick={e => e.stopPropagation()}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
               <div>
-                <p style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.08em", margin:0 }}>Payroll Detail</p>
+                <p style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.08Em", margin:0 }}>Payroll Detail</p>
                 <p style={{ fontSize:18, fontWeight:800, color:"#0f172a", margin:"4px 0 0" }}>
                   {detailRecord.employeeName || detailRecord.userName}
                 </p>
               </div>
               <button onClick={() => setDetailRecord(null)}
                 style={{ width:32, height:32, borderRadius:"50%", border:"1px solid #e2e8f0", background:"#f8fafc", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16 }}>
-                Ã—
+                ×
               </button>
             </div>
 
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"1Fr 1Fr", gap:10 }}>
               {[
                 ["Employee ID", detailRecord.employeeId],
                 ["Month", detailRecord.payrollMonth],
                 ["Department", detailRecord.department || "—"],
                 ["Designation", detailRecord.designation || "—"],
                 ["Status", (detailRecord.status || "PENDING").toUpperCase()],
-                ["LOP Days", detailRecord.lopDays || 0],
+                ["Lop Days", detailRecord.lopDays || 0],
                 ["Working Days", detailRecord.workingDays || "—"],
                 ["Source", detailRecord.source || "—"],
               ].map(([label, val]) => (
@@ -625,10 +625,10 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
               ))}
             </div>
 
-            <div style={{ marginTop:16, display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10 }}>
+            <div style={{ marginTop:16, display:"grid", gridTemplateColumns:"1Fr 1Fr 1Fr", gap:10 }}>
               {[
-                ["Total Earnings", detailRecord.totalEarnings, "#16a34a"],
-                ["Total Deductions", detailRecord.totalDeductions, "#dc2626"],
+                ["Total Earnings", detailRecord.totalEarnings, "#16A34A"],
+                ["Total Deductions", detailRecord.totalDeductions, "#Dc2626"],
                 ["Net Salary", detailRecord.netSalary, "#0D1F2D"],
               ].map(([label, val, color]) => (
                 <div key={label} style={{ background:"#f8fafc", borderRadius:10, padding:"12px 14px", textAlign:"center" }}>
@@ -643,7 +643,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             {/* Dynamic earnings/deductions if present */}
             {(Array.isArray(detailRecord.earnings) && detailRecord.earnings.length > 0) && (
               <div style={{ marginTop:16 }}>
-                <p style={{ fontSize:11, fontWeight:700, color:"#16a34a", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:8 }}>Earnings Breakdown</p>
+                <p style={{ fontSize:11, fontWeight:700, color:"#16a34a", textTransform:"uppercase", letterSpacing:"0.07Em", marginBottom:8 }}>Earnings Breakdown</p>
                 {detailRecord.earnings.map((e, i) => (
                   <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:"1px solid #f1f5f9" }}>
                     <span style={{ fontSize:12, color:"#334155" }}>{e.name || e.componentName}</span>
@@ -654,7 +654,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             )}
             {(Array.isArray(detailRecord.deductions) && detailRecord.deductions.length > 0) && (
               <div style={{ marginTop:12 }}>
-                <p style={{ fontSize:11, fontWeight:700, color:"#dc2626", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:8 }}>Deductions Breakdown</p>
+                <p style={{ fontSize:11, fontWeight:700, color:"#dc2626", textTransform:"uppercase", letterSpacing:"0.07Em", marginBottom:8 }}>Deductions Breakdown</p>
                 {detailRecord.deductions.map((d, i) => (
                   <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:"1px solid #f1f5f9" }}>
                     <span style={{ fontSize:12, color:"#334155" }}>{d.name || d.componentName}</span>
@@ -675,20 +675,20 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
       )}
       {editRecord && (
         <div role="presentation" onClick={() => !editSaving && setEditRecord(null)}
-          style={{ position:"fixed", inset:0, background:"rgba(15,23,42,.48)", zIndex:1100, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
+          style={{ position:"fixed", inset:0, background:"Rgba(15,23,42,.48)", zIndex:1100, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
           <form onSubmit={saveEdit} onClick={event => event.stopPropagation()}
-            style={{ width:"100%", maxWidth:700, maxHeight:"92vh", overflowY:"auto", background:"#fff", borderRadius:18, padding:24, boxShadow:"0 24px 70px rgba(15,23,42,.25)" }}>
+            style={{ width:"100%", maxWidth:700, maxHeight:"92Vh", overflowY:"auto", background:"#fff", borderRadius:18, padding:24, boxShadow:"0 24px 70px rgba(15,23,42,.25)" }}>
             <h2 style={{ margin:"0 0 4px", fontSize:19, fontWeight:800, color:"#0f172a" }}>Edit Payroll</h2>
             <p style={{ margin:"0 0 18px", color:"#64748b", fontSize:13 }}>{editRecord.employeeName || editRecord.userName} · {formatDate(editRecord.payrollMonth)}</p>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:12 }}>
               {[
-                ["Basic Salary", "basicSalary", "number"], ["HRA", "hra", "number"],
-                ["Special Allowance", "specialAllowance", "number"], ["Conveyance Allowance", "conveyanceAllowance", "number"],
-                ["Medical Allowance", "medicalAllowance", "number"], ["LTA", "lta", "number"],
-                ["Other Allowances", "otherAllowances", "number"], ["Employee PF", "pfEmployee", "number"],
-                ["Employee ESI", "esiEmployee", "number"], ["Professional Tax", "professionalTax", "number"],
-                ["Tax Deductions", "taxDeductions", "number"], ["Other Deductions", "otherDeductions", "number"],
-                ["LOP Days", "lopDays", "number"], ["Overtime Hours", "overtimeHours", "number"],
+                ["Basic Salary", "Basicsalary", "number"], ["HRA", "hra", "number"],
+                ["Special Allowance", "Specialallowance", "number"], ["Conveyance Allowance", "Conveyanceallowance", "number"],
+                ["Medical Allowance", "Medicalallowance", "number"], ["LTA", "lta", "number"],
+                ["Other Allowances", "Otherallowances", "number"], ["Employee PF", "Pfemployee", "number"],
+                ["Employee ESI", "Esiemployee", "number"], ["Professional Tax", "Professionaltax", "number"],
+                ["Tax Deductions", "Taxdeductions", "number"], ["Other Deductions", "Otherdeductions", "number"],
+                ["Lop Days", "Lopdays", "number"], ["Overtime Hours", "Overtimehours", "number"],
               ].map(([label, key, type]) => (
                 <label key={key} style={{ display:"grid", gap:5, fontSize:11, fontWeight:700, color:"#64748b" }}>
                   {label}

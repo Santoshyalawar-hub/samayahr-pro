@@ -27,6 +27,7 @@ import EmployeePerformanceDashboard from "../features/Employee/pages/EmployeePer
 import EmployeeExit                 from "../features/Employee/pages/EmployeeExit.jsx";
 import EmployeeExitStatus           from "../features/Employee/pages/EmployeeExitStatus.jsx";
 import ChangePassword               from "../features/Employee/pages/ChangePassword.jsx";
+import AccountSecurity              from "../features/shared/AccountSecurity.jsx";
 import EmployeeHierarchy           from "../features/Employee/pages/EmployeeHierarchy.jsx";
 
 /* ── ADMIN PAGES ─────────────────────────────────────────────────────────── */
@@ -70,6 +71,8 @@ import SuperAdminHrDocuments from "../features/Super_Admin/pages/AdminHrDocument
 import GlobalAdminDashboard   from "../features/GlobalAdmin/pages/GlobalAdminDashboard.jsx";
 import GlobalCompanies        from "../features/GlobalAdmin/pages/GlobalCompanies.jsx";
 import SubscriptionsBilling   from "../features/GlobalAdmin/pages/SubscriptionsBilling.jsx";
+import BillingInvoices        from "../features/GlobalAdmin/pages/BillingInvoices.jsx";
+import RevenueManagement      from "../features/GlobalAdmin/pages/RevenueManagement.jsx";
 import PlansFeatures          from "../features/GlobalAdmin/pages/PlansFeatures.jsx";
 import UserRoleManagement     from "../features/GlobalAdmin/pages/UserRoleManagement.jsx";
 import ReportsAnalytics       from "../features/GlobalAdmin/pages/ReportsAnalytics.jsx";
@@ -141,6 +144,7 @@ const PAGE_REGISTRY = {
   ad_company:     { component: CompanyManagement,    title: "Company",            role: "ADMIN" },
   ad_work:        { component: WorkArrangementSettings, title: "Work Arrangements", role: "ADMIN" },
   ad_email:       { component: EmailManagement,      title: "Email management",   role: "ADMIN" },
+  ad_security:    { component: AccountSecurity,      title: "Account security",   role: "ADMIN" },
 
   // ── SUPER ADMIN ───────────────────────────────────────────────────────────
   sa_home:    { component: SuperAdminDashboard,   title: "Dashboard",        role: "SUPER_ADMIN" },
@@ -154,6 +158,7 @@ const PAGE_REGISTRY = {
   sa_policy:  { component: SuperAdminPolicies,    title: "Policy Vault",     role: "SUPER_ADMIN" },
   sa_work:    { component: WorkArrangementSettings, title: "Work Arrangements", role: "SUPER_ADMIN" },
   sa_email:   { component: EmailManagement,       title: "Email management", role: "SUPER_ADMIN" },
+  sa_security: { component: AccountSecurity, title: "Account security", role: "SUPER_ADMIN" },
   sa_company: { component: CompanyManagement,     title: "Company Settings", role: "SUPER_ADMIN" },
   sa_audit:   { component: AdminAuditLogs,        title: "Audit Logs",       role: "SUPER_ADMIN" },
   sa_support: { component: Support,               title: "Support",          role: "SUPER_ADMIN" },
@@ -162,16 +167,19 @@ const PAGE_REGISTRY = {
   ga_home:     { component: GlobalAdminDashboard,   title: "Dashboard",         role: "GLOBAL_ADMIN" },
   ga_org:      { component: GlobalCompanies,        title: "Companies",         role: "GLOBAL_ADMIN" },
   ga_billing:  { component: SubscriptionsBilling,   title: "Subscriptions",     role: "GLOBAL_ADMIN" },
+  ga_invoices: { component: BillingInvoices, title: "Billing & Invoices", role: "GLOBAL_ADMIN" },
+  ga_revenue: { component: RevenueManagement, title: "Revenue Management", role: "GLOBAL_ADMIN" },
   ga_features: { component: PlansFeatures,          title: "Plans & Features",   role: "GLOBAL_ADMIN" },
-  ga_users:    { component: UserRoleManagement,     title: "Users & Roles",     role: "GLOBAL_ADMIN" },
-  ga_reports:  { component: ReportsAnalytics,       title: "Reports",           role: "GLOBAL_ADMIN" },
-  ga_paysetup: { component: SalarySlipSettingsPage, title: "Salary Setup",      role: "GLOBAL_ADMIN" },
-  ga_security: { component: SecurityCompliance,     title: "Security",          role: "GLOBAL_ADMIN" },
-  ga_tickets:  { component: SupportTickets,         title: "Support Tickets",   role: "GLOBAL_ADMIN" },
-  ga_audit:    { component: SystemLogs,             title: "Audit Logs",        role: "GLOBAL_ADMIN" },
-  ga_config:   { component: SystemSettings,         title: "Settings",          role: "GLOBAL_ADMIN" },
+  ga_users:    { component: UserRoleManagement,     title: "User Management",   role: "GLOBAL_ADMIN" },
+  ga_reports:  { component: ReportsAnalytics,       title: "Analytics",          role: "GLOBAL_ADMIN" },
+  ga_paysetup: { component: SalarySlipSettingsPage, title: "Salary Slip Settings", role: "GLOBAL_ADMIN" },
+  ga_security: { component: SecurityCompliance,     title: "Security & Compliance", role: "GLOBAL_ADMIN" },
+  ga_tickets:  { component: SupportTickets,         title: "Support",            role: "GLOBAL_ADMIN" },
+  ga_audit:    { component: SystemLogs,             title: "System Logs",        role: "GLOBAL_ADMIN" },
+  ga_config:   { component: SystemSettings,         title: "Platform Settings",  role: "GLOBAL_ADMIN" },
   ga_maintenance: { component: MaintenanceMode, title: "Maintenance Mode", role: "GLOBAL_ADMIN" },
   ga_communications: { component: PlatformEmailManagement, title: "Email Communications", role: "GLOBAL_ADMIN" },
+  ga_account: { component: AccountSecurity, title: "Account security", role: "GLOBAL_ADMIN" },
 };
 
 // ── ROLE SETS ─────────────────────────────────────────────────────────────────
@@ -239,6 +247,33 @@ export default function AppShell() {
   });
 
   useEffect(() => {
+    const setIcon = logoUrl => {
+      const tenantCode = (localStorage.getItem("tenantCode") || "").trim();
+      const cacheMatches = Boolean(tenantCode) && localStorage.getItem("companyBrandTenantCode") === tenantCode;
+      const name = cacheMatches ? (localStorage.getItem("companyName") || "Your company").trim() : "Your company";
+      const words = name.split(/\s+/).filter(Boolean);
+      const initials = words.slice(0, 2).map(word => word[0]).join("").toUpperCase() || "C";
+      const fallback = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FF6B35"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="white">${initials}</text></svg>`)}`;
+      document.title = roleGroup === "GLOBAL_ADMIN" ? "SamayaHR" : name;
+      document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(link => {
+        link.href = roleGroup === "GLOBAL_ADMIN" ? "/SamayaHRSidebar.png" : (logoUrl || (cacheMatches ? localStorage.getItem("companyLogoUrl") : "") || fallback);
+      });
+    };
+    if (roleGroup === "GLOBAL_ADMIN") {
+      setIcon("");
+      return;
+    }
+    const tenantCode = (localStorage.getItem("tenantCode") || "").trim();
+    const cacheMatches = Boolean(tenantCode) && localStorage.getItem("companyBrandTenantCode") === tenantCode;
+    setIcon(cacheMatches ? (localStorage.getItem("companyLogoUrl") || "") : "");
+    const onBranding = event => {
+      if (event.detail?.tenantCode === tenantCode) setIcon(event.detail.logoUrl || "");
+    };
+    window.addEventListener("company-branding-updated", onBranding);
+    return () => window.removeEventListener("company-branding-updated", onBranding);
+  }, [roleGroup, currentPage]);
+
+  useEffect(() => {
     sessionStorage.setItem("currentPage", currentPage);
   }, [currentPage]);
 
@@ -283,10 +318,13 @@ export default function AppShell() {
   const PageComponent = pageConfig.component;
   const pageTitle     = pageConfig.title;
   const childProps    = { currentPage, navigateTo, pageTitle };
+  const pageOptions = Object.entries(PAGE_REGISTRY)
+    .filter(([key, config]) => getRoleGroup(config.role) === roleGroup && featureAllowed(key))
+    .map(([key, config]) => ({ key, title: config.title }));
 
   if (roleGroup === "EMPLOYEE") {
     return (
-      <EmployeeLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle}>
+      <EmployeeLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle} pageOptions={pageOptions}>
         <PageComponent {...childProps} />
       </EmployeeLayout>
     );
@@ -294,7 +332,7 @@ export default function AppShell() {
 
   if (roleGroup === "ADMIN") {
     return (
-      <AdminLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle}>
+      <AdminLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle} pageOptions={pageOptions}>
         <PageComponent {...childProps} />
       </AdminLayout>
     );
@@ -302,7 +340,7 @@ export default function AppShell() {
 
   if (roleGroup === "SUPER_ADMIN") {
     return (
-      <SuperAdminLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle}>
+      <SuperAdminLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle} pageOptions={pageOptions}>
         <PageComponent {...childProps} />
       </SuperAdminLayout>
     );
@@ -310,7 +348,7 @@ export default function AppShell() {
 
   if (roleGroup === "GLOBAL_ADMIN") {
     return (
-      <GlobalAdminLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle}>
+      <GlobalAdminLayout currentPage={currentPage} navigateTo={navigateTo} onLogout={handleLogout} pageTitle={pageTitle} pageOptions={pageOptions}>
         <PageComponent {...childProps} />
       </GlobalAdminLayout>
     );

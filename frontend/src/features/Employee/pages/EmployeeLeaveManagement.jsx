@@ -88,7 +88,7 @@ export default function EmployeeLeaves() {
         setBalances([]);
       }
     } catch {
-      setError("Unable to load leave records.");
+      setError("Unable To Load Leave Records.");
     } finally {
       setLoading(false);
     }
@@ -182,12 +182,12 @@ export default function EmployeeLeaves() {
               borderRadius: "50%",
               border: `3px solid ${T.coral}`,
               borderTopColor: "transparent",
-              animation: "astSpin .8s linear infinite",
+              animation: "astspin .8s linear infinite",
               margin: "0 auto 10px",
             }}
           />
           <style>{`@keyframes astSpin{to{transform:rotate(360deg)}}`}</style>
-          <p style={{ fontSize: 13, color: "#94a3b8" }}>Loading leave records…</p>
+          <p style={{ fontSize: 13, color: "#94a3b8" }}>Loading Leave Records…</p>
         </div>
       </div>
     );
@@ -206,9 +206,9 @@ export default function EmployeeLeaves() {
             zIndex: 100,
             padding: "12px 18px",
             borderRadius: 12,
-            background: toast.type === "success" ? "#ECFDF5" : "#FEF2F2",
-            border: `1.5px solid ${toast.type === "success" ? "#A7F3D0" : "#FECACA"}`,
-            color: toast.type === "success" ? "#065F46" : "#991B1B",
+            background: toast.type === "success" ? "#ecfdf5" : "#fef2f2",
+            border: `1.5px solid ${toast.type === "success" ? "#a7f3d0" : "#fecaca"}`,
+            color: toast.type === "success" ? "#065f46" : "#991b1b",
             fontSize: 13,
             fontWeight: 600,
             boxShadow: "0 8px 24px rgba(0,0,0,.12)",
@@ -276,7 +276,7 @@ export default function EmployeeLeaves() {
                 marginBottom: 4,
               }}
             >
-              SamayaHR · Time Off
+              Time Off
             </p>
             <h1 className="fd" style={{ fontSize: 22, fontWeight: 900, color: "#fff", margin: 0 }}>
               Leave Planner
@@ -363,7 +363,7 @@ export default function EmployeeLeaves() {
                 <input
                   className="lv-input"
                   style={{ width: "100%" }}
-                  placeholder="Brief reason for your request…"
+                  placeholder="Brief Reason For Your Request…"
                   value={formData.reason}
                   onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                 />
@@ -425,7 +425,7 @@ export default function EmployeeLeaves() {
               </div>
             </div>
 
-            {error && <p style={{ fontSize: 12, color: "#DC2626", marginTop: 10 }}>{error}</p>}
+            {error && <p style={{ fontSize: 12, color: "#dc2626", marginTop: 10 }}>{error}</p>}
 
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 16, gap: 10 }}>
               <button
@@ -501,28 +501,28 @@ export default function EmployeeLeaves() {
               label: "Total Requests",
               val: leaves.length,
               accent: T.coral,
-              bg: "rgba(255,107,53,.08)",
+              bg: "Rgba(255,107,53,.08)",
               icon: "📋",
             },
             {
               label: "Approved",
               val: approved,
               accent: "#10B981",
-              bg: "rgba(16,185,129,.08)",
+              bg: "Rgba(16,185,129,.08)",
               icon: "✅",
             },
             {
               label: "Under Review",
               val: pending,
               accent: "#F59E0B",
-              bg: "rgba(245,158,11,.08)",
+              bg: "Rgba(245,158,11,.08)",
               icon: "⏳",
             },
             {
               label: "Days Remaining",
               val: available,
               accent: T.teal,
-              bg: "rgba(0,194,168,.08)",
+              bg: "Rgba(0,194,168,.08)",
               icon: "🗓️",
             },
           ].map((k) => (
@@ -577,7 +577,7 @@ export default function EmployeeLeaves() {
             style={{
               padding: "14px 20px",
               borderBottom: `1px solid ${T.border}`,
-              background: "linear-gradient(90deg,#FAFBFF,#F5F7FB)",
+              background: "linear-gradient(90deg,#fafbff,#f5f7fb)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -609,7 +609,7 @@ export default function EmployeeLeaves() {
                         ? cfg
                           ? cfg.bg
                           : `linear-gradient(135deg,${T.coral},#ff8c5a)`
-                        : "#F1F5F9",
+                        : "#f1f5f9",
                       color: active ? (cfg ? cfg.color : "#fff") : "#64748b",
                       borderColor: active ? (cfg ? cfg.border : "transparent") : T.border,
                       boxShadow: active && !cfg ? "0 3px 10px rgba(255,107,53,.25)" : "none",
@@ -652,10 +652,10 @@ export default function EmployeeLeaves() {
                     <td colSpan={6} style={{ padding: "48px 24px", textAlign: "center" }}>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
                         <span style={{ fontSize: 36 }}>🗓️</span>
-                        <p style={{ fontSize: 14, fontWeight: 700, color: T.navy }}>No requests found</p>
+                        <p style={{ fontSize: 14, fontWeight: 700, color: T.navy }}>No Requests Found</p>
                         <p style={{ fontSize: 12, color: "#94a3b8" }}>
                           {filterStatus === "ALL"
-                            ? "You haven't submitted any leave requests yet."
+                            ? "You Haven't Submitted Any Leave Requests Yet."
                             : `No ${STATUS_CFG[filterStatus]?.label.toLowerCase() || filterStatus.toLowerCase()} requests.`}
                         </p>
                       </div>
@@ -666,9 +666,9 @@ export default function EmployeeLeaves() {
                     const sc = STATUS_CFG[l.status] || {
                       label: l.status,
                       bg: "#F1F5F9",
-                      color: "#64748b",
+                      color: "#64748B",
                       border: T.border,
-                      dot: "#94a3b8",
+                      dot: "#94A3B8",
                     };
 
                     const typeLabel =
@@ -682,7 +682,7 @@ export default function EmployeeLeaves() {
                           <code
                             style={{
                               fontSize: 11,
-                              background: "#F1F5F9",
+                              background: "#f1f5f9",
                               padding: "3px 8px",
                               borderRadius: 6,
                               color: "#475569",
@@ -815,7 +815,7 @@ export default function EmployeeLeaves() {
               {Math.round(consumedPercentage)}% consumed
             </p>
             <p style={{ fontSize: 10, color: "#94a3b8" }}>
-              {rejected > 0 ? `${rejected} declined` : "No declined requests"}
+              {rejected > 0 ? `${rejected} declined` : "No Declined Requests"}
             </p>
           </div>
         </div>

@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
   const handleRequest = async (e) => {
     e.preventDefault();
     setError("");
-    if (!email.trim()) { setError("Please enter your email address."); return; }
+    if (!email.trim()) { setError("Please Enter Your Email Address."); return; }
     setLoading(true);
     try {
       await apiFetch("/api/auth/forgot-password", { email: email.trim().toLowerCase() });
@@ -74,21 +74,21 @@ export default function ForgotPasswordPage() {
   const handleReset = async (e) => {
     e.preventDefault();
     setError("");
-    if (pass.length < 8) { setError("Password must be at least 8 characters."); return; }
-    if (pass !== confirm) { setError("Passwords do not match."); return; }
+    if (pass.length < 8) { setError("Password Must Be At Least 8 Characters."); return; }
+    if (pass !== confirm) { setError("Passwords Do Not Match."); return; }
     setLoading(true);
     try {
       await apiFetch("/api/auth/reset-password", { token: resetToken, newPassword: pass });
       setDone(true);
     } catch (err) {
-      setError(err.message || "The reset link may have expired. Please request a new one.");
+      setError(err.message || "The Reset Link May Have Expired. Please Request A New One.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F7F8FA", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100vh", background: "#f7f8fa", display: "flex", flexDirection: "column" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap');
         *, *::before, *::after { font-family: 'DM Sans', sans-serif; box-sizing: border-box; }
@@ -140,9 +140,9 @@ export default function ForgotPasswordPage() {
           {done && step === "request" && (
             <div style={{ textAlign:"center" }}>
               <div style={{ width:72, height:72, borderRadius:20, background:"rgba(16,185,129,.1)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 20px" }}>
-                <svg width="36" height="36" fill="none" stroke="#10b981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <svg width="36" height="36" fill="none" stroke="#10B981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z"/></svg>
               </div>
-              <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 10px" }}>Check your inbox</h2>
+              <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 10px" }}>Check Your Inbox</h2>
               <p style={{ fontSize:14, color:"#64748b", lineHeight:1.7, margin:"0 0 24px" }}>
                 If <strong>{email}</strong> is registered, you'll receive a password reset link within a few minutes. Check your spam folder if you don't see it.
               </p>
@@ -158,15 +158,15 @@ export default function ForgotPasswordPage() {
           {done && step === "reset" && (
             <div style={{ textAlign:"center" }}>
               <div style={{ width:72, height:72, borderRadius:20, background:"rgba(16,185,129,.1)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 20px" }}>
-                <svg width="36" height="36" fill="none" stroke="#10b981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg width="36" height="36" fill="none" stroke="#10B981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z"/></svg>
               </div>
-              <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 10px" }}>Password updated!</h2>
+              <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 10px" }}>Password Updated!</h2>
               <p style={{ fontSize:14, color:"#64748b", lineHeight:1.7, margin:"0 0 24px" }}>
                 Your password has been reset successfully. You can now sign in with your new password.
               </p>
               <button className="fp-btn" onClick={()=>navigate("/login")}>
                 Sign In Now
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                <svg width="14" height="14" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7L5 5M0 0L-5 5M5-5H6" /></svg>
               </button>
             </div>
           )}
@@ -176,11 +176,11 @@ export default function ForgotPasswordPage() {
             <>
               {/* Icon + title */}
               <div style={{ textAlign:"center", marginBottom:28 }}>
-                <div style={{ width:64, height:64, borderRadius:18, background:"linear-gradient(135deg,#FF6B35,#FF5722)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", boxShadow:"0 6px 20px rgba(255,107,53,.35)" }}>
-                  <svg width="30" height="30" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                <div style={{ width:64, height:64, borderRadius:18, background:"linear-gradient(135deg,#ff6b35,#ff5722)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", boxShadow:"0 6px 20px rgba(255,107,53,.35)" }}>
+                  <svg width="30" height="30" fill="none" stroke="#Fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M15 7A2 2 0 012 2M4 0A6 6 0 01-7.743 5.743L11 17H9V2H7V2H4A1 1 0 01-1-1V-2.586A1 1 0 01.293-.707L5.964-5.964A6 6 0 1121 9Z"/></svg>
                 </div>
-                <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 8px" }}>Forgot your password?</h2>
-                <p style={{ fontSize:13, color:"#64748b", margin:0, lineHeight:1.6 }}>Enter your work email and we'll send a reset link.</p>
+                <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 8px" }}>Forgot Your Password?</h2>
+                <p style={{ fontSize:13, color:"#64748b", margin:0, lineHeight:1.6 }}>Enter Your Work Email And We'll Send A Reset Link.</p>
               </div>
 
               {error && (
@@ -195,25 +195,25 @@ export default function ForgotPasswordPage() {
                     Work Email <span style={{ color:C.coral }}>*</span>
                   </label>
                   <div style={{ position:"relative" }}>
-                    <div style={{ position:"absolute", left:13, top:"50%", transform:"translateY(-50%)", color:"#9ca3af" }}>
-                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <div style={{ position:"absolute", left:13, top:"50%", transform:"translatey(-50%)", color:"#9ca3af" }}>
+                      <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z"/></svg>
                     </div>
-                    <input type="email" className="fp-input" placeholder="you@company.com"
+                    <input type="email" className="fp-input" placeholder="You@Company.Com"
                       value={email} onChange={e=>{setEmail(e.target.value);setError("");}} required />
                   </div>
                 </div>
 
                 <button type="submit" disabled={loading} className="fp-btn">
                   {loading
-                    ? <><svg style={{ animation:"fp-spin 1s linear infinite", width:15, height:15 }} fill="none" viewBox="0 0 24 24"><circle style={{ opacity:.25 }} cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path style={{ opacity:.75 }} fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Sending...</>
-                    : <>Send Reset Link <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></>
+                    ? <><svg style={{ animation:"fp-spin 1s linear infinite", width:15, height:15 }} fill="none" viewBox="0 0 24 24"><circle style={{ opacity:.25 }} cx="12" cy="12" r="10" stroke="Currentcolor" strokeWidth="4"/><path style={{ opacity:.75 }} fill="Currentcolor" d="M4 12A8 8 0 018-8V0C5.373 0 0 5.373 0 12H4Z"/></svg>Sending...</>
+                    : <>Send Reset Link <svg width="14" height="14" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7L5 5M0 0L-5 5M5-5H6"/></svg></>
                   }
                 </button>
               </form>
 
               <p style={{ marginTop:20, textAlign:"center", fontSize:12, color:"#9ca3af", lineHeight:1.6 }}>
                 Remembered it?{" "}
-                <button onClick={()=>navigate("/login")} style={{ background:"none", border:"none", cursor:"pointer", color:C.coral, fontWeight:700, fontSize:12, padding:0 }}>Sign in →</button>
+                <button onClick={()=>navigate("/login")} style={{ background:"none", border:"none", cursor:"pointer", color:C.coral, fontWeight:700, fontSize:12, padding:0 }}>Sign In →</button>
               </p>
             </>
           )}
@@ -222,11 +222,11 @@ export default function ForgotPasswordPage() {
           {!done && step === "reset" && (
             <>
               <div style={{ textAlign:"center", marginBottom:28 }}>
-                <div style={{ width:64, height:64, borderRadius:18, background:"linear-gradient(135deg,#FF6B35,#FF5722)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", boxShadow:"0 6px 20px rgba(255,107,53,.35)" }}>
-                  <svg width="30" height="30" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <div style={{ width:64, height:64, borderRadius:18, background:"linear-gradient(135deg,#ff6b35,#ff5722)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", boxShadow:"0 6px 20px rgba(255,107,53,.35)" }}>
+                  <svg width="30" height="30" fill="none" stroke="#Fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 15V2M-6 4H12A2 2 0 002-2V-6A2 2 0 00-2-2H6A2 2 0 00-2 2V6A2 2 0 002 2Zm10-10V7A4 4 0 00-8 0V4H8Z"/></svg>
                 </div>
-                <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 8px" }}>Set new password</h2>
-                <p style={{ fontSize:13, color:"#64748b", margin:0, lineHeight:1.6 }}>Choose a strong password for your account.</p>
+                <h2 className="fp-sora" style={{ fontSize:24, fontWeight:900, color:C.navy, margin:"0 0 8px" }}>Set New Password</h2>
+                <p style={{ fontSize:13, color:"#64748b", margin:0, lineHeight:1.6 }}>Choose A Strong Password For Your Account.</p>
               </div>
 
               {error && (
@@ -246,23 +246,23 @@ export default function ForgotPasswordPage() {
                     New Password <span style={{ color:C.coral }}>*</span>
                   </label>
                   <div style={{ position:"relative" }}>
-                    <div style={{ position:"absolute", left:13, top:"50%", transform:"translateY(-50%)", color:"#9ca3af" }}>
-                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <div style={{ position:"absolute", left:13, top:"50%", transform:"translatey(-50%)", color:"#9ca3af" }}>
+                      <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15V2M-6 4H12A2 2 0 002-2V-6A2 2 0 00-2-2H6A2 2 0 00-2 2V6A2 2 0 002 2Zm10-10V7A4 4 0 00-8 0V4H8Z"/></svg>
                     </div>
                     <input
                       type={showPass ? "text" : "password"}
                       className="fp-input"
-                      placeholder="At least 8 characters"
+                      placeholder="At Least 8 Characters"
                       style={{ paddingRight:42 }}
                       value={pass}
                       onChange={e=>{setPass(e.target.value);setError("");}}
                       required minLength={8} />
                     <button type="button" onClick={()=>setShowPass(p=>!p)}
-                      style={{ position:"absolute", right:13, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", color:"#9ca3af", padding:0 }}>
-                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8">
+                      style={{ position:"absolute", right:13, top:"50%", transform:"translatey(-50%)", background:"none", border:"none", cursor:"pointer", color:"#9ca3af", padding:0 }}>
+                      <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8">
                         {showPass
-                          ? <><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></>
-                          : <><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></>
+                          ? <><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19C-4.478 0-8.268-2.943-9.543-7A9.97 9.97 0 011.563-3.029M5.858.908A3 3 0 114.243 4.243M9.878 9.878L4.242 4.242M9.88 9.88L-3.29-3.29M7.532 7.532L3.29 3.29M3 3L3.59 3.59M0 0A9.953 9.953 0 0112 5C4.478 0 8.268 2.943 9.543 7A10.025 10.025 0 01-4.132 5.411M0 0L21 21"/></>
+                          : <><path strokeLinecap="round" strokeLinejoin="round" d="M15 12A3 3 0 11-6 0 3 3 0 016 0Z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5C4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/></>
                         }
                       </svg>
                     </button>
@@ -274,26 +274,26 @@ export default function ForgotPasswordPage() {
                     Confirm Password <span style={{ color:C.coral }}>*</span>
                   </label>
                   <div style={{ position:"relative" }}>
-                    <div style={{ position:"absolute", left:13, top:"50%", transform:"translateY(-50%)", color:"#9ca3af" }}>
-                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <div style={{ position:"absolute", left:13, top:"50%", transform:"translatey(-50%)", color:"#9ca3af" }}>
+                      <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12L2 2 4-4M5.618-4.016A11.955 11.955 0 0112 2.944A11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9C0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016Z"/></svg>
                     </div>
                     <input
                       type={showPass ? "text" : "password"}
                       className="fp-input"
-                      placeholder="Repeat password"
+                      placeholder="Repeat Password"
                       value={confirm}
                       onChange={e=>{setConfirm(e.target.value);setError("");}}
                       required />
                   </div>
                   {confirm && pass !== confirm && (
-                    <p style={{ fontSize:11, color:"#ef4444", margin:"5px 0 0", fontWeight:600 }}>Passwords don't match</p>
+                    <p style={{ fontSize:11, color:"#ef4444", margin:"5px 0 0", fontWeight:600 }}>Passwords Don't Match</p>
                   )}
                 </div>
 
                 <button type="submit" disabled={loading || (confirm && pass !== confirm)} className="fp-btn" style={{ marginTop:4 }}>
                   {loading
-                    ? <><svg style={{ animation:"fp-spin 1s linear infinite", width:15, height:15 }} fill="none" viewBox="0 0 24 24"><circle style={{ opacity:.25 }} cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path style={{ opacity:.75 }} fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Updating...</>
-                    : <>Reset Password <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></>
+                    ? <><svg style={{ animation:"fp-spin 1s linear infinite", width:15, height:15 }} fill="none" viewBox="0 0 24 24"><circle style={{ opacity:.25 }} cx="12" cy="12" r="10" stroke="Currentcolor" strokeWidth="4"/><path style={{ opacity:.75 }} fill="Currentcolor" d="M4 12A8 8 0 018-8V0C5.373 0 0 5.373 0 12H4Z"/></svg>Updating...</>
+                    : <>Reset Password <svg width="14" height="14" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7L5 5M0 0L-5 5M5-5H6"/></svg></>
                   }
                 </button>
               </form>
@@ -303,7 +303,7 @@ export default function ForgotPasswordPage() {
       </div>
 
       <footer style={{ textAlign:"center", padding:"20px", fontSize:12, color:"#9ca3af" }}>
-        © {new Date().getFullYear()} SamayaHR · <a href="/privacy" style={{ color:"#FF6B35", textDecoration:"none" }}>Privacy Policy</a>
+        © {new Date().getFullYear()} SamayaHR · <a href="/privacy" style={{ color:"#ff6b35", textDecoration:"none" }}>Privacy Policy</a>
       </footer>
     </div>
   );

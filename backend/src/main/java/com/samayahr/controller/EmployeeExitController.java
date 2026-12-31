@@ -25,7 +25,7 @@ public class EmployeeExitController {
             @RequestBody Map<String, String> request) {
         try {
             EmployeeExit exit = employeeExitService.submitExitRequest(request);
-            return ResponseEntity.ok(ApiResponse.success("Exit request submitted successfully", exit));
+            return ResponseEntity.ok(ApiResponse.success("Exit Request Submitted Successfully", exit));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -36,7 +36,7 @@ public class EmployeeExitController {
     public ResponseEntity<ApiResponse<EmployeeExit>> getExitStatus() {
         try {
             EmployeeExit exit = employeeExitService.getMyExitStatus();
-            return ResponseEntity.ok(ApiResponse.success("Exit status fetched", exit));
+            return ResponseEntity.ok(ApiResponse.success("Exit Status Fetched", exit));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -49,7 +49,7 @@ public class EmployeeExitController {
             @RequestParam String tenantCode) {
         try {
             List<EmployeeExit> list = employeeExitService.getAllByTenant(tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Exit requests fetched", list));
+            return ResponseEntity.ok(ApiResponse.success("Exit Requests Fetched", list));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -63,7 +63,7 @@ public class EmployeeExitController {
             @RequestBody(required = false) Map<String, String> body) {
         try {
             EmployeeExit exit = employeeExitService.approve(id, body != null ? body : Map.of());
-            return ResponseEntity.ok(ApiResponse.success("Exit request approved", exit));
+            return ResponseEntity.ok(ApiResponse.success("Exit Request Approved", exit));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -77,7 +77,7 @@ public class EmployeeExitController {
             @RequestBody Map<String, String> body) {
         try {
             EmployeeExit exit = employeeExitService.reject(id, body);
-            return ResponseEntity.ok(ApiResponse.success("Exit request rejected", exit));
+            return ResponseEntity.ok(ApiResponse.success("Exit Request Rejected", exit));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

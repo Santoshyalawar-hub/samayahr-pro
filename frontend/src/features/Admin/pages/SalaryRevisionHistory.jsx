@@ -127,7 +127,7 @@ export default function SalaryRevisionHistory() {
               <input
                 value={empSearch}
                 onChange={e => setEmpSearch(e.target.value)}
-                placeholder="Search employees…"
+                placeholder="Search Employees…"
                 style={{ border: "none", outline: "none", background: "transparent", fontSize: 12, color: T.navy, width: "100%" }}
               />
             </div>
@@ -136,7 +136,7 @@ export default function SalaryRevisionHistory() {
             {empLoading ? (
               <p style={{ fontSize: 12, color: "#94a3b8", textAlign: "center", padding: "20px 0" }}>Loading…</p>
             ) : filtered.length === 0 ? (
-              <p style={{ fontSize: 12, color: "#94a3b8", textAlign: "center", padding: "20px 0" }}>No employees found</p>
+              <p style={{ fontSize: 12, color: "#94a3b8", textAlign: "center", padding: "20px 0" }}>No Employees Found</p>
             ) : (
               filtered.map(emp => (
                 <div
@@ -162,8 +162,8 @@ export default function SalaryRevisionHistory() {
           {!selected ? (
             <div className="srh-card" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 300 }}>
               <div style={{ textAlign: "center" }}>
-                <User size={32} color="#cbd5e1" style={{ marginBottom: 10 }} />
-                <p style={{ fontSize: 13, color: "#94a3b8" }}>Select an employee to view their salary revision history</p>
+                <User size={32} color="#Cbd5E1" style={{ marginBottom: 10 }} />
+                <p style={{ fontSize: 13, color: "#94a3b8" }}>Select An Employee To View Their Salary Revision History</p>
               </div>
             </div>
           ) : (
@@ -195,19 +195,19 @@ export default function SalaryRevisionHistory() {
               {/* Timeline */}
               {loading ? (
                 <div className="srh-card" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 200 }}>
-                  <p style={{ fontSize: 13, color: "#94a3b8" }}>Loading history…</p>
+                  <p style={{ fontSize: 13, color: "#94a3b8" }}>Loading History…</p>
                 </div>
               ) : sortedDates.length === 0 ? (
                 <div className="srh-card" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: 200, gap: 8 }}>
-                  <History size={28} color="#cbd5e1" />
-                  <p style={{ fontSize: 13, color: "#94a3b8" }}>No salary revisions recorded yet</p>
-                  <p style={{ fontSize: 11, color: "#cbd5e1" }}>Changes will appear here after the first salary update</p>
+                  <History size={28} color="#Cbd5E1" />
+                  <p style={{ fontSize: 13, color: "#94a3b8" }}>No Salary Revisions Recorded Yet</p>
+                  <p style={{ fontSize: 11, color: "#cbd5e1" }}>Changes Will Appear Here After The First Salary Update</p>
                 </div>
               ) : (
                 sortedDates.map((date, di) => (
                   <div key={date} className="srh-card srh-in" style={{ marginBottom: 12, animationDelay: `${di * .05}s` }}>
                     {/* Date header */}
-                    <div style={{ padding: "10px 18px", borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 8, background: "rgba(13,31,45,.02)" }}>
+                    <div style={{ padding: "10px 18px", borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 8, background: "Rgba(13,31,45,.02)" }}>
                       <div style={{ width: 6, height: 6, borderRadius: "50%", background: T.coral }} />
                       <p className="fd" style={{ fontSize: 12, fontWeight: 800, color: T.navy }}>
                         {new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
@@ -234,7 +234,7 @@ export default function SalaryRevisionHistory() {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                               <p style={{ fontSize: 13, fontWeight: 600, color: T.navy }}>{rev.componentName || rev.componentKey}</p>
-                              <span className="srh-badge" style={{ background: rev.componentType === "EARNING" ? "rgba(0,194,168,.1)" : "rgba(239,68,68,.08)", color: rev.componentType === "EARNING" ? T.teal : "#dc2626" }}>
+                              <span className="srh-badge" style={{ background: rev.componentType === "EARNING" ? "Rgba(0,194,168,.1)" : "Rgba(239,68,68,.08)", color: rev.componentType === "EARNING" ? T.teal : "#dc2626" }}>
                                 {rev.componentType}
                               </span>
                             </div>
@@ -251,7 +251,7 @@ export default function SalaryRevisionHistory() {
                           {/* Delta badge */}
                           {amtDiff !== null && amtDiff !== 0 && (
                             <div style={{ flexShrink: 0 }}>
-                              <span className="srh-badge" style={{ background: amtDiff > 0 ? "rgba(34,197,94,.1)" : "rgba(239,68,68,.1)", color: amtDiff > 0 ? "#16a34a" : "#dc2626", fontSize: 11 }}>
+                              <span className="srh-badge" style={{ background: amtDiff > 0 ? "Rgba(34,197,94,.1)" : "Rgba(239,68,68,.1)", color: amtDiff > 0 ? "#16a34a" : "#dc2626", fontSize: 11 }}>
                                 {amtDiff > 0 ? "+" : ""}{fmt(amtDiff)}
                               </span>
                             </div>

@@ -106,7 +106,7 @@ function RotatingWord() {
       display: "inline-block",
       transition: "opacity .3s cubic-bezier(.4,0,.2,1), transform .3s cubic-bezier(.4,0,.2,1)",
       opacity: visible ? 1 : 0,
-      transform: visible ? "translateY(0) scale(1)" : "translateY(-12px) scale(.92)",
+      transform: visible ? "translateY(0) scale(1)" : "translatey(-12px) scale(.92)",
     }}>
       {WORDS[idx]}
     </span>
@@ -134,7 +134,7 @@ function OrbitGraphic() {
         {icons1.map((ic, i) => {
           const deg = i * 90;
           return (
-            <div key={i} style={{ position:"absolute", top:"50%", left:"50%", width:30, height:30, marginLeft:-15, marginTop:-15, borderRadius:"50%", background:`linear-gradient(135deg,${["#FF6B35","#00C2A8","#818cf8","#34d399"][i]},${["#ff9a6c","#00a896","#a5b4fc","#6ee7b7"][i]})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, boxShadow:`0 0 16px ${["rgba(255,107,53,.6)","rgba(0,194,168,.6)","rgba(129,140,248,.6)","rgba(52,211,153,.6)"][i]}`, transform:`rotate(${deg}deg) translateX(62px) rotate(-${deg}deg)` }}>
+            <div key={i} style={{ position:"absolute", top:"50%", left:"50%", width:30, height:30, marginLeft:-15, marginTop:-15, borderRadius:"50%", background:`linear-gradient(135deg,${["#ff6b35","#00c2a8","#818cf8","#34d399"][i]},${["#ff9a6c","#00a896","#a5b4fc","#6ee7b7"][i]})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, boxShadow:`0 0 16px ${["Rgba(255,107,53,.6)","Rgba(0,194,168,.6)","Rgba(129,140,248,.6)","Rgba(52,211,153,.6)"][i]}`, transform:`rotate(${deg}deg) translateX(62px) rotate(-${deg}deg)` }}>
               {ic}
             </div>
           );
@@ -146,7 +146,7 @@ function OrbitGraphic() {
         {icons2.map((ic, i) => {
           const deg = 45 + i * 90;
           return (
-            <div key={i} style={{ position:"absolute", top:"50%", left:"50%", width:24, height:24, marginLeft:-12, marginTop:-12, borderRadius:"50%", background:"rgba(255,255,255,.08)", border:"1px solid rgba(255,255,255,.18)", backdropFilter:"blur(4px)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, transform:`rotate(${deg}deg) translateX(99px) rotate(-${deg}deg)` }}>
+            <div key={i} style={{ position:"absolute", top:"50%", left:"50%", width:24, height:24, marginLeft:-12, marginTop:-12, borderRadius:"50%", background:"Rgba(255,255,255,.08)", border:"1px solid rgba(255,255,255,.18)", backdropFilter:"blur(4px)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, transform:`rotate(${deg}deg) translateX(99px) rotate(-${deg}deg)` }}>
               {ic}
             </div>
           );
@@ -247,7 +247,7 @@ export default function BookDemoPage() {
   };
 
   return (
-    <div style={{ minHeight:"100vh", background:"#F7F8FA" }}>
+    <div style={{ minHeight:"100vh", background:"#f7f8fa" }}>
       <style>{`
         @import url('[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap)');
         *, *::before, *::after { font-family:'DM Sans',sans-serif; box-sizing:border-box; }
@@ -345,12 +345,12 @@ export default function BookDemoPage() {
       `}</style>
 
       {/* ── Navbar ── */}
-      <div className="bk-page" style={{ minHeight:"100vh", background:"#F7F8FA" }}>
+      <div className="bk-page" style={{ minHeight:"100vh", background:"#f7f8fa" }}>
       <header style={{ background:"#fff", borderBottom:"1px solid #f0f0f0", position:"sticky", top:0, zIndex:100, boxShadow:"0 1px 10px rgba(0,0,0,.05)" }}>
         <nav className="bk-nav" style={{ width:"100%", maxWidth:1440, margin:"0 auto", padding:"0 clamp(16px, 3vw, 48px)", height:64, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <Link to="/" className="bk-brand" style={{ display:"flex", alignItems:"center", gap:9, textDecoration:"none" }}>
             <div className="sora" style={{ width:32, height:32, borderRadius:10, background:"linear-gradient(135deg,#FF6B35,#FF5722)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:900, fontSize:15 }}>S</div>
-            <span className="sora" style={{ fontWeight:900, fontSize:20, color:"#0D1F2D" }}>Samaya<span style={{ color:"#FF6B35" }}>HR</span></span>
+            <span className="sora" style={{ fontWeight:900, fontSize:20, color:"#0d1f2d" }}>Samaya<span style={{ color:"#ff6b35" }}>HR</span></span>
           </Link>
           <Link to="/" className="bk-home-link"
             style={{ display:"flex", alignItems:"center", gap:6, fontSize:13, fontWeight:600, color:"#6b7280", textDecoration:"none", padding:"7px 16px", borderRadius:10, border:"1.5px solid #e5e7eb", transition:"all .2s" }}
@@ -371,7 +371,7 @@ export default function BookDemoPage() {
           {/* ══ LEFT: pure visual ══ */}
           <div className="bk-visual" style={{ background:"#eef1f3", position:"relative", overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center", padding:0 }}>
 
-            <img src="/assets/homepage/Demo%20Register%20Desktop.jpg" alt="SamayaHR demo registration" style={{ position:"absolute", zIndex:1, inset:0, display:"block", width:"100%", height:"100%", objectFit:"contain", objectPosition:"center" }} />
+            <img src="/assets/homepage/Demo%20Register%20Desktop.jpg" alt="SamayaHR Demo Registration" style={{ position:"absolute", zIndex:1, inset:0, display:"block", width:"100%", height:"100%", objectFit:"contain", objectPosition:"center" }} />
             <div aria-hidden="true" style={{ position:"absolute", inset:0, background:"linear-gradient(180deg,rgba(13,31,45,.08) 0%,rgba(13,31,45,.96) 100%)" }} />
 
             <AnimatedBg />
@@ -379,15 +379,15 @@ export default function BookDemoPage() {
             {/* badge */}
             <div style={{ position:"relative", zIndex:2, display:"flex", flexDirection:"column", alignItems:"center", gap:12, textAlign:"center" }}>
               <div style={{ display:"inline-flex", alignItems:"center", gap:7, background:"rgba(255,107,53,.14)", border:"1px solid rgba(255,107,53,.3)", borderRadius:999, padding:"5px 16px" }}>
-                <span style={{ width:7, height:7, borderRadius:"50%", background:"#FF6B35", display:"inline-block", animation:"ping-dot 1.8s ease-in-out infinite" }} />
-                <span style={{ fontSize:11, fontWeight:700, letterSpacing:".1em", color:"#FF6B35", textTransform:"uppercase" }}>Free · 30 min Demo</span>
+                <span style={{ width:7, height:7, borderRadius:"50%", background:"#ff6b35", display:"inline-block", animation:"ping-dot 1.8s ease-in-out infinite" }} />
+                <span style={{ fontSize:11, fontWeight:700, letterSpacing:".1em", color:"#ff6b35", textTransform:"uppercase" }}>Free · 30 Min Demo</span>
               </div>
 
               <h2 className="sora" style={{ fontSize:"clamp(1.55rem,2.6vw,2.05rem)", fontWeight:900, color:"#fff", lineHeight:1.2, margin:0 }}>
                 Automate your
               </h2>
 
-              <p style={{ fontSize:13, color:"#6b7280", margin:0 }}>One platform · Zero complexity</p>
+              <p style={{ fontSize:13, color:"#6b7280", margin:0 }}>One Platform · Zero Complexity</p>
             </div>
 
             {/* orbit */}
@@ -399,16 +399,16 @@ export default function BookDemoPage() {
           {/* ══ RIGHT: form ══ */}
           <div className="bk-form-panel" style={{ background:"#fff", padding:"44px 40px" }}>
             <div className="bk-form-heading" style={{ marginBottom:22 }}>
-              <h3 className="sora" style={{ fontSize:22, fontWeight:900, color:"#0D1F2D", margin:"0 0 5px" }}>Get started today</h3>
-              <p style={{ fontSize:13, color:"#9ca3af", margin:0 }}>Takes 2 minutes · We confirm your slot within 24 hrs</p>
+              <h3 className="sora" style={{ fontSize:22, fontWeight:900, color:"#0d1f2d", margin:"0 0 5px" }}>Get Started Today</h3>
+              <p style={{ fontSize:13, color:"#9ca3af", margin:0 }}>Takes 2 Minutes · We Confirm Your Slot Within 24 Hrs</p>
             </div>
 
             {submitStatus.type && (
               <div className="bk-status" style={{
                 marginBottom:18, padding:"12px 16px", borderRadius:12, fontSize:14, fontWeight:500,
-                background: submitStatus.type === "success" ? "rgba(0,194,168,.08)" : "rgba(239,68,68,.08)",
-                border: `1.5px solid ${submitStatus.type === "success" ? "rgba(0,194,168,.3)" : "rgba(239,68,68,.3)"}`,
-                color: submitStatus.type === "success" ? "#00A896" : "#dc2626",
+                background: submitStatus.type === "success" ? "Rgba(0,194,168,.08)" : "Rgba(239,68,68,.08)",
+                border: `1.5px solid ${submitStatus.type === "success" ? "Rgba(0,194,168,.3)" : "Rgba(239,68,68,.3)"}`,
+                color: submitStatus.type === "success" ? "#00a896" : "#dc2626",
               }}>{submitStatus.message}</div>
             )}
 
@@ -416,15 +416,15 @@ export default function BookDemoPage() {
 
               <div className="bk-fields-grid">
                 <div className="bk-field" style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Your Name <span style={{ color:"#FF6B35" }}>*</span></label>
-                  <input type="text" name="fullName" placeholder="e.g. Rahul Sharma"
+                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Your Name <span style={{ color:"#ff6b35" }}>*</span></label>
+                  <input type="text" name="fullName" placeholder="E.G. Rahul Sharma"
                     value={formData.fullName} onChange={handleChange}
                     className={`bk-input${errors.fullName ? " err" : ""}`} />
                   {errors.fullName && <p style={{ fontSize:11, color:"#ef4444", margin:0 }}>{errors.fullName}</p>}
                 </div>
                 <div className="bk-field" style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Business Email <span style={{ color:"#FF6B35" }}>*</span></label>
-                  <input type="email" name="workEmail" placeholder="you@yourcompany.com"
+                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Business Email <span style={{ color:"#ff6b35" }}>*</span></label>
+                  <input type="email" name="workEmail" placeholder="You@Yourcompany.Com"
                     value={formData.workEmail} onChange={handleChange}
                     className={`bk-input${errors.workEmail ? " err" : ""}`} />
                   {errors.workEmail && <p style={{ fontSize:11, color:"#ef4444", margin:0 }}>{errors.workEmail}</p>}
@@ -432,14 +432,14 @@ export default function BookDemoPage() {
               </div>
 
               <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Mobile Number <span style={{ color:"#FF6B35" }}>*</span></label>
+                <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Mobile Number <span style={{ color:"#ff6b35" }}>*</span></label>
                 <div className="bk-phone-row">
                   <select name="phoneCountryCode" value={formData.phoneCountryCode} onChange={handleChange}
-                    style={{ border:"1.5px solid #e5e7eb", borderRight:"none", borderRadius:"12px 0 0 12px", padding:"11px 10px", background:"#f9fafb", fontSize:13, color:"#0D1F2D", outline:"none", flexShrink:0, width:94 }}>
-                    <option>IN +91</option>
-                    <option>US +1</option>
-                    <option>UK +44</option>
-                    <option>AE +971</option>
+                    style={{ border:"1.5px solid #e5e7eb", borderRight:"none", borderRadius:"12px 0 0 12px", padding:"11px 10px", background:"#f9fafb", fontSize:13, color:"#0d1f2d", outline:"none", flexShrink:0, width:94 }}>
+                    <option>In +91</option>
+                    <option>Us +1</option>
+                    <option>Uk +44</option>
+                    <option>Ae +971</option>
                   </select>
                   <input type="tel" name="phoneNumber" placeholder="98765 43210"
                     value={formData.phoneNumber} onChange={handleChange}
@@ -451,41 +451,41 @@ export default function BookDemoPage() {
 
               <div className="bk-fields-grid">
                 <div className="bk-field" style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Organisation <span style={{ color:"#FF6B35" }}>*</span></label>
-                  <input type="text" name="companyName" placeholder="Your company name"
+                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Organisation <span style={{ color:"#ff6b35" }}>*</span></label>
+                  <input type="text" name="companyName" placeholder="Your Company Name"
                     value={formData.companyName} onChange={handleChange}
                     className={`bk-input${errors.companyName ? " err" : ""}`} />
                   {errors.companyName && <p style={{ fontSize:11, color:"#ef4444", margin:0 }}>{errors.companyName}</p>}
                 </div>
                 <div className="bk-field" style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Job Title / Designation <span style={{ color:"#FF6B35" }}>*</span></label>
+                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Job Title / Designation <span style={{ color:"#ff6b35" }}>*</span></label>
                   <select name="role" value={formData.role} onChange={handleChange}
                     className={`bk-input${errors.role ? " err" : ""}`}>
-                    <option value="">Who best describes you?</option>
-                    <option value="HR Manager / Director">People &amp; Culture Lead</option>
+                    <option value="">Who Best Describes You?</option>
+                    <option value="HR Manager / Director">People &Amp; Culture Lead</option>
                     <option value="Founder / CEO">Business Owner / Co-Founder</option>
-                    <option value="Finance / Admin">Finance &amp; Accounts Head</option>
-                    <option value="IT / Operations">Operations &amp; Tech Lead</option>
-                    <option value="Other">Exploring for My Team</option>
+                    <option value="Finance / Admin">Finance &Amp; Accounts Head</option>
+                    <option value="IT / Operations">Operations &Amp; Tech Lead</option>
+                    <option value="Other">Exploring For My Team</option>
                   </select>
                   {errors.role && <p style={{ fontSize:11, color:"#ef4444", margin:0 }}>{errors.role}</p>}
                 </div>
                 <div className="bk-field" style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Company Size <span style={{ color:"#FF6B35" }}>*</span></label>
+                  <label style={{ fontSize:12, fontWeight:700, color:"#374151", textTransform:"uppercase", letterSpacing:".06em" }}>Company Size <span style={{ color:"#ff6b35" }}>*</span></label>
                   <select name="companySize" value={formData.companySize} onChange={handleChange} className={`bk-input${errors.companySize ? " err" : ""}`}>
-                    <option value="">Select employees</option>
-                    <option value="1-10">1–10 employees</option>
-                    <option value="11-50">11–50 employees</option>
-                    <option value="51-200">51–200 employees</option>
-                    <option value="201-500">201–500 employees</option>
-                    <option value="501+">501+ employees</option>
+                    <option value="">Select Employees</option>
+                    <option value="1-10">1–10 Employees</option>
+                    <option value="11-50">11–50 Employees</option>
+                    <option value="51-200">51–200 Employees</option>
+                    <option value="201-500">201–500 Employees</option>
+                    <option value="501+">501+ Employees</option>
                   </select>
                   {errors.companySize && <p style={{ fontSize:11, color:"#ef4444", margin:0 }}>{errors.companySize}</p>}
                 </div>
               </div>
 
-              <div className="bk-trust-row" style={{ display:"flex", flexWrap:"wrap", gap:14, background:"#F7F8FA", borderRadius:14, padding:"12px 16px" }}>
-                {[["🔒","Secure & Private"],["🆓","No Credit Card"],["⚡","Response in 24h"]].map(([ic,tx]) => (
+              <div className="bk-trust-row" style={{ display:"flex", flexWrap:"wrap", gap:14, background:"#f7f8fa", borderRadius:14, padding:"12px 16px" }}>
+                {[["🔒","Secure & Private"],["🆓","No Credit Card"],["⚡","Response In 24H"]].map(([ic,tx]) => (
                   <div key={tx} style={{ display:"flex", alignItems:"center", gap:6, fontSize:12, color:"#6b7280", fontWeight:500 }}>
                     <span>{ic}</span>{tx}
                   </div>
@@ -498,7 +498,7 @@ export default function BookDemoPage() {
 
               <p style={{ fontSize:11, color:"#9ca3af", textAlign:"center", margin:"-4px 0 0" }}>
                 No spam, ever. By submitting you agree to our{" "}
-                <Link to="/privacy" style={{ color:"#FF6B35", textDecoration:"none" }}>Privacy Policy</Link>.
+                <Link to="/privacy" style={{ color:"#ff6b35", textDecoration:"none" }}>Privacy Policy</Link>.
               </p>
             </form>
           </div>

@@ -4,12 +4,17 @@ import com.samayahr.dto.response.ApiResponse;
 import com.samayahr.entity.HierarchyNode;
 import com.samayahr.entity.HierarchyProject;
 import com.samayahr.service.HierarchyService;
+import com.samayahr.service.UserService;
+import com.samayahr.service.ActivityLogService;
+import com.samayahr.repository.CompanyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/hierarchy")
@@ -18,6 +23,28 @@ public class HierarchyController {
 
     @Autowired
     private HierarchyService hierarchyService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private ActivityLogService activityLogService;
+    @Autowired
+    private CompanyRepository companyRepository;
+
+    @ModelAttribute
+    public void authorizeTenantScope(
+            @RequestHeader(value = "X-Tenant-Code", required = false) String tenantCode,
+            jakarta.servlet.http.HttpServletRequest request) {
+        if (tenantCode == null || tenantCode.isBlank()) return; // Existing handlers return their established 400 response.
+        com.samayahr.entity.User actor = userService.getCurrentUser();
+        if (actor.getRole() == com.samayahr.entity.User.Role.GLOBAL_ADMIN) return;
+        if (!Objects.equals(actor.getTenantCode(), tenantCode))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only access your own company hierarchy");
+        boolean write = !"GET".equalsIgnoreCase(request.getMethod());
+        if (write && actor.getRole() != com.samayahr.entity.User.Role.ADMIN
+                && actor.getRole() != com.samayahr.entity.User.Role.COMPANY_ADMIN
+                && actor.getRole() != com.samayahr.entity.User.Role.SUPER_ADMIN)
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Company administrator access is required for hierarchy changes");
+    }
 
     @PutMapping("/employees/{employeeId}/manager")
     public ResponseEntity<ApiResponse<com.samayahr.entity.User>> updateEmployeeManager(
@@ -26,12 +53,13 @@ public class HierarchyController {
             @RequestBody Map<String, Object> body) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             Object managerValue = body.get("reportingManagerId");
             Long managerId = managerValue == null ? null : Long.valueOf(managerValue.toString());
             com.samayahr.entity.User updated = hierarchyService.updateReportingManager(tenantCode, employeeId, managerId);
-            return ResponseEntity.ok(ApiResponse.success("Reporting manager updated", updated));
+            logHierarchy(tenantCode, "COMPANY_HIERARCHY_MANAGER_UPDATED", "Employee reporting manager updated");
+            return ResponseEntity.ok(ApiResponse.success("Reporting Manager Updated", updated));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -43,14 +71,14 @@ public class HierarchyController {
             @RequestHeader(value = "X-Tenant-Code", required = false) String tenantCode) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             HierarchyNode tree = hierarchyService.getTreeForTenant(tenantCode);
             if (tree == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error("No hierarchy found for this tenant"));
+                        .body(ApiResponse.error("No Hierarchy Found For This Tenant"));
             }
-            return ResponseEntity.ok(ApiResponse.success("Hierarchy fetched", tree));
+            return ResponseEntity.ok(ApiResponse.success("Hierarchy Fetched", tree));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(e.getMessage()));
@@ -64,7 +92,7 @@ public class HierarchyController {
             @RequestBody Map<String, String> body) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             HierarchyNode node = hierarchyService.createRoot(
                     tenantCode,
@@ -72,8 +100,9 @@ public class HierarchyController {
                     body.getOrDefault("role", "CEO"),
                     body.get("designation"),
                     body.get("photo"));
+            logHierarchy(tenantCode, "COMPANY_HIERARCHY_ROOT_CREATED", "Company hierarchy root created");
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("Root node created", node));
+                    .body(ApiResponse.success("Root Node Created", node));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -87,7 +116,7 @@ public class HierarchyController {
             @RequestBody Map<String, String> body) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             HierarchyNode node = hierarchyService.addChild(
                     tenantCode, parentId,
@@ -95,8 +124,9 @@ public class HierarchyController {
                     body.get("role"),
                     body.get("designation"),
                     body.get("photo"));
+            logHierarchy(tenantCode, "COMPANY_HIERARCHY_NODE_CREATED", "Company hierarchy reporting node added");
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("Child node added", node));
+                    .body(ApiResponse.success("Child Node Added", node));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -110,14 +140,15 @@ public class HierarchyController {
             @RequestBody Map<String, String> body) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             HierarchyNode node = hierarchyService.updateNode(
                     tenantCode, nodeId,
                     body.get("name"),
                     body.get("designation"),
                     body.get("photo"));
-            return ResponseEntity.ok(ApiResponse.success("Node updated", node));
+            logHierarchy(tenantCode, "COMPANY_HIERARCHY_NODE_UPDATED", "Company hierarchy node updated");
+            return ResponseEntity.ok(ApiResponse.success("Node Updated", node));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -130,13 +161,21 @@ public class HierarchyController {
             @PathVariable Long nodeId) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             hierarchyService.deleteNode(tenantCode, nodeId);
-            return ResponseEntity.ok(ApiResponse.success("Node deleted", null));
+            logHierarchy(tenantCode, "COMPANY_HIERARCHY_NODE_DELETED", "Company hierarchy node and descendants deleted");
+            return ResponseEntity.ok(ApiResponse.success("Node Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
+    }
+
+    private void logHierarchy(String tenantCode, String eventType, String message) {
+        com.samayahr.entity.User actor = userService.getCurrentUser();
+        Long companyId = actor.getCompanyId();
+        if (companyId == null) companyId = companyRepository.findByTenantCode(tenantCode).map(com.samayahr.entity.Company::getId).orElse(null);
+        activityLogService.log(eventType, message, "info", "Company", companyId, tenantCode, actor.getId(), actor.getFullName());
     }
 
     /* ── GET single node ── */
@@ -145,11 +184,11 @@ public class HierarchyController {
             @RequestHeader(value = "X-Tenant-Code", required = false) String tenantCode,
             @PathVariable Long nodeId) {
         if (tenantCode == null || tenantCode.isBlank()) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+            return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
         }
         return hierarchyService.getNode(tenantCode, nodeId)
-                .map(n -> ResponseEntity.ok(ApiResponse.success("Node fetched", n)))
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error("Node not found")));
+                .map(n -> ResponseEntity.ok(ApiResponse.success("Node Fetched", n)))
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error("Node Not Found")));
     }
 
     /* ── POST project for a node ── */
@@ -160,7 +199,7 @@ public class HierarchyController {
             @RequestBody Map<String, String> body) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             HierarchyProject project = hierarchyService.addProject(
                     tenantCode, nodeId,
@@ -168,7 +207,7 @@ public class HierarchyController {
                     body.get("status"),
                     body.get("due"));
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("Project added", project));
+                    .body(ApiResponse.success("Project Added", project));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -181,10 +220,10 @@ public class HierarchyController {
             @PathVariable Long projectId) {
         try {
             if (tenantCode == null || tenantCode.isBlank()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code header is required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Tenant-Code Header Is Required"));
             }
             hierarchyService.deleteProject(tenantCode, projectId);
-            return ResponseEntity.ok(ApiResponse.success("Project deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Project Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

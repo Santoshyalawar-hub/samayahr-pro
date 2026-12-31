@@ -48,6 +48,21 @@ public class SaasEmailRetryScheduler {
         }
     }
 
+    @Transactional
+    public EmailCommunication retryNow(Long id) {
+        EmailCommunication item = records.findById(id).orElseThrow(() -> new IllegalArgumentException("Email communication not found"));
+        if (!"FAILED".equals(item.getStatus())) throw new IllegalArgumentException("Only failed email submissions can be retried");
+        if (item.getAttemptCount() >= 4) throw new IllegalArgumentException("Retry limit reached for this communication");
+        item.setNextRetryAt(LocalDateTime.now());
+        records.save(item);
+        String key = item.getIdempotencyKey();
+        if ("DEMO_ACKNOWLEDGEMENT".equals(item.getEmailType())) retryDemo(item, key);
+        else if ("COMPANY_WELCOME".equals(item.getEmailType())) retryWelcome(item, key);
+        else if ("COMPANY_INVITATION".equals(item.getEmailType())) retryInvitation(item, key);
+        else throw new IllegalArgumentException("This email type cannot be reconstructed safely for retry");
+        return records.findById(id).orElseThrow();
+    }
+
     private void retryDemo(EmailCommunication item, String key) {
         if (item.getRelatedRecordId() == null) return;
         CompanyDemoDetails demo = demos.findById(Long.valueOf(item.getRelatedRecordId())).orElse(null);

@@ -66,7 +66,7 @@ export default function AdminReimbursements() {
   };
 
   const reject = async () => {
-    if (!rejectForm.reason.trim()) { alert("Please enter a rejection reason."); return; }
+    if (!rejectForm.reason.trim()) { alert("Please Enter A Rejection Reason."); return; }
     setActionBusy(true);
     try {
       await api.put(`/api/reimbursements/${rejectForm.id}/reject`, {
@@ -115,7 +115,7 @@ export default function AdminReimbursements() {
             { label:"Total Amount",   val:fmtAmt(stats.totalAmt), color:T.coral },
           ].map(s => (
             <div key={s.label} style={{background:"#fff",border:`1.5px solid ${T.border}`,borderRadius:14,padding:"14px 16px"}}>
-              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07em",marginBottom:4}}>{s.label}</p>
+              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",marginBottom:4}}>{s.label}</p>
               <p className="fd" style={{fontSize:20,fontWeight:900,color:s.color,margin:0}}>{s.val}</p>
             </div>
           ))}
@@ -129,7 +129,7 @@ export default function AdminReimbursements() {
               style={{padding:"5px 13px",borderRadius:8,border:`1.5px solid ${filterStatus===f ? T.coral : T.border}`,
                 background: filterStatus===f ? `rgba(255,107,53,.08)` : "#fff",
                 color: filterStatus===f ? T.coral : "#64748b",
-                fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all .15s"}}>
+                fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif",transition:"All .15S"}}>
               {f}
             </button>
           ))}
@@ -146,9 +146,9 @@ export default function AdminReimbursements() {
           </div>
 
           {/* Header */}
-          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#FAFBFF"}}>
+          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#fafbff"}}>
             {["Employee","Type","Amount","Date","Actions"].map(h => (
-              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em",margin:0}}>{h}</p>
+              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07Em",margin:0}}>{h}</p>
             ))}
           </div>
 
@@ -158,7 +158,7 @@ export default function AdminReimbursements() {
             </div>
           ) : filtered.length === 0 ? (
             <div style={{padding:"40px",textAlign:"center"}}>
-              <p style={{fontSize:13,color:"#94a3b8"}}>No reimbursements found.</p>
+              <p style={{fontSize:13,color:"#94a3b8"}}>No Reimbursements Found.</p>
             </div>
           ) : (
             filtered.map(item => {
@@ -177,25 +177,25 @@ export default function AdminReimbursements() {
                   </div>
                   <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
                     <button className="ar-btn" onClick={() => setSelected(item)}
-                      style={{background:"rgba(13,31,45,.06)",color:T.navy}}>
+                      style={{background:"Rgba(13,31,45,.06)",color:T.navy}}>
                       <Eye size={10}/> View
                     </button>
                     {item.status === "PENDING" && (
                       <>
                         <button className="ar-btn" disabled={actionBusy} onClick={() => approve(item.id)}
-                          style={{background:"rgba(0,194,168,.1)",color:"#0D7A6A"}}>
+                          style={{background:"Rgba(0,194,168,.1)",color:"#0d7a6a"}}>
                           <CheckCircle size={10}/> Approve
                         </button>
                         <button className="ar-btn" disabled={actionBusy}
                           onClick={() => setRejectForm({ open:true, id:item.id, reason:"" })}
-                          style={{background:"rgba(239,68,68,.08)",color:"#991B1B"}}>
+                          style={{background:"Rgba(239,68,68,.08)",color:"#991b1b"}}>
                           <XCircle size={10}/> Reject
                         </button>
                       </>
                     )}
                     {item.status === "APPROVED" && (
                       <button className="ar-btn" disabled={actionBusy} onClick={() => markPaid(item.id)}
-                        style={{background:"rgba(99,102,241,.1)",color:"#4F46E5"}}>
+                        style={{background:"Rgba(99,102,241,.1)",color:"#4f46e5"}}>
                         <CreditCard size={10}/> Mark Paid
                       </button>
                     )}
@@ -209,9 +209,9 @@ export default function AdminReimbursements() {
 
       {/* Detail Modal */}
       {selected && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
+        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
           onClick={() => setSelected(null)}>
-          <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:480,maxHeight:"85vh",overflowY:"auto"}}
+          <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:480,maxHeight:"85Vh",overflowY:"auto"}}
             onClick={e => e.stopPropagation()}>
             <p className="fd" style={{fontSize:16,fontWeight:900,color:T.navy,marginBottom:18}}>Reimbursement Details</p>
             {[
@@ -227,18 +227,18 @@ export default function AdminReimbursements() {
               ["Rejection Reason", selected.rejectionReason || "—"],
             ].map(([label, val]) => (
               <div key={label} style={{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:`1px solid ${T.border}`}}>
-                <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06em",margin:0}}>{label}</p>
+                <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06Em",margin:0}}>{label}</p>
                 <p style={{fontSize:12,fontWeight:700,color:T.navy,margin:0,textAlign:"right",maxWidth:"60%"}}>{String(val)}</p>
               </div>
             ))}
             {selected.description && (
-              <div style={{marginTop:14,padding:14,background:"#FAFBFF",borderRadius:10,border:`1.5px solid ${T.border}`}}>
-                <p style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06em",marginBottom:6}}>Description</p>
+              <div style={{marginTop:14,padding:14,background:"#fafbff",borderRadius:10,border:`1.5px solid ${T.border}`}}>
+                <p style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06Em",marginBottom:6}}>Description</p>
                 <p style={{fontSize:12,color:"#475569",lineHeight:1.7,margin:0}}>{selected.description}</p>
               </div>
             )}
             <button onClick={() => setSelected(null)}
-              style={{marginTop:18,width:"100%",padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+              style={{marginTop:18,width:"100%",padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif"}}>
               Close
             </button>
           </div>
@@ -247,24 +247,24 @@ export default function AdminReimbursements() {
 
       {/* Reject Modal */}
       {rejectForm.open && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
+        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
           onClick={() => setRejectForm({ open:false, id:null, reason:"" })}>
           <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:400}}
             onClick={e => e.stopPropagation()}>
             <p className="fd" style={{fontSize:15,fontWeight:900,color:T.navy,marginBottom:14}}>Reject Reimbursement</p>
-            <label style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".07em",display:"block",marginBottom:6}}>
+            <label style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".07Em",display:"block",marginBottom:6}}>
               Rejection Reason *
             </label>
             <textarea value={rejectForm.reason} onChange={e => setRejectForm(p => ({...p,reason:e.target.value}))}
-              rows={3} placeholder="Enter reason for rejection…"
-              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 13px",fontSize:13,fontFamily:"'DM Sans',sans-serif",color:T.navy,resize:"vertical",boxSizing:"border-box",outline:"none"}}/>
+              rows={3} placeholder="Enter Reason For Rejection…"
+              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 13px",fontSize:13,fontFamily:"'Dm Sans',Sans-Serif",color:T.navy,resize:"vertical",boxSizing:"border-box",outline:"none"}}/>
             <div style={{display:"flex",gap:10,marginTop:16}}>
               <button onClick={() => setRejectForm({ open:false, id:null, reason:"" })}
-                style={{flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+                style={{flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif"}}>
                 Cancel
               </button>
               <button onClick={reject} disabled={actionBusy}
-                style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#EF4444,#DC2626)",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",opacity:actionBusy?.5:1}}>
+                style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:"Linear-Gradient(135Deg,#Ef4444,#Dc2626)",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif",opacity:actionBusy?.5:1}}>
                 Reject
               </button>
             </div>

@@ -505,6 +505,28 @@ public class DocumentService {
         return document;
     }
 
+    public DocumentFile getDocumentFile(Long documentId, boolean signed) throws IOException {
+        Document document = getDocumentById(documentId);
+        String url = signed ? document.getSignedFileUrl() : document.getFilePath();
+        String publicId = signed ? document.getSignedFilePublicId() : document.getCloudinaryPublicId();
+        String resourceType = signed ? document.getSignedFileResourceType() : document.getFileResourceType();
+        String accessType = signed ? document.getSignedFileAccessType() : document.getFileAccessType();
+        String name = document.getFileName() == null ? "document" : document.getFileName();
+        String type = document.getFileType() == null ? "application/octet-stream" : document.getFileType();
+        if (signed) name = name.startsWith("signed_") ? name : "signed_" + name;
+        if (url == null || url.isBlank()) throw new IllegalArgumentException("Document file is unavailable.");
+        if (resourceType == null) resourceType = "application/pdf".equals(type) ? "raw" : "image";
+        if (accessType == null) accessType = "upload"; // Existing records remain readable through the authenticated proxy.
+        if (publicId != null && !publicId.isBlank()) {
+            String format = "image".equals(resourceType) && name.lastIndexOf('.') > 0
+                    ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT) : null;
+            url = cloudinaryService.signedDeliveryUrl(publicId, resourceType, accessType, format);
+        }
+        return new DocumentFile(cloudinaryService.downloadDeliveryUrl(url, 20L * 1024 * 1024), name, type);
+    }
+
+    public record DocumentFile(byte[] bytes, String fileName, String fileType) {}
+
     // ── Upload ────────────────────────────────────────────────────────────────
 
     @Transactional
@@ -569,7 +591,7 @@ public class DocumentService {
         };
         StorageCoordinator.UploadedAsset result = storageCoordinator.uploadCompanyFile(
                 user.getCompanyId(), category, file, 10L * 1024 * 1024,
-                StorageCoordinator.Access.PUBLIC);
+                StorageCoordinator.Access.PRIVATE);
 
         // getSecureUrl() also fixes /image/upload/ → /raw/upload/ for PDFs
         String fileUrl = result.secureUrl();
@@ -582,6 +604,8 @@ public class DocumentService {
         document.setFileName(result.originalFilename());
         document.setFilePath(fileUrl);
         document.setCloudinaryPublicId(publicId);
+        document.setFileResourceType(result.resourceType());
+        document.setFileAccessType("authenticated");
         document.setFileType(result.mimeType());
         document.setFileSize(result.sizeBytes());
         document.setStatus(Document.DocumentStatus.SUBMITTED);
@@ -590,7 +614,8 @@ public class DocumentService {
         existingDoc.filter(previous -> !previous.getId().equals(saved.getId())).ifPresent(previous -> {
             documentRepository.delete(previous);
             storageCoordinator.deleteAfterCommit(previous.getCloudinaryPublicId(),
-                    "application/pdf".equals(previous.getFileType()) ? "raw" : "image");
+                    previous.getFileResourceType() == null ? ("application/pdf".equals(previous.getFileType()) ? "raw" : "image") : previous.getFileResourceType(),
+                    previous.getFileAccessType() == null ? "upload" : previous.getFileAccessType());
         });
         return saved;
     }
@@ -616,6 +641,8 @@ public class DocumentService {
 
         User user = userService.getUserById(document.getUserId());
         String oldPublicId = document.getCloudinaryPublicId();
+        String oldResourceType = document.getFileResourceType() == null ? ("application/pdf".equals(document.getFileType()) ? "raw" : "image") : document.getFileResourceType();
+        String oldAccessType = document.getFileAccessType() == null ? "upload" : document.getFileAccessType();
         StoragePathResolver.Category category = switch (document.getDocumentType()) {
             case TENTH_MARKSHEET, TWELFTH_MARKSHEET, GRADUATION_MARKSHEET,
                     POST_GRADUATION_MARKSHEET, DEGREE_CERTIFICATE -> StoragePathResolver.Category.EMPLOYEE_CERTIFICATE;
@@ -624,11 +651,13 @@ public class DocumentService {
         };
         StorageCoordinator.UploadedAsset result = storageCoordinator.uploadCompanyFile(
                 user.getCompanyId(), category, file, 5L * 1024 * 1024,
-                StorageCoordinator.Access.PUBLIC);
+                StorageCoordinator.Access.PRIVATE);
 
         document.setFileName(result.originalFilename());
         document.setFilePath(result.secureUrl());
         document.setCloudinaryPublicId(result.publicId());
+        document.setFileResourceType(result.resourceType());
+        document.setFileAccessType("authenticated");
         document.setFileType(result.mimeType());
         document.setFileSize(result.sizeBytes());
         document.setStatus(Document.DocumentStatus.SUBMITTED);
@@ -636,7 +665,7 @@ public class DocumentService {
 
         Document saved = documentRepository.save(document);
         if (oldPublicId != null && !oldPublicId.equals(result.publicId()))
-            storageCoordinator.deleteAfterCommit(oldPublicId, "application/pdf".equals(document.getFileType()) ? "raw" : "image");
+            storageCoordinator.deleteAfterCommit(oldPublicId, oldResourceType, oldAccessType);
         return saved;
     }
 
@@ -694,6 +723,17 @@ public class DocumentService {
     //  Fallback: If fetching bytes fails, we still redirect but with corrected URL.
     // ─────────────────────────────────────────────────────────────────────────
     public ResponseEntity<Resource> downloadDocument(Long documentId) {
+        if (documentId != null) {
+            try {
+                DocumentFile file = getDocumentFile(documentId, false);
+                MediaType mediaType = MediaType.parseMediaType(file.fileType());
+                return ResponseEntity.ok().contentType(mediaType).contentLength(file.bytes().length)
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.fileName() + "\"")
+                        .header("Cache-Control", "no-store").body(new ByteArrayResource(file.bytes()));
+            } catch (IOException e) {
+                throw new IllegalStateException("Unable to retrieve document from private storage.", e);
+            }
+        }
         Document document = getDocumentById(documentId);
         String fileUrl   = document.getFilePath();
         String fileName  = document.getFileName() != null
@@ -760,7 +800,11 @@ public class DocumentService {
         Document document = getDocumentById(documentId);
         documentRepository.delete(document);
         storageCoordinator.deleteAfterCommit(document.getCloudinaryPublicId(),
-                "application/pdf".equals(document.getFileType()) ? "raw" : "image");
+                document.getFileResourceType() == null ? ("application/pdf".equals(document.getFileType()) ? "raw" : "image") : document.getFileResourceType(),
+                document.getFileAccessType() == null ? "upload" : document.getFileAccessType());
+        storageCoordinator.deleteAfterCommit(document.getSignedFilePublicId(),
+                document.getSignedFileResourceType() == null ? "raw" : document.getSignedFileResourceType(),
+                document.getSignedFileAccessType() == null ? "upload" : document.getSignedFileAccessType());
     }
 
     @Transactional
@@ -778,7 +822,11 @@ public class DocumentService {
         }
         documentRepository.delete(document);
         storageCoordinator.deleteAfterCommit(document.getCloudinaryPublicId(),
-                "application/pdf".equals(document.getFileType()) ? "raw" : "image");
+                document.getFileResourceType() == null ? ("application/pdf".equals(document.getFileType()) ? "raw" : "image") : document.getFileResourceType(),
+                document.getFileAccessType() == null ? "upload" : document.getFileAccessType());
+        storageCoordinator.deleteAfterCommit(document.getSignedFilePublicId(),
+                document.getSignedFileResourceType() == null ? "raw" : document.getSignedFileResourceType(),
+                document.getSignedFileAccessType() == null ? "upload" : document.getSignedFileAccessType());
     }
 
     // ── Admin grouped view ────────────────────────────────────────────────────
@@ -833,10 +881,13 @@ public class DocumentService {
                         docData.put("fileName",        doc.getFileName());
                         docData.put("fileSize",        formatFileSize(doc.getFileSize()));
                         docData.put("uploadedOn",      doc.getUploadedAt().format(dateFormatter));
-                        docData.put("fileUrl",         url);          // original file URL (corrected)
+                        docData.put("fileUrl",         null);
+                        docData.put("fileType",        doc.getFileType());
+                        docData.put("hasFile",         doc.getFilePath() != null && !doc.getFilePath().isBlank());
                         docData.put("status",          doc.getStatus().name());
                         // ── Signed document fields ─────────────────────────────
-                        docData.put("signedFileUrl",   signedUrl);    // null if not signed
+                        docData.put("signedFileUrl",   null);
+                        docData.put("hasSignedFile",   doc.getSignedFileUrl() != null && !doc.getSignedFileUrl().isBlank());
                         docData.put("signerName",      doc.getSignerName());
                         docData.put("signed",          Boolean.TRUE.equals(doc.getSigned()));
                         docData.put("signedAt",        doc.getSignedAt() != null

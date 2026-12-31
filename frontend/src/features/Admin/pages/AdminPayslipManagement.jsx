@@ -63,7 +63,7 @@ export default function AdminPayslipManagement() {
     try {
       await api.post(`/api/payroll/${id}/generate-payslip`);
       load();
-    } catch(e) { alert("Error generating payslip: " + (e.response?.data?.message || e.message)); }
+    } catch(e) { alert("Error Generating Payslip: " + (e.response?.data?.message || e.message)); }
     finally { setGen(p => ({...p,[id]:false})); }
   };
 
@@ -72,14 +72,14 @@ export default function AdminPayslipManagement() {
     try {
       await downloadPayslip(record.id, record.userName, record.payrollMonth);
     } catch (error) {
-      alert("Could not download payslip: " + (error.response?.data?.message || error.message));
+      alert("Could Not Download Payslip: " + (error.response?.data?.message || error.message));
     } finally {
       setDownloading(p => ({ ...p, [record.id]: false }));
     }
   };
 
   const printRecord = (record) => {
-    printPayslip(record.id).catch(error => alert("Could not print payslip: " + error.message));
+    printPayslip(record.id).catch(error => alert("Could Not Print Payslip: " + error.message));
   };
 
   const normalize = r => ({
@@ -120,7 +120,7 @@ export default function AdminPayslipManagement() {
             { label:"Not Generated",  val:stats.pending,   color:"#B45309" },
           ].map(s => (
             <div key={s.label} style={{background:"#fff",border:`1.5px solid ${T.border}`,borderRadius:14,padding:"14px 16px"}}>
-              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07em",marginBottom:4}}>{s.label}</p>
+              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",marginBottom:4}}>{s.label}</p>
               <p className="fd" style={{fontSize:22,fontWeight:900,color:s.color,margin:0}}>{s.val}</p>
             </div>
           ))}
@@ -131,7 +131,7 @@ export default function AdminPayslipManagement() {
           <div style={{position:"relative",flex:1,maxWidth:320}}>
             <Search size={13} style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",color:"#94a3b8"}}/>
             <input className="aps-input" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search by employee or month…" style={{paddingLeft:32,width:"100%",boxSizing:"border-box"}}/>
+              placeholder="Search By Employee Or Month…" style={{paddingLeft:32,width:"100%",boxSizing:"border-box"}}/>
           </div>
           <button onClick={load} style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
             <RefreshCw size={12}/> Refresh
@@ -146,16 +146,16 @@ export default function AdminPayslipManagement() {
             <span style={{marginLeft:"auto",padding:"2px 9px",borderRadius:999,background:"rgba(255,107,53,.2)",color:T.coral,fontSize:10,fontWeight:700}}>{filtered.length}</span>
           </div>
 
-          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1.5fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#FAFBFF"}}>
+          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1.5fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#fafbff"}}>
             {["Employee","Month","Net Salary","Status","Payslip"].map(h => (
-              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em",margin:0}}>{h}</p>
+              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07Em",margin:0}}>{h}</p>
             ))}
           </div>
 
           {loading ? (
             <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>Loading…</p></div>
           ) : filtered.length === 0 ? (
-            <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>No payroll records found.</p></div>
+            <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>No Payroll Records Found.</p></div>
           ) : (
             filtered.map(r => {
               const st = STATUS_STYLE[r.status] || STATUS_STYLE.PENDING;
@@ -170,12 +170,12 @@ export default function AdminPayslipManagement() {
                       <>
                         {r.payslipPath && (
                           <a href={r.payslipPath} target="_blank" rel="noreferrer"
-                            style={{display:"inline-flex",alignItems:"center",gap:4,padding:"5px 11px",borderRadius:8,border:`1.5px solid rgba(0,194,168,.3)`,background:"rgba(0,194,168,.08)",color:T.teal,fontSize:11,fontWeight:700,textDecoration:"none"}}>
+                            style={{display:"inline-flex",alignItems:"center",gap:4,padding:"5px 11px",borderRadius:8,border:`1.5px solid rgba(0,194,168,.3)`,background:"Rgba(0,194,168,.08)",color:T.teal,fontSize:11,fontWeight:700,textDecoration:"none"}}>
                             <Eye size={10}/> View
                           </a>
                         )}
                         <button className="aps-btn" disabled={downloading[r.id]} onClick={() => downloadRecord(r)}
-                          style={{border:`1.5px solid rgba(99,102,241,.3)`,background:"rgba(99,102,241,.08)",color:"#6366f1"}}>
+                          style={{border:`1.5px solid rgba(99,102,241,.3)`,background:"Rgba(99,102,241,.08)",color:"#6366f1"}}>
                           <Download size={10}/> {downloading[r.id] ? "Downloading" : "Download"}
                         </button>
                         <button className="aps-btn" onClick={() => printRecord(r)}

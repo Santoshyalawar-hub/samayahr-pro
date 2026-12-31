@@ -23,6 +23,9 @@ public class PolicyService {
     private CloudinaryService cloudinaryService;
 
     @Autowired
+    private StorageCoordinator storageCoordinator;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
@@ -71,26 +74,23 @@ public class PolicyService {
         // Resolve creator name
         policy.setCreatedByName(actor.getFullName());
 
+        // A requested upload must fail visibly when storage is unavailable.
+        if (file != null && !file.isEmpty() && !cloudinaryService.isConfigured()) {
+            throw new IllegalStateException("Cloudinary storage is not configured; the policy file was not uploaded.");
+        }
+
         // Upload file to Cloudinary if provided
-        if (file != null && !file.isEmpty() && cloudinaryService.isConfigured()) {
-            String contentType = file.getContentType();
-            boolean isImage = contentType != null && contentType.startsWith("image/");
-            String resourceType = isImage ? "image" : "raw";
-            String originalName = file.getOriginalFilename();
-            String extension = originalName != null && originalName.lastIndexOf('.') >= 0
-                    ? originalName.substring(originalName.lastIndexOf('.')).replaceAll("[^a-zA-Z0-9.]", "")
-                    : "";
-            Map<String, Object> options = new java.util.HashMap<>();
-            options.put("folder", "hrms/" + actor.getTenantCode() + "/policies");
-            options.put("resource_type", resourceType);
-            options.put("public_id", "policy_" + System.currentTimeMillis()
-                    + ("raw".equals(resourceType) ? extension : ""));
-            options.put("overwrite", false);
+        if (file != null && !file.isEmpty()) {
             try {
-                Map<String, Object> result = cloudinaryService.uploadRawBytes(file.getBytes(), options);
-                policy.setFileUrl(cloudinaryService.getSecureUrl(result));
-                policy.setFileName(originalName);
-                policy.setFileType(contentType);
+                StorageCoordinator.UploadedAsset result = storageCoordinator.uploadCompanyFile(
+                        actor.getCompanyId(), StoragePathResolver.Category.HR_POLICY,
+                        file, 20L * 1024 * 1024, StorageCoordinator.Access.PRIVATE);
+                policy.setFileUrl(result.secureUrl());
+                policy.setFilePublicId(result.publicId());
+                policy.setFileResourceType(result.resourceType());
+                policy.setFileAccessType("authenticated");
+                policy.setFileName(result.originalFilename());
+                policy.setFileType(result.mimeType());
             } catch (IOException e) {
                 throw new IOException("Failed to upload policy file: " + e.getMessage(), e);
             }
@@ -104,7 +104,31 @@ public class PolicyService {
         return policyRepository.findById(id).filter(this::isAccessiblePolicy);
     }
 
+    public PolicyFile downloadPolicyFile(Long id) throws IOException {
+        Policy policy = getPolicyById(id)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Policy is unavailable in your company"));
+        if (!policy.isFileAvailable()) throw new IllegalArgumentException("This policy has no attached file.");
+        String url = policy.getFileUrl();
+        if (policy.getFilePublicId() != null && !policy.getFilePublicId().isBlank()) {
+            String resourceType = policy.getFileResourceType() == null ? "raw" : policy.getFileResourceType();
+            String accessType = policy.getFileAccessType() == null ? "upload" : policy.getFileAccessType();
+            String format = "image".equals(resourceType) ? fileExtension(policy.getFileName()) : null;
+            url = cloudinaryService.signedDeliveryUrl(policy.getFilePublicId(), resourceType, accessType, format);
+        }
+        byte[] bytes = cloudinaryService.downloadDeliveryUrl(url, 20L * 1024 * 1024);
+        return new PolicyFile(bytes, policy.getFileName(), policy.getFileType());
+    }
+
+    private String fileExtension(String name) {
+        if (name == null) return null;
+        int dot = name.lastIndexOf('.');
+        return dot >= 0 && dot < name.length() - 1 ? name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT) : null;
+    }
+
+    public record PolicyFile(byte[] bytes, String fileName, String fileType) {}
+
     /* ── Soft-delete a policy ── */
+    @org.springframework.transaction.annotation.Transactional
     public void deletePolicy(Long id) {
         Policy policy = policyRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Policy not found"));
@@ -113,6 +137,8 @@ public class PolicyService {
         requireTenantManager();
         policy.setIsActive(false);
         policyRepository.save(policy);
+        if (policy.getFilePublicId() != null && !policy.getFilePublicId().isBlank())
+            storageCoordinator.deleteAfterCommit(policy.getFilePublicId(), policy.getFileResourceType(), policy.getFileAccessType());
     }
 
     /* ── Hard-delete a policy ── */

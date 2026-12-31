@@ -33,7 +33,7 @@ function Toast({ message, type, onClose }) {
       display:"flex", alignItems:"center", gap:10,
       padding:"13px 20px", borderRadius:14,
       background:bg, color:"#fff", fontSize:13, fontWeight:700,
-      boxShadow:"0 8px 28px rgba(0,0,0,.25)", animation:"fadeUp .25s ease",
+      boxShadow:"0 8px 28px rgba(0,0,0,.25)", animation:"fadeup .25s ease",
     }}>
       <Ic d={type==="success"?"M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z":"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"} size={15} sw={2.2}/>
       {message}
@@ -47,7 +47,7 @@ function ConfirmModal({ title, body, onConfirm, onCancel }) {
     <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,.6)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:99999, padding:20 }} onClick={onCancel}>
       <div style={{ background:"#fff", borderRadius:20, width:"100%", maxWidth:400, boxShadow:"0 24px 60px rgba(0,0,0,.25)", overflow:"hidden" }} onClick={e=>e.stopPropagation()}>
         <div style={{ background:`linear-gradient(135deg,${C.navy},${C.mid})`, padding:"20px 24px" }}>
-          <p style={{ color:"#fff", fontSize:16, fontWeight:800, margin:0, fontFamily:"'Sora',sans-serif" }}>{title}</p>
+          <p style={{ color:"#fff", fontSize:16, fontWeight:800, margin:0, fontFamily:"'sora',sans-serif" }}>{title}</p>
         </div>
         <div style={{ padding:"20px 24px" }}>
           <p style={{ fontSize:13, color:"#475569", margin:"0 0 20px", lineHeight:1.6 }}>{body}</p>
@@ -88,8 +88,8 @@ function AdminModal({ mode, admin, onClose, onSubmit, saving }) {
       <div style={{ background:"#fff", borderRadius:22, width:"100%", maxWidth:480, boxShadow:"0 32px 80px rgba(0,0,0,.28)", overflow:"hidden" }} onClick={e=>e.stopPropagation()}>
         <div style={{ background:isEdit?"linear-gradient(135deg,#0ea5e9,#0284c7)":`linear-gradient(135deg,${C.navy},${C.mid})`, padding:"20px 26px", display:"flex", alignItems:"flex-start", justifyContent:"space-between" }}>
           <div>
-            <p style={{ color:"#fff", fontSize:16, fontWeight:900, margin:0, fontFamily:"'Sora',sans-serif" }}>{isEdit?"Edit Admin":"Add New Admin"}</p>
-            <p style={{ color:"rgba(255,255,255,.45)", fontSize:11, margin:"3px 0 0" }}>{isEdit?"Update admin details":"Create a new admin for your team"}</p>
+            <p style={{ color:"#fff", fontSize:16, fontWeight:900, margin:0, fontFamily:"'sora',sans-serif" }}>{isEdit?"Edit Admin":"Add New Admin"}</p>
+            <p style={{ color:"rgba(255,255,255,.45)", fontSize:11, margin:"3px 0 0" }}>{isEdit?"Update Admin Details":"Create A New Admin For Your Team"}</p>
           </div>
           <button onClick={onClose} style={{ width:30, height:30, borderRadius:9, border:"none", background:"rgba(255,255,255,.12)", color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
             <Ic d="M6 18L18 6M6 6l12 12" size={14} sw={2.2}/>
@@ -107,7 +107,7 @@ function AdminModal({ mode, admin, onClose, onSubmit, saving }) {
             </div>
             <div style={{ gridColumn:"1 / -1" }}>
               <label style={lbl}>Email *</label>
-              <input required type="email" style={inp} value={form.email} onChange={e=>set("email",e.target.value)} placeholder="admin@company.com"/>
+              <input required type="email" style={inp} value={form.email} onChange={e=>set("email",e.target.value)} placeholder="Admin@Company.Com"/>
             </div>
             <div style={{ gridColumn:"1 / -1" }}>
               <label style={lbl}>Phone Number</label>
@@ -116,13 +116,13 @@ function AdminModal({ mode, admin, onClose, onSubmit, saving }) {
             {!isEdit && (
               <div style={{ gridColumn:"1 / -1" }}>
                 <label style={lbl}>Password *</label>
-                <input required type="password" style={inp} value={form.password} onChange={e=>set("password",e.target.value)} placeholder="Min 8 characters" minLength={8}/>
+                <input required type="password" style={inp} value={form.password} onChange={e=>set("password",e.target.value)} placeholder="Min 8 Characters" minLength={8}/>
               </div>
             )}
           </div>
           {!isEdit && (
             <div style={{ marginTop:14, padding:"11px 14px", borderRadius:10, background:"rgba(16,185,129,.07)", border:"1.5px solid rgba(16,185,129,.2)", display:"flex", alignItems:"flex-start", gap:9 }}>
-              <svg width={15} height={15} fill="none" stroke="#10b981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" style={{ flexShrink:0, marginTop:1 }}><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <svg width={15} height={15} fill="none" stroke="#10B981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" style={{ flexShrink:0, marginTop:1 }}><path d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z"/></svg>
               <p style={{ fontSize:12, color:"#065f46", fontWeight:600, margin:0, lineHeight:1.5 }}>
                 Login credentials (email + password) will be automatically sent to the admin's email address after creation.
               </p>
@@ -165,6 +165,24 @@ const CSS = `
 .sadm-row:hover { background:#f8fafc !important; }
 .sadm-stat:hover { transform:translateY(-2px); box-shadow:0 4px 20px rgba(0,0,0,.08); }
 .sadm-stat { transition:all .2s; }
+.sadm { width:100%; max-width:100%; min-width:0; overflow-x:clip; }
+.sadm-stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.sadm-search { min-width:0; }
+.sadm-search input { min-width:0; }
+@media (max-width: 900px) {
+  .sadm-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .sadm { padding:14px !important; }
+  .sadm-hero { padding:18px !important; border-radius:14px !important; }
+  .sadm-hero-inner { align-items:flex-start !important; }
+  .sadm-hero h1 { font-size:21px !important; }
+  .sadm-stat-grid { grid-template-columns:minmax(0,1fr) !important; gap:10px !important; }
+  .sadm-search { flex-wrap:wrap; padding:10px !important; }
+  .sadm-search > span { margin-left:auto; }
+  .sadm-table-card { max-width:100%; }
+  .sadm-table-card > div { max-width:100%; }
+}
 `;
 
 /* ════════════════════════════════ MAIN ════════════════════════════════ */
@@ -317,21 +335,21 @@ export default function ManageAdmins() {
       )}
 
       {/* ── Hero ── */}
-      <div style={{
+      <div className="sadm-hero" style={{
         background:`linear-gradient(135deg,${C.navy} 0%,${C.mid} 60%,#1a3a5c 100%)`,
         borderRadius:20, padding:"22px 28px", marginBottom:22,
         position:"relative", overflow:"hidden",
       }}>
         <div style={{ position:"absolute", top:-30, right:60, width:140, height:140, borderRadius:"50%", background:"rgba(99,102,241,.10)", pointerEvents:"none" }}/>
-        <div style={{ position:"relative", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, flexWrap:"wrap" }}>
+        <div className="sadm-hero-inner" style={{ position:"relative", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, flexWrap:"wrap" }}>
           <div>
             <p style={{ color:"rgba(255,255,255,.4)", fontSize:11, fontWeight:700, textTransform:"uppercase", letterSpacing:".12em", margin:"0 0 5px" }}>{companyName} · Super Admin</p>
             <h1 className="fd" style={{ color:"#fff", fontSize:24, fontWeight:900, margin:0, letterSpacing:"-.02em" }}>Manage Admins</h1>
-            <p style={{ color:"rgba(255,255,255,.45)", fontSize:12, margin:"5px 0 0" }}>Add, edit, and manage your admin users</p>
+            <p style={{ color:"rgba(255,255,255,.45)", fontSize:12, margin:"5px 0 0" }}>Add, Edit, And Manage Your Admin Users</p>
           </div>
           <button onClick={()=>setModal("add")} style={{
             padding:"11px 22px", borderRadius:13,
-            background:"linear-gradient(135deg,#FF6B35,#FF8C5A)",
+            background:"linear-gradient(135deg,#ff6b35,#ff8c5a)",
             color:"#fff", border:"none", cursor:"pointer",
             fontSize:13, fontWeight:800,
             boxShadow:"0 4px 16px rgba(255,107,53,.35)",
@@ -343,11 +361,11 @@ export default function ManageAdmins() {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, marginBottom:22 }}>
+      <div className="sadm-stat-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,minmax(0,1fr))", gap:16, marginBottom:22 }}>
         {[
-          { label:"Total Admins",   value:totalAdmins,    icon:"M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z", accent:"#6366f1", bg:"rgba(99,102,241,.08)" },
-          { label:"Active",         value:activeAdmins,   icon:"M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z", accent:C.green, bg:"rgba(16,185,129,.08)" },
-          { label:"Inactive",       value:inactiveAdmins, icon:"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z", accent:C.red,   bg:"rgba(239,68,68,.08)" },
+          { label:"Total Admins",   value:totalAdmins,    icon:"M9 12L2 2 4-4M5.618-4.016A11.955 11.955 0 0112 2.944A11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9C0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016Z", accent:"#6366F1", bg:"Rgba(99,102,241,.08)" },
+          { label:"Active",         value:activeAdmins,   icon:"M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z", accent:C.green, bg:"Rgba(16,185,129,.08)" },
+          { label:"Inactive",       value:inactiveAdmins, icon:"M10 14L2-2M0 0L2-2M-2 2L-2-2M2 2L2 2M7-2A9 9 0 11-18 0 9 9 0 0118 0Z", accent:C.red,   bg:"Rgba(239,68,68,.08)" },
         ].map((s,i)=>(
           <div key={s.label} className="sadm-card sadm-stat" style={{ padding:"18px 20px", display:"flex", alignItems:"center", gap:14, animation:`fadeUp .35s ease ${i*80}ms both` }}>
             <div style={{ width:46, height:46, borderRadius:13, background:s.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
@@ -364,19 +382,19 @@ export default function ManageAdmins() {
       </div>
 
       {/* ── Search Bar ── */}
-      <div className="sadm-card" style={{ padding:"12px 16px", marginBottom:16, display:"flex", alignItems:"center", gap:12 }}>
+      <div className="sadm-card sadm-search" style={{ padding:"12px 16px", marginBottom:16, display:"flex", alignItems:"center", gap:12 }}>
         <div style={{ position:"relative", flex:1 }}>
-          <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", pointerEvents:"none" }}>
+          <span style={{ position:"absolute", left:12, top:"50%", transform:"translatey(-50%)", pointerEvents:"none" }}>
             <Ic d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" size={14} color="#94a3b8" sw={2}/>
           </span>
-          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name or email…"
-            style={{ width:"100%", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 13px 9px 36px", fontSize:13, color:"#1e293b", outline:"none", fontFamily:"'DM Sans',sans-serif", background:"#fff" }}/>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search By Name Or Email…"
+            style={{ width:"100%", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 13px 9px 36px", fontSize:13, color:"#1e293b", outline:"none", fontFamily:"'dm sans',sans-serif", background:"#fff" }}/>
         </div>
         <span style={{ fontSize:12, color:"#94a3b8", fontWeight:600, whiteSpace:"nowrap" }}>{filtered.length} admin{filtered.length!==1?"s":""}</span>
       </div>
 
       {/* ── Table ── */}
-      <div className="sadm-card" style={{ overflow:"hidden" }}>
+      <div className="sadm-card sadm-table-card" style={{ overflow:"hidden" }}>
         {loading && admins.length===0 ? (
           <div style={{ padding:"56px 0", textAlign:"center", color:"#94a3b8", display:"flex", alignItems:"center", justifyContent:"center", gap:10, fontSize:13 }}>
             <SpinIcon/> Loading admins…
@@ -384,11 +402,11 @@ export default function ManageAdmins() {
         ) : filtered.length===0 ? (
           <div style={{ padding:"56px 0", textAlign:"center" }}>
             <div style={{ width:52, height:52, borderRadius:14, background:"#f1f5f9", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
-              <Ic d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" size={22} color="#cbd5e1"/>
+              <Ic d="M9 12L2 2 4-4M5.618-4.016A11.955 11.955 0 0112 2.944A11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9C0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016Z" size={22} color="#Cbd5E1"/>
             </div>
-            <p style={{ fontSize:14, fontWeight:700, color:"#94a3b8", margin:0 }}>No admins found</p>
+            <p style={{ fontSize:14, fontWeight:700, color:"#94a3b8", margin:0 }}>No Admins Found</p>
             <p style={{ fontSize:12, color:"#cbd5e1", margin:"4px 0 0" }}>
-              {search?"Try a different search":"Click 'Add Admin' to create one"}
+              {search?"Try A Different Search":"Click 'Add Admin' To Create One"}
             </p>
           </div>
         ) : (
@@ -409,12 +427,12 @@ export default function ManageAdmins() {
                       {/* Name */}
                       <td style={{ padding:"13px 16px" }}>
                         <div style={{ display:"flex", alignItems:"center", gap:11 }}>
-                          <div style={{ width:38, height:38, borderRadius:11, background:"linear-gradient(135deg,#6366f1,#0ea5e9)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:800, fontSize:13, flexShrink:0, fontFamily:"'Sora',sans-serif" }}>
+                          <div style={{ width:38, height:38, borderRadius:11, background:"linear-gradient(135deg,#6366f1,#0ea5e9)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:800, fontSize:13, flexShrink:0, fontFamily:"'sora',sans-serif" }}>
                             {initials(a)}
                           </div>
                           <div>
                             <p style={{ fontWeight:700, color:C.navy, margin:0, fontSize:13 }}>{displayName(a)}</p>
-                            <p style={{ fontSize:10, color:"#94a3b8", margin:0, fontFamily:"'DM Sans',sans-serif" }}>
+                            <p style={{ fontSize:10, color:"#94a3b8", margin:0, fontFamily:"'dm sans',sans-serif" }}>
                               {(a.role||"Admin").replace(/_/g," ")}
                             </p>
                           </div>
@@ -428,7 +446,7 @@ export default function ManageAdmins() {
                       <td style={{ padding:"13px 16px", color:"#475569", fontSize:12 }}>{a.employeeId||"—"}</td>
                       {/* Status */}
                       <td style={{ padding:"13px 16px" }}>
-                        <button onClick={()=>handleToggle(a)} title="Click to toggle status" style={{
+                        <button onClick={()=>handleToggle(a)} title="Click To Toggle Status" style={{
                           padding:"4px 12px", borderRadius:20, fontSize:10, fontWeight:700, cursor:"pointer", border:"none",
                           background:isActive?"rgba(16,185,129,.10)":"rgba(239,68,68,.08)",
                           color:isActive?C.green:C.red,
@@ -441,12 +459,12 @@ export default function ManageAdmins() {
                           <button onClick={()=>{setSelected(a);setModal("edit");}} style={{ padding:"6px 13px", borderRadius:9, border:`1.5px solid rgba(14,165,233,.3)`, background:"rgba(14,165,233,.07)", color:"#0ea5e9", fontSize:11, fontWeight:700, cursor:"pointer" }}>Edit</button>
                           {credSentMap[String(a.id)]
                             ? <span style={{ display:"flex", alignItems:"center", gap:4, padding:"6px 13px", borderRadius:9, background:"rgba(16,185,129,.10)", color:C.green, fontSize:11, fontWeight:700, whiteSpace:"nowrap" }}>
-                                <Ic d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" size={11} sw={2.5} color={C.green}/> Sent ✓
+                                <Ic d="M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z" size={11} sw={2.5} color={C.green}/> Sent ✓
                               </span>
                             : <button
                                 onClick={()=>handleSendCredentials(a)}
                                 disabled={sendingCred===a.id}
-                                title="Send login credentials to admin's email"
+                                title="Send Login Credentials To Admin's Email"
                                 style={{
                                   padding:"6px 13px", borderRadius:9,
                                   border:`1.5px solid rgba(16,185,129,.3)`,
@@ -457,8 +475,8 @@ export default function ManageAdmins() {
                                   display:"flex", alignItems:"center", gap:4,
                                 }}>
                                 {sendingCred===a.id
-                                  ? <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" style={{ animation:"spin 1s linear infinite" }}><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                                  : <svg width={11} height={11} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>}
+                                  ? <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="Currentcolor" strokeWidth={2.5} strokeLinecap="round" style={{ animation:"spin 1s linear infinite" }}><path d="M12 2V4M12 18V4M4.93 4.93L2.83 2.83M16.24 16.24L2.83 2.83M2 12H4M18 12H4M4.93 19.07L2.83-2.83M16.24 7.76L2.83-2.83"/></svg>
+                                  : <svg width={11} height={11} fill="none" stroke="Currentcolor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z"/></svg>}
                                 {sendingCred===a.id ? "Sending…" : "Send Creds"}
                               </button>
                           }

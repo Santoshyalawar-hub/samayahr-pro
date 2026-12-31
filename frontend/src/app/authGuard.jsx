@@ -2,8 +2,10 @@ export function clearSession() {
     [
       "token", "role", "userRole", "userId",
       "employeeName", "employeeId", "firstName", "userEmail", "companyLogoUrl",
-      "tenantCode", "companyId", "companyName",
+      "tenantCode", "companyId", "companyName", "companyLogoUrl", "companyBrandTenantCode",
     ].forEach((k) => localStorage.removeItem(k));
+    document.title = "SamayaHR | HR Management & Employee Management Software";
+    document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(link => { link.href = "/SamayaHRSidebar.png"; });
   }
   
   // ── GET ROLE ─────────────────────────────────────────────────────────────────

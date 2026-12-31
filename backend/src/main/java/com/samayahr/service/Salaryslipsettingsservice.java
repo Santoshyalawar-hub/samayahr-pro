@@ -8,14 +8,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.samayahr.entity.SalarySlipSettings;
 import com.samayahr.repository.Salaryslipsettingsrepository;
+import org.springframework.context.event.EventListener;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.UUID;
 
 
 @Service
 @Transactional
 public class Salaryslipsettingsservice {
 
+    public static final String GLOBAL_DEFAULTS_TENANT = "__SAMAYAHR_GLOBAL_DEFAULTS__";
+
     @Autowired
     private Salaryslipsettingsrepository repo;
+
+    @Autowired
+    private CloudinaryService cloudinary;
 
     /**
      * Create or update salary slip settings for a given tenantCode.
@@ -52,8 +62,15 @@ public class Salaryslipsettingsservice {
         return repo.findByTenantCode(tenantCode)
                 .orElseGet(() -> {
                     SalarySlipSettings defaults = new SalarySlipSettings(tenantCode);
+                    repo.findByTenantCode(GLOBAL_DEFAULTS_TENANT).ifPresent(global -> mergeInto(defaults, global));
                     return defaults; // not persisted — just a default shape
                 });
+    }
+
+    @Transactional(readOnly = true)
+    public SalarySlipSettings getGlobalDefaults() {
+        return repo.findByTenantCode(GLOBAL_DEFAULTS_TENANT)
+                .orElseGet(() -> new SalarySlipSettings(GLOBAL_DEFAULTS_TENANT));
     }
 
     /**
@@ -71,8 +88,8 @@ public class Salaryslipsettingsservice {
     // ── helpers ───────────────────────────────────────────────────────────────
 
     private void mergeInto(SalarySlipSettings target, SalarySlipSettings src) {
-        if (src.getCompanyLogoBase64() != null)  target.setCompanyLogoBase64(src.getCompanyLogoBase64());
-        if (src.getLogoMediaType() != null)       target.setLogoMediaType(src.getLogoMediaType());
+        if (src.getCompanyLogoUrl() != null)      target.setCompanyLogoUrl(src.getCompanyLogoUrl());
+        if (src.getCompanyLogoPublicId() != null) target.setCompanyLogoPublicId(src.getCompanyLogoPublicId());
         if (src.getSlipTitle() != null)           target.setSlipTitle(src.getSlipTitle());
         if (src.getFooterNote() != null)          target.setFooterNote(src.getFooterNote());
 
@@ -101,5 +118,36 @@ public class Salaryslipsettingsservice {
         if (src.getShowTds() != null)               target.setShowTds(src.getShowTds());
         if (src.getShowLoanDeduction() != null)     target.setShowLoanDeduction(src.getShowLoanDeduction());
         if (src.getShowOtherDeductions() != null)   target.setShowOtherDeductions(src.getShowOtherDeductions());
+    }
+
+    /** One-time migration that copies legacy logos to Cloudinary before clearing MySQL payloads. */
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void migrateLegacyLogosToCloudinary() {
+        if (!cloudinary.isConfigured()) return;
+        for (SalarySlipSettings settings : repo.findAll()) {
+            String encoded = settings.getCompanyLogoBase64();
+            if (encoded == null || encoded.isBlank() || settings.getCompanyLogoUrl() != null) continue;
+            try {
+                byte[] bytes = Base64.getDecoder().decode(encoded);
+                if (bytes.length == 0 || bytes.length > 2 * 1024 * 1024) continue;
+                String mediaType = settings.getLogoMediaType();
+                if (mediaType == null || !java.util.Set.of("image/png", "image/jpeg", "image/jpg", "image/webp").contains(mediaType)) continue;
+                HashMap<String, Object> options = new HashMap<>();
+                options.put("folder", "samayahr/salary-slip-logos");
+                options.put("resource_type", "image");
+                options.put("public_id", "logo_" + UUID.randomUUID());
+                options.put("overwrite", false);
+                var result = cloudinary.uploadRawBytes(bytes, options);
+                settings.setCompanyLogoUrl(cloudinary.getSecureUrl(result));
+                settings.setCompanyLogoPublicId(cloudinary.getPublicId(result));
+                settings.setCompanyLogoBase64(null);
+                settings.setLogoMediaType(null);
+                repo.save(settings);
+            } catch (Exception error) {
+                org.slf4j.LoggerFactory.getLogger(getClass()).warn(
+                        "Could not migrate legacy salary logo to Cloudinary for tenant {}", settings.getTenantCode());
+            }
+        }
     }
 }

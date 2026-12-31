@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole, Mail } from "lucide-react";
 import logo from "/SamayaHRSidebar.png?url";
 import { isTokenValid, clearSession } from "./app/authGuard";
 import { API_BASE_URL } from "@/lib/apiClient";
+import api from "@/lib/apiClient";
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -205,7 +207,7 @@ function MCard({ style, icon, title, sub, subColor }) {
     }}>
       <div style={{ width: 30, height: 30, borderRadius: 9, background: "rgba(255,107,53,0.14)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{icon}</div>
       <div>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "#fff", fontFamily: "Sora,sans-serif" }}>{title}</div>
+        <div style={{ fontSize: 11, fontWeight: 700, color: "#fff", fontFamily: "sora,sans-serif" }}>{title}</div>
         <div style={{ fontSize: 10, color: subColor, marginTop: 1 }}>{sub}</div>
       </div>
     </div>
@@ -331,9 +333,9 @@ function VisualAnimation() {
   return (
     <div className="fu2" style={{ borderRadius: 16, overflow: "hidden", marginBottom: 18, border: "1.5px solid rgba(255,107,53,0.18)", boxShadow: "0 4px 24px rgba(255,107,53,0.1)", position: "relative", height: 180 }}>
       <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
-      <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,107,53,0.25)", borderRadius: 999, padding: "4px 14px", boxShadow: "0 2px 12px rgba(255,107,53,0.15)", whiteSpace: "nowrap" }}>
-        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#FF6B35", animation: "ping-dot 1.6s ease-in-out infinite" }} />
-        <span style={{ fontSize: 11, fontWeight: 700, color: "#FF6B35" }}>SamayaHR · Live Platform</span>
+      <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translatex(-50%)", display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,107,53,0.25)", borderRadius: 999, padding: "4px 14px", boxShadow: "0 2px 12px rgba(255,107,53,0.15)", whiteSpace: "nowrap" }}>
+        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#ff6b35", animation: "ping-dot 1.6s ease-in-out infinite" }} />
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#ff6b35" }}>Company Access</span>
       </div>
     </div>
   );
@@ -352,6 +354,69 @@ export default function LoginPage() {
   const [showPass,  setShowPass]  = useState(false);
   const [error,     setError]     = useState(null); // { text, color, bg, border, icon }
   const [formData,  setFormData]  = useState({ email: "", password: "", companyKey: "" });
+  const [googleClientId, setGoogleClientId] = useState("");
+  const googleButtonRef = useRef(null);
+  const googleHandler = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.get("/api/auth/google/config").then(response => {
+      if (!cancelled) setGoogleClientId(response.data?.data?.clientId || "");
+    }).catch(() => { if (!cancelled) setGoogleClientId(""); });
+    return () => { cancelled = true; };
+  }, []);
+
+  googleHandler.current = async credential => {
+    setLoading(true); setError(null); clearSession();
+    try {
+      const response = await api.post("/api/auth/google", { credential });
+      const data = response.data?.data || {};
+      if (!data.token || !data.role || !data.email) throw new Error("Google sign-in could not be verified.");
+      const role = String(data.role).toUpperCase();
+      localStorage.setItem("token", `Bearer ${data.token}`);
+      localStorage.setItem("userId", String(data.userId || ""));
+      localStorage.setItem("userEmail", data.email);
+      localStorage.setItem("employeeName", data.fullName || "");
+      localStorage.setItem("employeeId", data.employeeId || "");
+      localStorage.setItem("role", role); localStorage.setItem("userRole", role);
+      saveCommonData(data);
+      seedCurrentPage(role);
+      navigate(getPostLoginDestination(), { replace: true });
+    } catch (requestError) {
+      setError(getSecureErrorMessage(requestError.response?.data?.message || requestError.message || "Google Sign-In Failed", "employee"));
+    } finally { setLoading(false); }
+  };
+
+  useEffect(() => {
+    if (!googleClientId || !showForm || activeTab === "company" || !googleButtonRef.current) return;
+    let cancelled = false;
+    const renderButton = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleButtonRef.current) return;
+      googleButtonRef.current.innerHTML = "";
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: result => googleHandler.current?.(result.credential),
+        auto_select: false,
+        cancel_on_tap_outside: true,
+      });
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        type: "standard", theme: "outline", size: "large", shape: "rectangular",
+        text: "continue_with", width: Math.min(360, googleButtonRef.current.clientWidth || 360),
+      });
+    };
+    if (window.google?.accounts?.id) renderButton();
+    else {
+      let script = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true; script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", renderButton);
+    }
+    return () => { cancelled = true; };
+  }, [googleClientId, showForm, activeTab]);
 
   const getPostLoginDestination = () => {
     const candidate = new URLSearchParams(location.search).get("returnTo");
@@ -381,9 +446,14 @@ export default function LoginPage() {
   };
 
   const saveCommonData = (data = {}) => {
-    localStorage.setItem("tenantCode",  data?.tenantCode  || "");
+    const tenantCode = String(data?.tenantCode || "").trim();
+    localStorage.setItem("tenantCode", tenantCode);
+    if (tenantCode) localStorage.setItem("companyBrandTenantCode", tenantCode);
+    else localStorage.removeItem("companyBrandTenantCode");
     localStorage.setItem("companyId",   String(data?.companyId || ""));
     localStorage.setItem("companyName", data?.companyName || data?.displayName || "");
+    if (data?.logoUrl) localStorage.setItem("companyLogoUrl", data.logoUrl);
+    else localStorage.removeItem("companyLogoUrl");
   };
 
   const handleSubmit = async (e) => {
@@ -510,7 +580,7 @@ export default function LoginPage() {
   //  RENDER
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: "100vh", background: "#F7F8FA" }}>
+    <div style={{ minHeight: "100vh", background: "#f7f8fa" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap');
         *, *::before, *::after { font-family: 'DM Sans', sans-serif; box-sizing: border-box; }
@@ -558,8 +628,7 @@ export default function LoginPage() {
       <header style={{ background: "#fff", borderBottom: "1px solid #f0f0f0", position: "sticky", top: 0, zIndex: 100, boxShadow: "0 1px 10px rgba(0,0,0,.05)" }}>
         <nav style={{ width: "100%", margin: "0 auto", padding: "0 clamp(16px, 3vw, 48px)", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <img src="/SamayaHRSidebar.png" alt="SamayaHR" style={{ width: 32, height: 32, borderRadius: 10, objectFit: "contain" }} onError={e=>{e.target.style.display="none";}} />
-            <span className="sora" style={{ fontWeight: 900, fontSize: 20, color: "#0D1F2D" }}>Samaya<span style={{ color: "#FF6B35" }}>HR</span></span>
+            {activeTab === "company" ? <span aria-hidden="true" style={{ width: 32, height: 32, display: "grid", placeItems: "center", borderRadius: 10, background: "#f1f5f9", color: "#475569", fontWeight: 800 }}>C</span> : <><img src="/SamayaHRSidebar.png" alt="SamayaHR" style={{ width: 32, height: 32, borderRadius: 10, objectFit: "contain" }} onError={e=>{e.target.style.display="none";}} /><span className="sora" style={{ fontWeight: 900, fontSize: 20, color: "#0d1f2d" }}>Samaya<span style={{ color: "#ff6b35" }}>HR</span></span></>}
           </div>
           <button
             onClick={() => navigate("/")}
@@ -585,23 +654,23 @@ export default function LoginPage() {
 
             <HROrbitScene />
 
-            <MCard style={{ top: 26, left: 18, animation: "floatA 4.5s ease-in-out infinite" }}   icon="💸" title="Payroll Done"   sub="✓ 248 employees"     subColor="#4ade80" />
-            <MCard style={{ bottom: 52, right: 14, animation: "floatB 5.5s ease-in-out infinite" }} icon="⏰" title="Team Check-In" sub="48 / 50 present"     subColor="#fbbf24" />
-            <MCard style={{ top: "43%", right: 12, animation: "floatC 6s ease-in-out infinite" }}  icon="🏖️" title="Leave Approved" sub="3 requests · instant" subColor="#fb923c" />
+            <MCard style={{ top: 26, left: 18, animation: "floata 4.5s ease-in-out infinite" }}   icon="💸" title="Payroll Done"   sub="✓ 248 employees"     subColor="#4ade80" />
+            <MCard style={{ bottom: 52, right: 14, animation: "floatb 5.5s ease-in-out infinite" }} icon="⏰" title="Team Check-In" sub="48 / 50 present"     subColor="#fbbf24" />
+            <MCard style={{ top: "43%", right: 12, animation: "floatc 6s ease-in-out infinite" }}  icon="🏖️" title="Leave Approved" sub="3 requests · instant" subColor="#fb923c" />
 
             <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", zIndex: 5, pointerEvents: "none", width: 36, height: 36, borderRadius: 11, background: "rgba(8,3,1,0.96)", border: "1.5px solid rgba(255,107,53,0.9)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 22px rgba(255,107,53,0.7)" }}>
-              <img src={logo} alt="SamayaHR" style={{ width: 22, height: 22, objectFit: "contain" }} />
+              {activeTab !== "company" && <img src={logo} alt="SamayaHR" style={{ width: 22, height: 22, objectFit: "contain" }} />}
             </div>
-            <div style={{ position: "absolute", top: 20, left: "50%", transform: "translateX(-50%)", zIndex: 10 }}>
+            <div style={{ position: "absolute", top: 20, left: "50%", transform: "translatex(-50%)", zIndex: 10 }}>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(255,107,53,.14)", border: "1px solid rgba(255,107,53,.3)", borderRadius: 999, padding: "5px 14px" }}>
-                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#FF6B35", display: "inline-block", animation: "ping-dot 1.8s ease-in-out infinite" }} />
-                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", color: "#FF6B35", textTransform: "uppercase", whiteSpace: "nowrap" }}>Live · Secure Access</span>
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ff6b35", display: "inline-block", animation: "ping-dot 1.8s ease-in-out infinite" }} />
+                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", color: "#ff6b35", textTransform: "uppercase", whiteSpace: "nowrap" }}>Live · Secure Access</span>
               </div>
             </div>
           </div>
 
           {/* ── RIGHT PANEL ────────────────────────────────────────────── */}
-            <img src={showForm ? "/assets/homepage/workplace_square_HD.jpg" : "/assets/homepage/workspace_square_HD.jpg"} alt={showForm ? "Coworkers collaborating at a laptop in a bright office" : "People working together in a modern workspace"} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", minHeight: 560, objectFit: "contain", objectPosition: "center", background: "#f4f6fa" }} />
+            <img src={showForm ? "/assets/homepage/workplace_square_HD.jpg" : "/assets/homepage/workspace_square_HD.jpg"} alt={showForm ? "Coworkers Collaborating At A Laptop In A Bright Office" : "People Working Together In A Modern Workspace"} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", minHeight: 560, objectFit: "contain", objectPosition: "center", background: "#f4f6fa" }} />
           </div>
 
           <div style={{ flex: 1, background: "#fff", padding: "44px 40px", display: "flex", flexDirection: "column", justifyContent: "center", overflowY: "auto" }}>
@@ -610,16 +679,16 @@ export default function LoginPage() {
               {/* Header */}
               <div className="fu1" style={{ marginBottom: 24 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 13, background: "linear-gradient(135deg,#FF6B35,#FF5722)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(255,107,53,.3)", flexShrink: 0, position: "relative" }}>
-                    <img src="/SamayaHRSidebar.png" alt="SamayaHR" style={{ width: 30, height: 30, objectFit: "contain" }} />
+                  <div style={{ width: 44, height: 44, borderRadius: 13, background: "linear-gradient(135deg,#ff6b35,#ff5722)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(255,107,53,.3)", flexShrink: 0, position: "relative" }}>
+                    {activeTab === "company" ? <span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>C</span> : <img src="/SamayaHRSidebar.png" alt="SamayaHR" style={{ width: 30, height: 30, objectFit: "contain" }} />}
                     <div style={{ position: "absolute", top: -2, right: -2, width: 11, height: 11, borderRadius: "50%", background: "#22c55e", border: "2px solid #fff" }} />
                   </div>
                   <div>
-                    <h3 className="sora" style={{ fontSize: 22, fontWeight: 900, color: "#0D1F2D", margin: 0 }}>
-                      {showForm ? "Sign in to workspace" : "Welcome back 👋"}
+                    <h3 className="sora" style={{ fontSize: 22, fontWeight: 900, color: "#0d1f2d", margin: 0 }}>
+                      {showForm ? "Sign In To Workspace" : "Welcome Back 👋"}
                     </h3>
                     <p style={{ fontSize: 12, color: "#9ca3af", margin: "3px 0 0" }}>
-                      {activeTab === "company" ? "Enter your company credentials to continue." : "Takes 10 seconds · Pick up where you left off."}
+                      {activeTab === "company" ? "Enter Your Company Credentials To Continue." : "Takes 10 Seconds · Pick Up Where You Left Off."}
                     </p>
                   </div>
                 </div>
@@ -631,13 +700,13 @@ export default function LoginPage() {
                   <VisualAnimation />
                   <button className="fu4 coral-btn" onClick={() => setShowForm(true)}>
                     Access My Workspace
-                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                    <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7L5 5M0 0L-5 5M5-5H6" /></svg>
                   </button>
                   <p className="fu5" style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: "#9ca3af" }}>
                     New here?{" "}
-                    <a href="/solutions/bookdemo" style={{ color: "#FF6B35", fontWeight: 700, textDecoration: "none" }}>Get a free personalised demo →</a>
+                    <a href="/solutions/bookdemo" style={{ color: "#ff6b35", fontWeight: 700, textDecoration: "none" }}>Get A Free Personalised Demo →</a>
                   </p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 14, background: "#F7F8FA", borderRadius: 12, padding: "11px 14px", marginTop: 16 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 14, background: "#f7f8fa", borderRadius: 12, padding: "11px 14px", marginTop: 16 }}>
                     {[["🔒", "Secure & Private"], ["⚡", "Instant Login"]].map(([ic, tx]) => (
                       <div key={tx} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#6b7280", fontWeight: 500 }}><span>{ic}</span>{tx}</div>
                     ))}
@@ -651,7 +720,7 @@ export default function LoginPage() {
                       <button key={tab} className="tab-btn"
                         onClick={() => { setActiveTab(tab); setError(null); }}
                         style={{
-                          background:  activeTab === tab ? "linear-gradient(135deg,#FF6B35,#FF5722)" : "transparent",
+                          background:  activeTab === tab ? "linear-gradient(135deg,#ff6b35,#ff5722)" : "transparent",
                           color:       activeTab === tab ? "#fff" : "#6b7280",
                           boxShadow:   activeTab === tab ? "0 2px 10px rgba(255,107,53,.3)" : "none",
                         }}>
@@ -697,14 +766,14 @@ export default function LoginPage() {
                     {/* Email */}
                     <div className="fu2">
                       <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#374151", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 5 }}>
-                        Email address <span style={{ color: "#FF6B35" }}>*</span>
+                        Email address <span style={{ color: "#ff6b35" }}>*</span>
                       </label>
                       <div style={{ position: "relative" }}>
-                        <div style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }}>
-                          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        <div aria-hidden="true" style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#9ca3af", pointerEvents: "none", display: "flex" }}>
+                          <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z" /></svg>
                         </div>
                         <input type="email" name="email" className="lg-input"
-                          placeholder={activeTab === "company" ? "admin@company.com" : "you@company.com"}
+                          placeholder={activeTab === "Company" ? "Admin@Company.Com" : "You@Company.Com"}
                           value={formData.email} onChange={handleChange} required />
                       </div>
                     </div>
@@ -714,43 +783,40 @@ export default function LoginPage() {
                       <div className="fu3">
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
                           <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", textTransform: "uppercase", letterSpacing: ".06em" }}>
-                            Tenant Code <span style={{ color: "#FF6B35" }}>*</span>
+                            Company access key <span style={{ color: "#ff6b35" }}>*</span>
                           </label>
-                          <a href="mailto:support@samayahr.com" style={{ fontSize: 11, fontWeight: 700, color: "#FF6B35", textDecoration: "none" }}>Request Access →</a>
+                          <a href="mailto:support@samayahr.com" style={{ fontSize: 11, fontWeight: 700, color: "#ff6b35", textDecoration: "none" }}>Request Access →</a>
                         </div>
                         <div style={{ position: "relative" }}>
-                          <div style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }}>
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                          <div style={{ position: "absolute", left: 13, top: "50%", transform: "translatey(-50%)", color: "#9ca3af" }}>
+                            <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5A2 2 0 00-2-2H7A2 2 0 00-2 2V16M14 0H2M-2 0H-5M-9 0H3M2 0H5M9 7H1M-1 4H1M4-4H1M-1 4H1M-5 10V-5A1 1 0 011-1H2A1 1 0 011 1V5M-4 0H4" /></svg>
                           </div>
-                          <input type="text" name="companyKey" className="lg-input"
-                            placeholder="e.g. SamayaClient0001"
+                          <input type="password" autoComplete="off" name="companyKey" className="lg-input"
+                            placeholder="Enter Company Access Key"
                             value={formData.companyKey} onChange={handleChange} required />
                         </div>
                         <p style={{ fontSize: 11, color: "#9ca3af", margin: "6px 0 0", lineHeight: 1.5 }}>
-                          Your tenant code was provided when your company account was set up. Contact <a href="mailto:support@samayahr.com" style={{ color: "#FF6B35", textDecoration: "none", fontWeight: 600 }}>support@samayahr.com</a> to request access.
+                          Use the company access key provided by your administrator. Contact your company administrator if you need access.
                         </p>
                       </div>
                     ) : (
                       <div className="fu3">
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
                           <label style={{ fontSize: 12, fontWeight: 700, color: "#374151", textTransform: "uppercase", letterSpacing: ".06em" }}>
-                            Password <span style={{ color: "#FF6B35" }}>*</span>
+                            Password <span style={{ color: "#ff6b35" }}>*</span>
                           </label>
-                          <a href="/forgot-password" style={{ fontSize: 11, fontWeight: 700, color: "#FF6B35", textDecoration: "none" }}>Forgot password?</a>
+                          <a href="/forgot-password" style={{ fontSize: 11, fontWeight: 700, color: "#ff6b35", textDecoration: "none" }}>Forgot Password?</a>
                         </div>
                         <div style={{ position: "relative" }}>
-                          <div style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }}>
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                          <div style={{ position: "absolute", left: 13, top: "50%", transform: "translatey(-50%)", color: "#9ca3af" }}>
+                            <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15V2M-6 4H12A2 2 0 002-2V-6A2 2 0 00-2-2H6A2 2 0 00-2 2V6A2 2 0 002 2Zm10-10V7A4 4 0 00-8 0V4H8Z" /></svg>
                           </div>
                           <input type={showPass ? "text" : "password"} name="password" className="lg-input"
                             placeholder="••••••••" style={{ paddingRight: 42 }}
                             value={formData.password} onChange={handleChange} required />
                           <button type="button" onClick={() => setShowPass(p => !p)}
-                            style={{ position: "absolute", right: 13, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#9ca3af", padding: 0 }}>
-                            {showPass
-                              ? <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
-                              : <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                            }
+                            style={{ position: "absolute", right: 13, top: "50%", transform: "translatey(-50%)", background: "none", border: "none", cursor: "pointer", color: "#9ca3af", padding: 0 }}>
+                            {showPass ? <EyeOff size={15} strokeWidth={1.8} /> : <Eye size={15} strokeWidth={1.8} />}
                           </button>
                         </div>
                       </div>
@@ -759,11 +825,13 @@ export default function LoginPage() {
                     {/* Submit */}
                     <button type="submit" disabled={loading} className="fu4 coral-btn" style={{ marginTop: 4 }}>
                       {loading
-                        ? <><svg style={{ animation: "spin-loader 1s linear infinite", width: 15, height: 15 }} fill="none" viewBox="0 0 24 24"><circle style={{ opacity: .25 }} cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path style={{ opacity: .75 }} fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>Signing in...</>
-                        : <>Sign In <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg></>
+                        ? <><svg style={{ animation: "spin-loader 1s linear infinite", width: 15, height: 15 }} fill="none" viewBox="0 0 24 24"><circle style={{ opacity: .25 }} cx="12" cy="12" r="10" stroke="Currentcolor" strokeWidth="4" /><path style={{ opacity: .75 }} fill="Currentcolor" d="M4 12A8 8 0 018-8V0C5.373 0 0 5.373 0 12H4Z" /></svg>Signing In...</>
+                        : <>Sign In <ArrowRight size={14} strokeWidth={2.5} /></>
                       }
                     </button>
                   </form>
+
+                  {activeTab !== "company" && googleClientId && <div style={{ marginTop: 18 }}><div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, color: "#94a3b8", fontSize: 11 }}><span style={{ flex: 1, height: 1, background: "#e5e7eb" }} />Or Sign In With Google<span style={{ flex: 1, height: 1, background: "#e5e7eb" }} /></div><div ref={googleButtonRef} style={{ display: "flex", justifyContent: "center", minHeight: 42 }} /></div>}
 
                   <button onClick={() => setShowForm(false)} style={{ marginTop: 14, width: "100%", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#9ca3af", textAlign: "center" }}>
                     ← Back to sign-in screen
@@ -773,8 +841,8 @@ export default function LoginPage() {
 
               <p className="fu5" style={{ marginTop: 16, textAlign: "center", fontSize: 11, color: "#9ca3af", lineHeight: 1.7 }}>
                 By signing in, you agree to our{" "}
-                <a href="/terms" style={{ color: "#FF6B35", textDecoration: "none" }}>Terms of Service</a>{" "}&{" "}
-                <a href="/privacy" style={{ color: "#FF6B35", textDecoration: "none" }}>Privacy Policy</a>.
+                <a href="/terms" style={{ color: "#ff6b35", textDecoration: "none" }}>Terms Of Service</a>{" "}&{" "}
+                <a href="/privacy" style={{ color: "#ff6b35", textDecoration: "none" }}>Privacy Policy</a>.
               </p>
 
             </div>

@@ -72,7 +72,7 @@ export default function AdminAuditLogs() {
   };
 
   const handleSearch = () => {
-    if (!userId.trim()) { alert("Enter a User ID to search."); return; }
+    if (!userId.trim()) { alert("Enter A User ID To Search."); return; }
     fetchLogs(userId.trim(), mode);
   };
 
@@ -94,10 +94,10 @@ export default function AdminAuditLogs() {
         {/* Search Controls */}
         <div style={{background:"#fff",border:`1.5px solid ${T.border}`,borderRadius:14,padding:"16px 18px",display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
           {/* Mode toggle */}
-          <div style={{display:"flex",background:"#F1F5F9",borderRadius:9,padding:3,gap:2}}>
-            {[["performer","My Actions"],["user","Actions on User"]].map(([val,lbl]) => (
+          <div style={{display:"flex",background:"#f1f5f9",borderRadius:9,padding:3,gap:2}}>
+            {[["performer","My Actions"],["user","Actions On User"]].map(([val,lbl]) => (
               <button key={val} onClick={() => setMode(val)}
-                style={{padding:"5px 13px",borderRadius:7,border:"none",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",
+                style={{padding:"5px 13px",borderRadius:7,border:"none",fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"'dm sans',sans-serif",
                   background:mode===val?`linear-gradient(135deg,${T.coral},#ff8c5a)`:"transparent",
                   color:mode===val?"#fff":"#64748b",transition:"all .15s"}}>
                 {lbl}
@@ -106,24 +106,24 @@ export default function AdminAuditLogs() {
           </div>
 
           <div style={{position:"relative"}}>
-            <User size={13} style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",color:"#94a3b8"}}/>
+            <User size={13} style={{position:"absolute",left:10,top:"50%",transform:"translatey(-50%)",color:"#94a3b8"}}/>
             <input className="aal-input" value={userId} onChange={e => setUserId(e.target.value)}
               placeholder="User ID…" style={{paddingLeft:30,width:100}}/>
           </div>
 
           <button onClick={handleSearch}
-            style={{padding:"8px 16px",borderRadius:10,border:"none",background:`linear-gradient(135deg,${T.coral},#ff8c5a)`,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+            style={{padding:"8px 16px",borderRadius:10,border:"none",background:`linear-gradient(135deg,${T.coral},#ff8c5a)`,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'dm sans',sans-serif"}}>
             Search
           </button>
 
           <div style={{position:"relative",flex:1,minWidth:180}}>
-            <Search size={13} style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",color:"#94a3b8"}}/>
+            <Search size={13} style={{position:"absolute",left:11,top:"50%",transform:"translatey(-50%)",color:"#94a3b8"}}/>
             <input className="aal-input" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Filter by action or details…" style={{paddingLeft:30,width:"100%",boxSizing:"border-box"}}/>
+              placeholder="Filter By Action Or Details…" style={{paddingLeft:30,width:"100%",boxSizing:"border-box"}}/>
           </div>
 
           <button onClick={() => fetchLogs(userId || currentUserId, mode)}
-            style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+            style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'dm sans',sans-serif"}}>
             <RefreshCw size={12}/> Refresh
           </button>
         </div>
@@ -149,7 +149,7 @@ export default function AdminAuditLogs() {
             <span style={{marginLeft:"auto",padding:"2px 9px",borderRadius:999,background:"rgba(255,107,53,.2)",color:T.coral,fontSize:10,fontWeight:700}}>{filtered.length}</span>
           </div>
 
-          <div style={{display:"grid",gridTemplateColumns:"1fr 2fr 1.5fr 1fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#FAFBFF"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 2fr 1.5fr 1fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#fafbff"}}>
             {["Action","Details","Timestamp","IP"].map(h => (
               <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em",margin:0}}>{h}</p>
             ))}
@@ -160,7 +160,7 @@ export default function AdminAuditLogs() {
           ) : filtered.length === 0 ? (
             <div style={{padding:"40px",textAlign:"center"}}>
               <p style={{fontSize:24,marginBottom:8}}>📋</p>
-              <p style={{fontSize:13,color:"#94a3b8"}}>No audit logs found.</p>
+              <p style={{fontSize:13,color:"#94a3b8"}}>No Audit Logs Found.</p>
             </div>
           ) : (
             filtered.map((log, i) => {

@@ -5,6 +5,10 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +47,7 @@ public class EmployeeBankController {
             @RequestBody BankDetailRequest request) {
         try {
             EmployeeBankDetail detail = bankService.saveOrUpdate(userId, tenantCode, request);
-            return ResponseEntity.ok(ApiResponse.success("Bank details saved", detail));
+            return ResponseEntity.ok(ApiResponse.success("Bank Details Saved", detail));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -61,12 +65,28 @@ public class EmployeeBankController {
             @RequestParam(value = "proofDocumentType", defaultValue = "CANCELLED_CHEQUE") String proofDocumentType) {
         try {
             if (file.isEmpty()) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("File cannot be empty"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("File Cannot Be Empty"));
             }
             EmployeeBankDetail detail = bankService.uploadProofDocument(userId, tenantCode, file, proofDocumentType);
-            return ResponseEntity.ok(ApiResponse.success("Proof document uploaded", detail));
+            return ResponseEntity.ok(ApiResponse.success("Proof Document Uploaded", detail));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+        }
+    }
+
+    @GetMapping("/employee/{userId}/proof")
+    public ResponseEntity<Resource> downloadProof(@PathVariable Long userId,
+            @RequestHeader("X-Tenant-Code") String tenantCode) {
+        try {
+            EmployeeBankService.BankProofFile file = bankService.getProofFile(userId, tenantCode);
+            return ResponseEntity.ok().contentType(MediaType.parseMediaType(file.fileType()))
+                    .contentLength(file.bytes().length)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + file.fileName() + "\"")
+                    .header("Cache-Control", "no-store").body(new ByteArrayResource(file.bytes()));
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(403).build();
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -78,7 +98,7 @@ public class EmployeeBankController {
         try {
             EmployeeBankDetail detail = bankService.findByUserAndTenant(userId, tenantCode)
                     .orElseThrow(() -> new RuntimeException("Bank details not found"));
-            return ResponseEntity.ok(ApiResponse.success("Bank details fetched", detail));
+            return ResponseEntity.ok(ApiResponse.success("Bank Details Fetched", detail));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -89,7 +109,7 @@ public class EmployeeBankController {
     public ResponseEntity<ApiResponse<List<EmployeeBankDetail>>> getAllByTenant(
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Bank list fetched", bankService.findAllByTenant(tenantCode)));
+            return ResponseEntity.ok(ApiResponse.success("Bank List Fetched", bankService.findAllByTenant(tenantCode)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -100,7 +120,7 @@ public class EmployeeBankController {
     public ResponseEntity<ApiResponse<List<EmployeeBankDetail>>> pendingVerifications(
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Pending verifications",
+            return ResponseEntity.ok(ApiResponse.success("Pending Verifications",
                     bankService.findPendingVerifications(tenantCode)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -122,7 +142,7 @@ public class EmployeeBankController {
             Long verifiedBy = body.get("verifiedByUserId") != null
                     ? Long.valueOf(body.get("verifiedByUserId").toString()) : null;
             EmployeeBankDetail detail = bankService.verify(bankDetailId, tenantCode, verifiedBy, approved, rejectionReason);
-            return ResponseEntity.ok(ApiResponse.success("Bank detail verification updated", detail));
+            return ResponseEntity.ok(ApiResponse.success("Bank Detail Verification Updated", detail));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -135,7 +155,7 @@ public class EmployeeBankController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             bankService.delete(userId, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Bank details deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Bank Details Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

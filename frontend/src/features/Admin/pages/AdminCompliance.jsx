@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Shield, TrendingUp, Users, Download } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
@@ -22,7 +22,7 @@ const CSS = `
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
-const fmtAmt = a => a != null ? `₹${Number(a).toLocaleString("en-IN",{minimumFractionDigits:0})}` : "₹0";
+const fmtAmt = a => a != null ? `?${Number(a).toLocaleString("en-IN",{minimumFractionDigits:0})}` : "?0";
 
 // Derive compliance data from payroll records
 function buildComplianceRows(records) {
@@ -101,14 +101,14 @@ export default function AdminCompliance() {
         {/* Summary Cards */}
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12}}>
           {[
-            { label:"Total PF",   val:fmtAmt(totals.pf),  color:"#4F46E5", icon:"🏛️" },
-            { label:"Total ESI",  val:fmtAmt(totals.esi), color:T.teal,    icon:"🏥" },
-            { label:"Total PT",   val:fmtAmt(totals.pt),  color:T.coral,   icon:"📋" },
-            { label:"Total TDS",  val:fmtAmt(totals.tds), color:"#B45309", icon:"💸" },
+            { label:"Total PF",   val:fmtAmt(totals.pf),  color:"#4F46E5", icon:"???" },
+            { label:"Total ESI",  val:fmtAmt(totals.esi), color:T.teal,    icon:"??" },
+            { label:"Total Pt",   val:fmtAmt(totals.pt),  color:T.coral,   icon:"??" },
+            { label:"Total TDS",  val:fmtAmt(totals.tds), color:"#B45309", icon:"??" },
           ].map(s => (
             <div key={s.label} style={{background:"#fff",border:`1.5px solid ${T.border}`,borderRadius:14,padding:"14px 16px"}}>
               <p style={{fontSize:18,marginBottom:6}}>{s.icon}</p>
-              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07em",marginBottom:4}}>{s.label}</p>
+              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",marginBottom:4}}>{s.label}</p>
               <p className="fd" style={{fontSize:16,fontWeight:900,color:s.color,margin:0}}>{s.val}</p>
             </div>
           ))}
@@ -120,9 +120,9 @@ export default function AdminCompliance() {
             {yearOptions.map(y => (
               <button key={y} onClick={() => setYear(y)}
                 style={{padding:"5px 13px",borderRadius:8,border:`1.5px solid ${year===y?T.coral:T.border}`,
-                  background:year===y?"rgba(255,107,53,.08)":"#fff",
+                  background:year===y?"Rgba(255,107,53,.08)":"#fff",
                   color:year===y?T.coral:"#64748b",
-                  fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+                  fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif"}}>
                 {y}
               </button>
             ))}
@@ -137,22 +137,22 @@ export default function AdminCompliance() {
         <div className="acmp-panel acmp-in">
           <div style={{background:`linear-gradient(90deg,${T.navy},${T.navyMid})`,padding:"12px 18px",display:"flex",alignItems:"center",gap:10}}>
             <Shield size={15} color={T.coral}/>
-            <p className="fd" style={{fontSize:13,fontWeight:800,color:"#fff"}}>Monthly Compliance — {year}</p>
+            <p className="fd" style={{fontSize:13,fontWeight:800,color:"#fff"}}>Monthly Compliance � {year}</p>
           </div>
 
-          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr 1fr",gap:10,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#FAFBFF"}}>
+          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr 1fr",gap:10,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#fafbff"}}>
             {["Month","Employees","PF","ESI","Prof. Tax","TDS"].map(h => (
-              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em",margin:0}}>{h}</p>
+              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07Em",margin:0}}>{h}</p>
             ))}
           </div>
 
           {loading ? (
-            <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>Loading…</p></div>
+            <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>Loading�</p></div>
           ) : rows.length === 0 ? (
             <div style={{padding:"40px",textAlign:"center"}}>
-              <p style={{fontSize:24,marginBottom:8}}>📊</p>
+              <p style={{fontSize:24,marginBottom:8}}>??</p>
               <p style={{fontSize:13,color:"#94a3b8"}}>No payroll data found for {year}.</p>
-              <p style={{fontSize:12,color:"#b0bec5",marginTop:4}}>Generate payroll records to see compliance data here.</p>
+              <p style={{fontSize:12,color:"#b0bec5",marginTop:4}}>Generate Payroll Records To See Compliance Data Here.</p>
             </div>
           ) : (
             <>
@@ -160,23 +160,23 @@ export default function AdminCompliance() {
                 <div key={r.month} className="acmp-row">
                   <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,margin:0}}>{r.month}</p>
                   <div style={{display:"flex",alignItems:"center",gap:6}}>
-                    <Users size={11} color="#94a3b8"/>
+                    <Users size={11} color="#94A3B8"/>
                     <p style={{fontSize:12,fontWeight:700,color:"#64748b",margin:0}}>{r.employees}</p>
                   </div>
-                  <p style={{fontSize:12,fontWeight:700,color:"#4F46E5",margin:0}}>{fmtAmt(r.pf)}</p>
+                  <p style={{fontSize:12,fontWeight:700,color:"#4f46e5",margin:0}}>{fmtAmt(r.pf)}</p>
                   <p style={{fontSize:12,fontWeight:700,color:T.teal,margin:0}}>{fmtAmt(r.esi)}</p>
                   <p style={{fontSize:12,fontWeight:700,color:T.coral,margin:0}}>{fmtAmt(r.pt)}</p>
-                  <p style={{fontSize:12,fontWeight:700,color:"#B45309",margin:0}}>{fmtAmt(r.tds)}</p>
+                  <p style={{fontSize:12,fontWeight:700,color:"#b45309",margin:0}}>{fmtAmt(r.tds)}</p>
                 </div>
               ))}
               {/* Totals row */}
               <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr 1fr",gap:10,padding:"12px 18px",background:"rgba(13,31,45,.03)",borderTop:`2px solid ${T.border}`}}>
-                <p className="fd" style={{fontSize:12,fontWeight:900,color:T.navy,margin:0}}>TOTAL</p>
-                <p style={{fontSize:12,fontWeight:700,color:"#64748b",margin:0}}>—</p>
-                <p className="fd" style={{fontSize:12,fontWeight:900,color:"#4F46E5",margin:0}}>{fmtAmt(totals.pf)}</p>
+                <p className="fd" style={{fontSize:12,fontWeight:900,color:T.navy,margin:0}}>Total</p>
+                <p style={{fontSize:12,fontWeight:700,color:"#64748b",margin:0}}>�</p>
+                <p className="fd" style={{fontSize:12,fontWeight:900,color:"#4f46e5",margin:0}}>{fmtAmt(totals.pf)}</p>
                 <p className="fd" style={{fontSize:12,fontWeight:900,color:T.teal,margin:0}}>{fmtAmt(totals.esi)}</p>
                 <p className="fd" style={{fontSize:12,fontWeight:900,color:T.coral,margin:0}}>{fmtAmt(totals.pt)}</p>
-                <p className="fd" style={{fontSize:12,fontWeight:900,color:"#B45309",margin:0}}>{fmtAmt(totals.tds)}</p>
+                <p className="fd" style={{fontSize:12,fontWeight:900,color:"#b45309",margin:0}}>{fmtAmt(totals.tds)}</p>
               </div>
             </>
           )}

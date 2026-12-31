@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "@/lib/apiClient";
+import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
 import { FEATURE_BY_PAGE } from "@/app/subscriptionFeatures";
 
 /* ── SVG icon helper ── */
@@ -44,6 +45,7 @@ const MENU = [
   { id: "ad_docs",    label: "Document Vault",       icon: "documents",     group: "Resources"  },
   { id: "ad_hrdocs",  label: "HR Documents",         icon: "hrdocuments",   group: "Resources"  }, // ← NEW ✅
   { id: "ad_email",   label: "Email management",     icon: "email",         group: "System"     },
+  { id: "ad_security", label: "Account security",    icon: "policy",        group: "System"     },
   { id: "ad_policy",  label: "Policy Vault",         icon: "policy",        group: "Resources"  },
   { id: "ad_gear",    label: "Asset Registry",       icon: "assets",        group: "Resources"  },
   { id: "ad_alerts",  label: "Alerts & Updates",     icon: "notifications", group: "System"     },
@@ -70,34 +72,6 @@ const GROUPS = ["Core", "Operations", "Finance", "Resources", "System"];
 /* ─────────────────────────────────────────────────────────────────────────────
    Fetch company logo by tenantCode
 ────────────────────────────────────────────────────────────────────────────── */
-function useCompanyLogo(tenantCode) {
-  const [logoUrl,   setLogoUrl]   = useState(() => localStorage.getItem("companyLogoUrl") || "");
-  const [logoError, setLogoError] = useState(false);
-
-  useEffect(() => {
-    if (!tenantCode) return;
-
-    const fetch_ = async () => {
-      try {
-        const res  = await api.get(
-          `/api/global-admin/companies/by-tenant/${tenantCode}`
-        );
-        const json = res.data;
-        const url  = (json?.data ?? json)?.logoUrl || "";
-        if (url) {
-          setLogoUrl(url);
-          setLogoError(false);
-          localStorage.setItem("companyLogoUrl", url);
-        }
-      } catch { /* silently fall back to initials */ }
-    };
-
-    fetch_();
-  }, [tenantCode]);
-
-  return { logoUrl, logoError, setLogoError };
-}
-
 /* ─────────────────────────────────────────────────────────────────────────────
    Logo — Cloudinary image OR coloured initials
 ────────────────────────────────────────────────────────────────────────────── */
@@ -132,15 +106,14 @@ function CompanyLogo({ logoUrl, companyName, size = 42, radius = 12 }) {
 /* ═══════════════════════════════════════════════════════════
    MAIN AdminSidebar — identical to your original except MENU above
 ═══════════════════════════════════════════════════════════ */
-export default function AdminSidebar({ currentPage, navigateTo }) {
-  const [collapsed, setCollapsed] = useState(false);
+export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
+  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const collapsed = layoutCollapsed ?? localCollapsed;
+  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
   const [hovered,   setHovered]   = useState(null);
   const [entitlements, setEntitlements] = useState(null);
 
-  const companyName = (localStorage.getItem("companyName") || "Your Company").trim();
-  const tenantCode  = (localStorage.getItem("tenantCode")  || "").trim();
-
-  const { logoUrl } = useCompanyLogo(tenantCode);
+  const { companyName, logoUrl } = useCompanyBranding();
 
   useEffect(() => {
     let active = true;
@@ -170,16 +143,16 @@ export default function AdminSidebar({ currentPage, navigateTo }) {
         .sb-aside.closed { width: 68px;  }
 
         .sb-header {
-          padding: 17px 15px;
+          padding: 8px 42px 8px 12px;
           border-bottom: 1px solid rgba(255,255,255,.075);
-          display: flex; align-items: center; gap: 10px;
-          flex-shrink: 0; min-height: 72px;
+          display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px;
+          box-sizing:border-box; height:72px; min-height:72px; flex-shrink: 0; position:relative;
         }
         .sb-brand { overflow: hidden; }
         .sb-brand-name {
           font-size: 15px; font-weight: 900; color: #fff;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-          font-family: 'Sora', sans-serif; max-width: 160px;
+          font-family: 'Sora', sans-serif; max-width: 220px; text-align: center;
         }
         .sb-brand-sub {
           font-size: 10px; font-weight: 600;
@@ -189,8 +162,8 @@ export default function AdminSidebar({ currentPage, navigateTo }) {
         }
 
         .sb-toggle {
-          position: absolute; top: 22px; right: -12px;
-          width: 24px; height: 24px; border-radius: 50%;
+          position: absolute; top: 20px; right: 8px;
+          width: 28px; height: 28px; border-radius: 8px;
           background: #fff; border: 1.5px solid #e5e7eb;
           box-shadow: 0 2px 8px rgba(0,0,0,.12);
           display: flex; align-items: center; justify-content: center;
@@ -314,30 +287,20 @@ export default function AdminSidebar({ currentPage, navigateTo }) {
       <aside className={`sb-root sb-aside ${collapsed ? "closed" : "open"}`}>
 
         {/* Collapse Toggle */}
-        <button className="sb-toggle" onClick={() => setCollapsed(c => !c)}>
-          <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-            {collapsed
-              ? <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
-              : <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>}
-          </svg>
+        <button className="sb-toggle" onClick={() => setCollapsed(c => !c)} title="Collapse Sidebar" aria-label="Collapse Sidebar">
+          <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6"/></svg>
         </button>
 
         {/* Header — Company Logo */}
         <div className="sb-header">
-          {collapsed ? (
-            <img src="/SamayaHRSidebar.png" alt="SamayaHR"
-              style={{ width: 40, height: 40, borderRadius: 11, objectFit: "contain", flexShrink: 0, mixBlendMode: "screen" }} />
-          ) : (
-            <img src="/SamayaHR.png" alt="SamayaHR"
-              style={{ height: 42, maxWidth: 175, objectFit: "contain", objectPosition: "left", flexShrink: 0, mixBlendMode: "screen" }} />
-          )}
+          <CompanyLogo logoUrl={logoUrl} companyName={companyName} size={collapsed ? 32 : 38} radius={collapsed ? 9 : 11} />
+          <div className="sb-brand"><div className="sb-brand-name" title={companyName}>{companyName}</div></div>
         </div>
 
         {/* Company badge (expanded only) */}
         {!collapsed && (
           <div className="sb-company">
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="sb-company-name">Admin Console</div>
               <div className="sb-company-plan">Pro Plan · Active</div>
             </div>
             <div style={{ flexShrink: 0 }}>

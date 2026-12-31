@@ -3,10 +3,14 @@ package com.samayahr.repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -21,9 +25,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	
     // ── Core lookups ──────────────────────────────────────────────────────────
     Optional<User> findByEmail(String email);
+    Optional<User> findByEmailIgnoreCase(String email);
     List<User> findAllById(Iterable<Long> ids);
     Optional<User> findByEmailAndDeletedAtIsNull(String email);
     Optional<User> findByIdAndDeletedAtIsNull(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id AND u.deletedAt IS NULL")
+    Optional<User> findByIdAndDeletedAtIsNullForUpdate(@Param("id") Long id);
 
     // ── Tenant-scoped lookups ─────────────────────────────────────────────────
     List<User> findByTenantCode(String tenantCode);
@@ -45,6 +54,43 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT COUNT(u) FROM User u WHERE u.tenantCode = :tc AND u.companyId = :cid AND u.role = 'EMPLOYEE' AND u.deletedAt IS NULL")
     long countEmployeesByTenantCompany(@Param("tc") String tenantCode, @Param("cid") Long companyId);
+
+    @Query(value = "select u from User u where u.tenantCode = :tc and u.companyId = :cid "
+            + "and u.role = 'EMPLOYEE' and u.deletedAt is null "
+            + "and (:search = '' or lower(coalesce(u.fullName, '')) like lower(concat('%', :search, '%')) "
+            + "or lower(coalesce(u.employeeId, '')) like lower(concat('%', :search, '%'))) "
+            + "and (:mode = 'ALL' or (:mode = 'NOT_ASSIGNED' and not exists "
+            + "(select a.id from EmployeeWorkAssignment a where a.employeeId = u.id and a.tenantCode = :tc "
+            + "and a.companyId = :cid and a.effectiveFrom <= :date and (a.effectiveTo is null or a.effectiveTo >= :date))) "
+            + "or exists (select a.id from EmployeeWorkAssignment a where a.employeeId = u.id and a.tenantCode = :tc "
+            + "and a.companyId = :cid and a.effectiveFrom <= :date and (a.effectiveTo is null or a.effectiveTo >= :date) "
+            + "and a.workMode = :mode))",
+            countQuery = "select count(u) from User u where u.tenantCode = :tc and u.companyId = :cid "
+            + "and u.role = 'EMPLOYEE' and u.deletedAt is null "
+            + "and (:search = '' or lower(coalesce(u.fullName, '')) like lower(concat('%', :search, '%')) "
+            + "or lower(coalesce(u.employeeId, '')) like lower(concat('%', :search, '%'))) "
+            + "and (:mode = 'ALL' or (:mode = 'NOT_ASSIGNED' and not exists "
+            + "(select a.id from EmployeeWorkAssignment a where a.employeeId = u.id and a.tenantCode = :tc "
+            + "and a.companyId = :cid and a.effectiveFrom <= :date and (a.effectiveTo is null or a.effectiveTo >= :date))) "
+            + "or exists (select a.id from EmployeeWorkAssignment a where a.employeeId = u.id and a.tenantCode = :tc "
+            + "and a.companyId = :cid and a.effectiveFrom <= :date and (a.effectiveTo is null or a.effectiveTo >= :date) "
+            + "and a.workMode = :mode))")
+    Page<User> findWorkArrangementEmployees(@Param("tc") String tenantCode, @Param("cid") Long companyId,
+            @Param("search") String search, @Param("mode") String mode, @Param("date") java.time.LocalDate date,
+            Pageable pageable);
+
+    @Query("select count(u) from User u where u.tenantCode = :tc and u.companyId = :cid "
+            + "and u.role = 'EMPLOYEE' and u.deletedAt is null "
+            + "and (:search = '' or lower(coalesce(u.fullName, '')) like lower(concat('%', :search, '%')) "
+            + "or lower(coalesce(u.employeeId, '')) like lower(concat('%', :search, '%'))) "
+            + "and (:mode = 'ALL' or (:mode = 'NOT_ASSIGNED' and not exists "
+            + "(select a.id from EmployeeWorkAssignment a where a.employeeId = u.id and a.tenantCode = :tc "
+            + "and a.companyId = :cid and a.effectiveFrom <= :date and (a.effectiveTo is null or a.effectiveTo >= :date))) "
+            + "or exists (select a.id from EmployeeWorkAssignment a where a.employeeId = u.id and a.tenantCode = :tc "
+            + "and a.companyId = :cid and a.effectiveFrom <= :date and (a.effectiveTo is null or a.effectiveTo >= :date) "
+            + "and a.workMode = :mode))")
+    long countWorkArrangementEmployees(@Param("tc") String tenantCode, @Param("cid") Long companyId,
+            @Param("search") String search, @Param("mode") String mode, @Param("date") java.time.LocalDate date);
 
     // ── Admin queries (ADMIN role only) ───────────────────────────────────────
     @Query("SELECT u FROM User u WHERE u.tenantCode = :tc AND u.companyId = :cid " +
@@ -134,6 +180,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // ── Existence checks ──────────────────────────────────────────────────────
     boolean existsByEmail(String email);
+    boolean existsByEmailIgnoreCase(String email);
     boolean existsByEmailAndIdNot(String email, Long id);
 
     // ── Token lookups ─────────────────────────────────────────────────────────

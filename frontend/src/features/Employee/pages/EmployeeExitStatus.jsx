@@ -84,7 +84,7 @@ export default function EmployeeExitStatus() {
       <div style={{textAlign:"center"}}>
         <div style={{width:38,height:38,border:`3px solid ${T.coral}`,borderTopColor:"transparent",borderRadius:"50%",animation:"spin .9s linear infinite",margin:"0 auto 12px"}}/>
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-        <p style={{fontSize:13,color:"#64748b",fontFamily:"DM Sans"}}>Loading exit status…</p>
+        <p style={{fontSize:13,color:"#64748b",fontFamily:"DM Sans"}}>Loading Exit Status…</p>
       </div>
     </div>
   );
@@ -95,7 +95,7 @@ export default function EmployeeExitStatus() {
       <div style={{maxWidth:480,margin:"0 auto",textAlign:"center",padding:"40px 28px",background:"#fff",borderRadius:20,border:`1.5px solid ${T.border}`,boxShadow:"0 2px 14px rgba(13,31,45,.05)"}}>
         <span style={{fontSize:52,display:"block",marginBottom:16}}>📭</span>
         <p className="fd" style={{fontSize:18,fontWeight:900,color:T.navy,marginBottom:8}}>No Exit Request Found</p>
-        <p style={{fontSize:13,color:"#64748b",marginBottom:24}}>{error||"You haven't submitted an exit request yet."}</p>
+        <p style={{fontSize:13,color:"#64748b",marginBottom:24}}>{error||"You Haven't Submitted An Exit Request Yet."}</p>
         <button onClick={()=>navigate("/employee/exit")} className="es-btn-primary">
           Submit Exit Request
         </button>
@@ -128,9 +128,9 @@ export default function EmployeeExitStatus() {
               <StatusIcon size={20} color={cfg.color}/>
             </div>
             <div>
-              <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:3}}>SamayaHR · HR</p>
+              <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:3}}>HR</p>
               <h1 className="fd" style={{fontSize:23,fontWeight:900,color:"#fff",margin:0}}>Exit Request Status</h1>
-              <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:3}}>Track your exit request and clearance process.</p>
+              <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:3}}>Track Your Exit Request And Clearance Process.</p>
             </div>
           </div>
           <button onClick={()=>navigate("/employee/exit")} className="es-btn-ghost"
@@ -147,7 +147,7 @@ export default function EmployeeExitStatus() {
           <span style={{width:8,height:8,borderRadius:"50%",background:cfg.dot,flexShrink:0}}/>
           <div>
             <p style={{fontSize:12,fontWeight:700,color:cfg.color}}>{cfg.msg}</p>
-            <p style={{fontSize:11,color:cfg.color,opacity:.7,marginTop:2}}>Processing time: 2–3 business days</p>
+            <p style={{fontSize:11,color:cfg.color,opacity:.7,marginTop:2}}>Processing Time: 2–3 Business Days</p>
           </div>
         </div>
 
@@ -198,7 +198,7 @@ export default function EmployeeExitStatus() {
               {exitStatus.comments&&(
                 <div style={{marginTop:18,paddingTop:16,borderTop:`1px solid ${T.border}`}}>
                   <p className="es-field-label"><MessageSquare size={10}/>Your Comments</p>
-                  <div style={{padding:"12px 14px",borderRadius:10,background:"#F8FAFF",border:`1.5px solid ${T.border}`}}>
+                  <div style={{padding:"12px 14px",borderRadius:10,background:"#f8faff",border:`1.5px solid ${T.border}`}}>
                     <p style={{fontSize:13,color:"#374151",lineHeight:1.7}}>{exitStatus.comments}</p>
                   </div>
                 </div>
@@ -207,9 +207,9 @@ export default function EmployeeExitStatus() {
               {/* rejection */}
               {(exitStatus.status==='TEAM_LEADER_REJECTED'||exitStatus.status==='HR_REJECTED')&&exitStatus.rejectionReason&&(
                 <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${T.border}`}}>
-                  <p className="es-field-label" style={{color:"#EF4444"}}><XCircle size={10}/>Rejection Reason</p>
-                  <div style={{padding:"12px 14px",borderRadius:10,background:"#FEF2F2",border:"1.5px solid #FECACA"}}>
-                    <p style={{fontSize:13,color:"#991B1B",fontWeight:600,lineHeight:1.7}}>{exitStatus.rejectionReason}</p>
+                  <p className="es-field-label" style={{color:"#ef4444"}}><XCircle size={10}/>Rejection Reason</p>
+                  <div style={{padding:"12px 14px",borderRadius:10,background:"#fef2f2",border:"1.5px solid #fecaca"}}>
+                    <p style={{fontSize:13,color:"#991b1b",fontWeight:600,lineHeight:1.7}}>{exitStatus.rejectionReason}</p>
                   </div>
                 </div>
               )}
@@ -240,7 +240,7 @@ export default function EmployeeExitStatus() {
                         borderColor:item.done?T.teal:T.border,
                         boxShadow:item.done?`0 0 0 3px rgba(0,194,168,.15)`:"none",
                       }}>
-                        {item.done&&<CheckCircle size={14} color="#fff"/>}
+                        {item.done&&<CheckCircle size={14} color="#Fff"/>}
                       </div>
                       <div style={{paddingTop:4}}>
                         <p style={{fontSize:12,fontWeight:700,color:item.done?T.navy:"#94a3b8"}}>{item.title}</p>
@@ -260,15 +260,15 @@ export default function EmployeeExitStatus() {
               <div style={{padding:"16px 18px",display:"flex",flexDirection:"column",gap:12}}>
                 {[
                   {Icon:Mail,    label:"Email Support", val:"hr@company.com",       href:"mailto:hr@company.com"},
-                  {Icon:Phone,   label:"Phone Support",  val:"+1 (234) 567-8900",   href:"tel:+1234567890"},
-                  {Icon:Building,label:"Office Hours",   val:"Mon–Fri, 9 AM–6 PM",  href:null},
+                  {Icon:Phone,   label:"Phone Support",  val:"+1 (234) 567-8900",   href:"Tel:+1234567890"},
+                  {Icon:Building,label:"Office Hours",   val:"Mon–Fri, 9 Am–6 Pm",  href:null},
                 ].map(row=>(
                   <div key={row.label} style={{display:"flex",alignItems:"flex-start",gap:10}}>
-                    <div style={{width:32,height:32,borderRadius:9,background:"rgba(255,107,53,.1)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                    <div style={{width:32,height:32,borderRadius:9,background:"Rgba(255,107,53,.1)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
                       <row.Icon size={14} color={T.coral}/>
                     </div>
                     <div>
-                      <p style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em",marginBottom:2}}>{row.label}</p>
+                      <p style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07Em",marginBottom:2}}>{row.label}</p>
                       {row.href
                         ? <a href={row.href} style={{fontSize:12,fontWeight:700,color:T.navy,textDecoration:"none"}}>{row.val}</a>
                         : <p style={{fontSize:12,fontWeight:700,color:T.navy}}>{row.val}</p>

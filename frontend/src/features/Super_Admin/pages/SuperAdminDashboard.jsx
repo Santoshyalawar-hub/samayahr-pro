@@ -66,6 +66,22 @@ const CSS = `
 .sa-emp-row:hover { background:#f8fafc; }
 .sa-quick:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,0,0,.10); }
 .sa-quick { transition:all .2s; cursor:pointer; }
+.sa-dash { width:100%; max-width:100%; min-width:0; }
+.sa-dash-middle, .sa-dash-bottom, .sa-dash-stats, .sa-quick-grid { min-width:0; }
+.sa-dash-table { width:100%; max-width:100%; overflow-x:auto; }
+@media (max-width: 980px) {
+  .sa-dash-middle, .sa-dash-bottom { grid-template-columns:minmax(0,1fr) !important; }
+  .sa-dash { padding:18px !important; }
+}
+@media (max-width: 600px) {
+  .sa-dash { padding:12px !important; }
+  .sa-dash-hero { padding:18px !important; }
+  .sa-dash-hero h1 { font-size:21px !important; }
+  .sa-dash-hero-actions { flex-wrap:wrap; }
+  .sa-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .sa-quick { padding:12px 8px !important; }
+  .sa-dash-card { padding:16px !important; }
+}
 `;
 
 export default function SuperAdminDashboard({ navigateTo }) {
@@ -137,7 +153,7 @@ export default function SuperAdminDashboard({ navigateTo }) {
       <style>{CSS}</style>
 
       {/* ── Hero Header ── */}
-      <div style={{
+      <div className="sa-dash-hero" style={{
         background:`linear-gradient(135deg,${C.navy} 0%,${C.mid} 60%,#1a3a5c 100%)`,
         borderRadius:20, padding:"24px 28px", marginBottom:24,
         position:"relative", overflow:"hidden",
@@ -145,7 +161,7 @@ export default function SuperAdminDashboard({ navigateTo }) {
         {/* decorative circles */}
         <div style={{ position:"absolute", top:-40, right:80, width:180, height:180, borderRadius:"50%", background:"rgba(255,107,53,.08)", pointerEvents:"none" }}/>
         <div style={{ position:"absolute", bottom:-30, right:-20, width:120, height:120, borderRadius:"50%", background:"rgba(0,194,168,.07)", pointerEvents:"none" }}/>
-        <div style={{ position:"relative", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:16 }}>
+        <div className="sa-dash-hero-content" style={{ position:"relative", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:16 }}>
           <div>
             <p style={{ color:"rgba(255,255,255,.45)", fontSize:11, fontWeight:700, textTransform:"uppercase", letterSpacing:".12em", margin:"0 0 6px" }}>
               {companyName} · Super Admin Portal
@@ -157,10 +173,10 @@ export default function SuperAdminDashboard({ navigateTo }) {
               {new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
             </p>
           </div>
-          <div style={{ display:"flex", gap:10 }}>
+          <div className="sa-dash-hero-actions" style={{ display:"flex", gap:10 }}>
             <button onClick={()=>navigateTo?.("sa_onboard")} style={{
               padding:"10px 20px", borderRadius:12,
-              background:"linear-gradient(135deg,#FF6B35,#FF8C5A)",
+              background:"linear-gradient(135deg,#ff6b35,#ff8c5a)",
               color:"#fff", border:"none", cursor:"pointer",
               fontSize:13, fontWeight:700,
               boxShadow:"0 4px 14px rgba(255,107,53,.35)",
@@ -193,7 +209,7 @@ export default function SuperAdminDashboard({ navigateTo }) {
       )}
 
       {/* ── Stat Cards ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:24 }}>
+      <div className="sa-dash-stats" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:24 }}>
         {stats.map((s,i) => (
           <div key={s.label} className="sa-card sa-stat" style={{ padding:"18px 20px", animation:`fadeUp .4s ease ${i*70}ms both` }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
@@ -216,12 +232,12 @@ export default function SuperAdminDashboard({ navigateTo }) {
       </div>
 
       {/* ── Middle Row: Quick Actions + Dept Breakdown ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 380px", gap:20, marginBottom:20 }}>
+      <div className="sa-dash-middle" style={{ display:"grid", gridTemplateColumns:"1fr 380px", gap:20, marginBottom:20 }}>
 
         {/* Quick Actions */}
-        <div className="sa-card" style={{ padding:"20px 22px" }}>
+        <div className="sa-card sa-dash-card" style={{ padding:"20px 22px" }}>
           <p className="fd" style={{ fontSize:14, fontWeight:800, color:C.navy, margin:"0 0 16px" }}>Quick Actions</p>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12 }}>
+          <div className="sa-quick-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12 }}>
             {quickActions.map(q => (
               <div key={q.label} className="sa-quick sa-card" onClick={()=>navigateTo?.(q.page)} style={{
                 padding:"16px 14px", textAlign:"center", border:`1px solid ${C.border}`,
@@ -237,13 +253,13 @@ export default function SuperAdminDashboard({ navigateTo }) {
         </div>
 
         {/* Department Breakdown */}
-        <div className="sa-card" style={{ padding:"20px 22px" }}>
+        <div className="sa-card sa-dash-card" style={{ padding:"20px 22px" }}>
           <p className="fd" style={{ fontSize:14, fontWeight:800, color:C.navy, margin:"0 0 4px" }}>Departments</p>
           <p style={{ fontSize:11, color:"#94a3b8", fontWeight:600, margin:"0 0 16px" }}>{depts.length} departments</p>
           {loading ? (
             <div style={{ textAlign:"center", padding:"20px 0", color:"#cbd5e1", fontSize:13 }}>Loading…</div>
           ) : depts.length === 0 ? (
-            <div style={{ textAlign:"center", padding:"20px 0", color:"#94a3b8", fontSize:13 }}>No departments yet</div>
+            <div style={{ textAlign:"center", padding:"20px 0", color:"#94a3b8", fontSize:13 }}>No Departments Yet</div>
           ) : (
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
               {depts.slice(0,6).map(([dept,cnt],i)=>{
@@ -259,10 +275,10 @@ export default function SuperAdminDashboard({ navigateTo }) {
       </div>
 
       {/* ── Bottom Row: Recent Employees + Overview ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 340px", gap:20 }}>
+      <div className="sa-dash-bottom" style={{ display:"grid", gridTemplateColumns:"1fr 340px", gap:20 }}>
 
         {/* Recent Employees */}
-        <div className="sa-card" style={{ padding:"20px 22px" }}>
+        <div className="sa-card sa-dash-card" style={{ padding:"20px 22px" }}>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
             <p className="fd" style={{ fontSize:14, fontWeight:800, color:C.navy, margin:0 }}>Recent Employees</p>
             <button onClick={()=>navigateTo?.("sa_team")} style={{
@@ -275,12 +291,12 @@ export default function SuperAdminDashboard({ navigateTo }) {
           ) : recentEmps.length===0 ? (
             <div style={{ textAlign:"center", padding:"20px 0" }}>
               <div style={{ width:48, height:48, borderRadius:14, background:"#f1f5f9", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 10px" }}>
-                <Ic d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" size={20} color="#cbd5e1"/>
+                <Ic d="M17 20H5V-2A3 3 0 00-5.356-1.857M17 20H7M10 0V-2C0-.656-.126-1.283-.356-1.857M7 20H2V-2A3 3 0 015.356-1.857M7 20V-2C0-.656.126-1.283.356-1.857M0 0A5.002 5.002 0 019.288 0M15 7A3 3 0 11-6 0 3 3 0 016 0Z" size={20} color="#Cbd5E1"/>
               </div>
-              <p style={{ fontSize:13, color:"#94a3b8", margin:0 }}>No employees yet</p>
+              <p style={{ fontSize:13, color:"#94a3b8", margin:0 }}>No Employees Yet</p>
             </div>
           ) : (
-            <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+            <div className="sa-dash-table"><table style={{ width:"100%", minWidth:520, borderCollapse:"collapse", fontSize:13 }}>
               <thead>
                 <tr style={{ borderBottom:`1px solid ${C.border}` }}>
                   {["Employee","Department","Status","Joined"].map(h=>(
@@ -317,14 +333,14 @@ export default function SuperAdminDashboard({ navigateTo }) {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
 
         {/* Overview Card */}
         <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
           {/* Workforce Overview */}
-          <div className="sa-card" style={{ padding:"20px 22px" }}>
+          <div className="sa-card sa-dash-card" style={{ padding:"20px 22px" }}>
             <p className="fd" style={{ fontSize:14, fontWeight:800, color:C.navy, margin:"0 0 16px" }}>Workforce Overview</p>
             <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
               <OverviewRow label="Inactive" value={inactive.length} total={employees.length} color={C.red}/>
@@ -332,7 +348,7 @@ export default function SuperAdminDashboard({ navigateTo }) {
           </div>
 
           {/* Admin Summary */}
-          <div className="sa-card" style={{ padding:"20px 22px", flex:1 }}>
+          <div className="sa-card sa-dash-card" style={{ padding:"20px 22px", flex:1 }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
               <p className="fd" style={{ fontSize:14, fontWeight:800, color:C.navy, margin:0 }}>Admin Team</p>
               <button onClick={()=>navigateTo?.("sa_admins")} style={{
@@ -341,10 +357,10 @@ export default function SuperAdminDashboard({ navigateTo }) {
               }}>Manage →</button>
             </div>
             {admins.length===0 ? (
-              <p style={{ fontSize:12, color:"#94a3b8", textAlign:"center", padding:"12px 0" }}>No admins found</p>
+              <p style={{ fontSize:12, color:"#94a3b8", textAlign:"center", padding:"12px 0" }}>No Admins Found</p>
             ) : admins.slice(0,4).map(a => (
               <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 0", borderBottom:`1px solid ${C.border}` }}>
-                <div style={{ width:32, height:32, borderRadius:10, background:"linear-gradient(135deg,#FF6B35,#FF8C5A)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:800, fontSize:11, flexShrink:0 }}>
+                <div style={{ width:32, height:32, borderRadius:10, background:"linear-gradient(135deg,#ff6b35,#ff8c5a)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontWeight:800, fontSize:11, flexShrink:0 }}>
                   {initials(a)}
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
@@ -375,7 +391,7 @@ function DeptBar({ dept, cnt, pct, color }) {
     <div>
       <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
         <span style={{ fontSize:12, fontWeight:600, color:"#475569", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:"60%" }}>{dept}</span>
-        <span style={{ fontSize:12, fontWeight:800, color:"#0f172a", fontFamily:"'Sora',sans-serif" }}>{cnt} <span style={{ fontSize:10, color:"#94a3b8", fontWeight:500 }}>({pct}%)</span></span>
+        <span style={{ fontSize:12, fontWeight:800, color:"#0f172a", fontFamily:"'sora',sans-serif" }}>{cnt} <span style={{ fontSize:10, color:"#94a3b8", fontWeight:500 }}>({pct}%)</span></span>
       </div>
       <div style={{ height:7, background:"#f1f5f9", borderRadius:999, overflow:"hidden" }}>
         <div style={{ height:"100%", width:`${w}%`, background:color, borderRadius:999, transition:"width 1s cubic-bezier(.34,1.56,.64,1)" }}/>
@@ -395,7 +411,7 @@ function OverviewRow({ label, value, total, color }) {
     <div>
       <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
         <span style={{ fontSize:12, fontWeight:600, color:"#475569" }}>{label}</span>
-        <span style={{ fontSize:12, fontWeight:800, color:"#0f172a", fontFamily:"'Sora',sans-serif" }}>{value}</span>
+        <span style={{ fontSize:12, fontWeight:800, color:"#0f172a", fontFamily:"'sora',sans-serif" }}>{value}</span>
       </div>
       <div style={{ height:6, background:"#f1f5f9", borderRadius:999, overflow:"hidden" }}>
         <div style={{ height:"100%", width:`${w}%`, background:color, borderRadius:999, transition:"width 1s cubic-bezier(.34,1.56,.64,1)" }}/>

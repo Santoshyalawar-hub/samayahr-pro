@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import api from "@/lib/apiClient";
 import { Button, PageHeader } from "@/components/ui/DesignSystem";
 
@@ -84,26 +84,25 @@ function isPdf(doc) {
     || (doc?.fileName||"").toLowerCase().endsWith(".pdf");
 }
 
-function viewDoc(doc, preferSigned = true) {
-  const url = getBestUrl(doc, preferSigned);
-  if (!url) return;
-  if (isPdf(doc)) {
-    window.open(`https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=false`, "_blank", "noopener,noreferrer");
-  } else {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
+async function viewDoc(doc, preferSigned = true) {
+  if (!doc?.id) return;
+  const tab = window.open("about:blank", "_blank");
+  try {
+    const response = await api.get(`/api/documents/proxy/${doc.id}`, { params: { kind: preferSigned && doc.signed ? "signed" : "original" }, responseType: "blob" });
+    const objectUrl = URL.createObjectURL(response.data);
+    if (tab) tab.location.href = objectUrl;
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+  } catch { if (tab) tab.close(); }
 }
 
 async function downloadDoc(doc, showMsg, preferSigned = false) {
-  const url      = getBestUrl(doc, preferSigned);
-  const isSigned = preferSigned && !!(doc.signedFileUrl || doc.signed_file_url);
+  const isSigned = preferSigned && !!doc.signed;
   const fileName = isSigned ? `signed_${doc.fileName||"document"}` : doc.fileName || "document";
   const fileType = doc.fileType || "application/octet-stream";
-  if (!url) { showMsg("error","No file URL available"); return; }
+  if (!doc?.id) { showMsg("error","Document is unavailable"); return; }
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const blob = await res.blob();
+    const response = await api.get(`/api/documents/proxy/${doc.id}`, { params: { kind: isSigned ? "signed" : "original", dl: true }, responseType: "blob" });
+    const blob = response.data;
     const mime = fileType || blob.type || "application/octet-stream";
     const ext  = {"application/pdf":"pdf","image/jpeg":"jpg","image/jpg":"jpg","image/png":"png"}[mime]||"pdf";
     const name = fileName.includes(".") ? fileName : `${fileName}.${ext}`;
@@ -113,15 +112,14 @@ async function downloadDoc(doc, showMsg, preferSigned = false) {
     document.body.appendChild(a); a.click();
     setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(obj); },300);
     showMsg("success",`Downloaded: ${name}`);
-  } catch {
-    window.open(url,"_blank");
-    showMsg("info","Opened in new tab");
+  } catch (error) {
+    showMsg("error",error?.response?.data?.message || "Unable to retrieve this document");
   }
 }
 
 function SignedBadge({ doc }) {
   const hasSigned = !!(doc.signedFileUrl || doc.signed_file_url || doc.signed);
-  if (!hasSigned) return <span style={{ fontSize:10,color:"#9ca3af",fontWeight:600 }}>— Not signed</span>;
+  if (!hasSigned) return <span style={{ fontSize:10,color:"#9ca3af",fontWeight:600 }}>— Not Signed</span>;
   return (
     <div>
       <span style={{ display:"inline-flex",alignItems:"center",gap:4,fontSize:10,fontWeight:800,
@@ -181,10 +179,10 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
   const messageToSend = customMsg.trim() || DEFAULT_MSGS[action];
 
   const handleSend = async () => {
-    if (scope==="one"  && !selectedEmp)           { setError("Please select an employee."); return; }
-    if (scope==="dept" && department==="ALL")      { setError("Please select a department."); return; }
-    if (action==="custom" && !customMsg.trim())    { setError("Please enter a custom message."); return; }
-    if (targets.length===0)                        { setError("No employees match the selection."); return; }
+    if (scope==="one"  && !selectedEmp)           { setError("Please Select An Employee."); return; }
+    if (scope==="dept" && department==="ALL")      { setError("Please Select A Department."); return; }
+    if (action==="custom" && !customMsg.trim())    { setError("Please Enter A Custom Message."); return; }
+    if (targets.length===0)                        { setError("No Employees Match The Selection."); return; }
     setError(""); setSending(true);
 
     let success=0, fail=0;
@@ -221,7 +219,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
             </div>
             <div>
               <h2 style={{ fontSize:16,fontWeight:800,color:NAVY,margin:0 }}>Send Notification</h2>
-              <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>Notify employees about document actions</p>
+              <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>Notify Employees About Document Actions</p>
             </div>
           </div>
           <button onClick={onClose} style={{ background:"none",border:"none",cursor:"pointer",color:"#94a3b8",padding:4 }}>
@@ -239,14 +237,14 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
             </label>
             <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10 }}>
               {[
-                { s:"one",  emoji:"👤", label:"One employee",   sub:"Pick from list" },
-                { s:"dept", emoji:"🏢", label:"By department",  sub:"All in a dept"  },
-                { s:"all",  emoji:"📢", label:"All employees",  sub:`${employees.length} total` },
+                { s:"one",  emoji:"👤", label:"One Employee",   sub:"Pick From List" },
+                { s:"dept", emoji:"🏢", label:"By Department",  sub:"All In A Dept"  },
+                { s:"all",  emoji:"📢", label:"All Employees",  sub:`${employees.length} total` },
               ].map(opt=>(
                 <button key={opt.s} onClick={()=>setScope(opt.s)}
                   style={{ padding:"12px 8px",borderRadius:12,cursor:"pointer",textAlign:"center",
                     border:`2px solid ${scope===opt.s?TEAL:"#e2e8f0"}`,
-                    background:scope===opt.s?"rgba(0,194,168,.08)":"#fff",transition:"all .15s" }}>
+                    background:scope===opt.s?"Rgba(0,194,168,.08)":"#fff",transition:"All .15S" }}>
                   <div style={{ fontSize:22,marginBottom:3 }}>{opt.emoji}</div>
                   <div style={{ fontSize:12,fontWeight:700,color:scope===opt.s?TEAL:NAVY }}>{opt.label}</div>
                   <div style={{ fontSize:10,color:"#94a3b8",marginTop:2 }}>{opt.sub}</div>
@@ -259,14 +257,14 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
           {scope==="one"&&(
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",
-                textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>
+                textTransform:"uppercase",letterSpacing:"0.07Em",marginBottom:6 }}>
                 Select employee <span style={{ color:"#ef4444" }}>*</span>
               </label>
               <div style={{ position:"relative",marginBottom:6 }}>
-                <Ic d={ICONS.search} size={14} color="#9ca3af"
-                  style={{ position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",pointerEvents:"none" }}/>
+                <Ic d={ICONS.search} size={14} color="#9Ca3Af"
+                  style={{ position:"absolute",left:12,top:"50%",transform:"Translatey(-50%)",pointerEvents:"none" }}/>
                 <input value={empSearch} onChange={e=>setEmpSearch(e.target.value)}
-                  placeholder="Search employee…"
+                  placeholder="Search Employee…"
                   style={{ ...iSt,width:"100%",paddingLeft:36 }}/>
               </div>
               <div style={{ maxHeight:180,overflowY:"auto",border:"1.5px solid #e5e7eb",borderRadius:10,padding:6 }}>
@@ -275,8 +273,8 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
                   return (
                     <div key={emp.id} onClick={()=>setSelectedEmp(sid)}
                       style={{ display:"flex",alignItems:"center",gap:10,padding:"8px 10px",borderRadius:8,cursor:"pointer",
-                        background:isSel?"rgba(0,194,168,.08)":"transparent",
-                        border:`1.5px solid ${isSel?"rgba(0,194,168,.3)":"transparent"}`,marginBottom:2 }}>
+                        background:isSel?"Rgba(0,194,168,.08)":"transparent",
+                        border:`1.5px solid ${isSel?"Rgba(0,194,168,.3)":"transparent"}`,marginBottom:2 }}>
                       <div style={{ width:30,height:30,borderRadius:"50%",flexShrink:0,
                         background:`linear-gradient(135deg,${CORAL},#ff5722)`,
                         display:"flex",alignItems:"center",justifyContent:"center",
@@ -289,7 +287,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
                     </div>
                   );
                 })}
-                {filteredEmps.length===0&&<p style={{ fontSize:12,color:"#94a3b8",textAlign:"center",padding:12,margin:0 }}>No employees found</p>}
+                {filteredEmps.length===0&&<p style={{ fontSize:12,color:"#94a3b8",textAlign:"center",padding:12,margin:0 }}>No Employees Found</p>}
               </div>
             </div>
           )}
@@ -298,13 +296,13 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
           {scope==="dept"&&(
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",
-                textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>
+                textTransform:"uppercase",letterSpacing:"0.07Em",marginBottom:6 }}>
                 Select department <span style={{ color:"#ef4444" }}>*</span>
               </label>
               {departments.length>0 ? (
                 <select value={department} onChange={e=>setDepartment(e.target.value)}
                   style={{ ...iSt,width:"100%",cursor:"pointer" }}>
-                  <option value="ALL">— Choose a department —</option>
+                  <option value="ALL">— Choose A Department —</option>
                   {departments.map(d=>(
                     <option key={d} value={d}>
                       {d} ({employees.filter(e=>(e.department||e.departmentName)===d).length} employees)
@@ -321,7 +319,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
 
           {/* All employees info banner */}
           {scope==="all"&&(
-            <div style={{ background:"rgba(0,194,168,.07)",border:"1px solid rgba(0,194,168,.25)",
+            <div style={{ background:"Rgba(0,194,168,.07)",border:"1px solid rgba(0,194,168,.25)",
               borderRadius:10,padding:"10px 14px" }}>
               <p style={{ fontSize:12,fontWeight:600,color:"#0d7377",margin:0 }}>
                 📢 Notification will be sent to all <strong>{employees.length}</strong> employees.
@@ -341,7 +339,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
                   style={{ padding:"12px",borderRadius:12,cursor:"pointer",textAlign:"left",
                     border:`2px solid ${action===opt.key?opt.color:"#e2e8f0"}`,
                     background:action===opt.key?`${opt.color}12`:"#fff",
-                    transition:"all .15s",display:"flex",alignItems:"flex-start",gap:10 }}>
+                    transition:"All .15S",display:"flex",alignItems:"flex-start",gap:10 }}>
                   <div style={{ color:action===opt.key?opt.color:"#9ca3af",marginTop:1,flexShrink:0 }}>
                     <Ic d={ICONS[opt.icon]} size={16} sw={2}/>
                   </div>
@@ -358,10 +356,10 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
           <div>
             <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",
               textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>
-              {action==="custom" ? "Your message *" : "Custom message (optional)"}
+              {action==="custom" ? "Your Message *" : "Custom Message (Optional)"}
             </label>
             <textarea value={customMsg} onChange={e=>setCustomMsg(e.target.value)}
-              placeholder={DEFAULT_MSGS[action] || "Type your message here…"}
+              placeholder={DEFAULT_MSGS[action] || "Type Your Message Here…"}
               style={{ ...iSt,width:"100%",minHeight:80,resize:"vertical",lineHeight:1.6,fontFamily:"inherit" }}/>
             {action!=="custom"&&(
               <p style={{ fontSize:10,color:"#94a3b8",marginTop:4,marginBottom:0 }}>
@@ -387,7 +385,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
 
           {error&&(
             <div style={{ background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,
-              padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600 }}>�  {error}</div>
+              padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600 }}>  {error}</div>
           )}
 
           <div style={{ display:"flex",gap:10 }}>
@@ -403,7 +401,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
                 background:sending?"#94a3b8":`linear-gradient(135deg,${TEAL},#00a896)` }}>
               {sending
                 ? <>⟳ Sending to {targets.length}…</>
-                : <><Ic d={ICONS.send} size={14} sw={2} color="#fff"/> Send Notification</>}
+                : <><Ic d={ICONS.send} size={14} sw={2} color="#Fff"/> Send Notification</>}
             </button>
           </div>
         </div>
@@ -538,7 +536,7 @@ const AdminDocuments = () => {
     <div style={{ minHeight:"60vh",display:"flex",alignItems:"center",justifyContent:"center" }}>
       <div style={{ textAlign:"center" }}>
         <div style={{ width:48,height:48,borderRadius:"50%",border:"3px solid rgba(255,107,53,.2)",borderTopColor:CORAL,animation:"doc-spin 1s linear infinite",margin:"0 auto 16px" }}/>
-        <p style={{ fontSize:14,color:"#6b7280" }}>Checking authentication…</p>
+        <p style={{ fontSize:14,color:"#6b7280" }}>Checking Authentication…</p>
       </div>
     </div>
   );
@@ -550,8 +548,8 @@ const AdminDocuments = () => {
           <Ic d={ICONS.shield} size={28} sw={2} color="#ef4444"/>
         </div>
         <h2 style={{ fontSize:20,fontWeight:900,color:NAVY,marginBottom:8 }}>Access Denied</h2>
-        <p style={{ fontSize:13,color:"#6b7280",marginBottom:20 }}>Admin privileges required.</p>
-        <button onClick={()=>window.location.href="/login"} style={{ ...btnC,width:"100%",justifyContent:"center",padding:"12px 0",borderRadius:12 }}>Go to Login</button>
+        <p style={{ fontSize:13,color:"#6b7280",marginBottom:20 }}>Admin Privileges Required.</p>
+        <button onClick={()=>window.location.href="/login"} style={{ ...btnC,width:"100%",justifyContent:"center",padding:"12px 0",borderRadius:12 }}>Go To Login</button>
       </div>
     </div>
   );
@@ -576,8 +574,8 @@ const AdminDocuments = () => {
         {/* Message toast */}
         {message.text && (
           <div style={{ display:"flex",alignItems:"center",gap:10,padding:"12px 16px",borderRadius:12,marginBottom:18,fontSize:13,fontWeight:600,
-            background:message.type==="success"?"#f0fdf4":message.type==="info"?"rgba(0,194,168,.08)":"#fef2f2",
-            border:`1px solid ${message.type==="success"?"#86efac":message.type==="info"?"rgba(0,194,168,.3)":"#fca5a5"}`,
+            background:message.type==="success"?"#f0fdf4":message.type==="info"?"Rgba(0,194,168,.08)":"#fef2f2",
+            border:`1px solid ${message.type==="success"?"#86efac":message.type==="info"?"Rgba(0,194,168,.3)":"#fca5a5"}`,
             color:message.type==="success"?"#16a34a":message.type==="info"?TEAL:"#b91c1c" }}>
             <Ic d={message.type==="success"?ICONS.checkCircle:ICONS.warn} size={16}/>
             <span style={{ flex:1 }}>{message.text}</span>
@@ -588,11 +586,11 @@ const AdminDocuments = () => {
         {/* Stats */}
         <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:12,marginBottom:22 }}>
           {[
-            { label:"Total Documents", val:stats.totalDocs, color:CORAL,    bg:"rgba(255,107,53,.08)",  icon:"folder"      },
-            { label:"Pending Review",  val:stats.pending,   color:"#f59e0b",bg:"rgba(245,158,11,.08)",  icon:"clock"       },
-            { label:"Approved",        val:stats.approved,  color:"#16a34a",bg:"rgba(22,163,74,.08)",   icon:"checkCircle" },
-            { label:"Rejected",        val:stats.rejected,  color:"#ef4444",bg:"rgba(239,68,68,.08)",   icon:"xCircle"     },
-            { label:"Signed",          val:stats.signed,    color:"#6366f1",bg:"rgba(99,102,241,.08)",  icon:"check"       },
+            { label:"Total Documents", val:stats.totalDocs, color:CORAL,    bg:"Rgba(255,107,53,.08)",  icon:"folder"      },
+            { label:"Pending Review",  val:stats.pending,   color:"#F59E0B",bg:"Rgba(245,158,11,.08)",  icon:"clock"       },
+            { label:"Approved",        val:stats.approved,  color:"#16A34A",bg:"Rgba(22,163,74,.08)",   icon:"Checkcircle" },
+            { label:"Rejected",        val:stats.rejected,  color:"#Ef4444",bg:"Rgba(239,68,68,.08)",   icon:"Xcircle"     },
+            { label:"Signed",          val:stats.signed,    color:"#6366F1",bg:"Rgba(99,102,241,.08)",  icon:"check"       },
           ].map(s=>(
             <div key={s.label} style={{ ...card,padding:"18px 20px" }}>
               <div style={{ display:"flex",alignItems:"center",gap:12 }}>
@@ -613,7 +611,7 @@ const AdminDocuments = () => {
           <div style={{ display:"flex",flexWrap:"wrap",alignItems:"center",gap:14 }}>
             <div style={{ position:"relative",flex:1,maxWidth:360,minWidth:180 }}>
               <div style={{ position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",color:"#9ca3af",pointerEvents:"none" }}><Ic d={ICONS.search} size={16} sw={2}/></div>
-              <input type="text" placeholder="Search by name, ID, or email" value={search} onChange={e=>setSearch(e.target.value)}
+              <input type="text" placeholder="Search By Name, ID, Or Email" value={search} onChange={e=>setSearch(e.target.value)}
                 style={{ ...iSt,width:"100%",paddingLeft:40,borderRadius:999,background:SURF }}/>
             </div>
             <div style={{ display:"flex",alignItems:"center",gap:8 }}>
@@ -657,15 +655,15 @@ const AdminDocuments = () => {
         <div style={{ display:"flex",flexDirection:"column",gap:14 }}>
           {loading ? (
             <div style={{ ...card,padding:"64px",textAlign:"center" }}>
-              <div style={{ width:48,height:48,borderRadius:"50%",border:"3px solid rgba(255,107,53,.2)",borderTopColor:CORAL,animation:"doc-spin 1s linear infinite",margin:"0 auto 16px" }}/>
-              <p style={{ fontSize:14,color:"#6b7280",fontWeight:600,margin:0 }}>Loading documents…</p>
+              <div style={{ width:48,height:48,borderRadius:"50%",border:"3px solid rgba(255,107,53,.2)",borderTopColor:CORAL,animation:"Doc-Spin 1S Linear Infinite",margin:"0 auto 16px" }}/>
+              <p style={{ fontSize:14,color:"#6b7280",fontWeight:600,margin:0 }}>Loading Documents…</p>
             </div>
           ) : filteredEmployees.length===0 ? (
             <div style={{ ...card,padding:"56px 24px",textAlign:"center" }}>
-              <div style={{ marginBottom:12 }}><Ic d={ICONS.users} size={48} color="#d1d5db"/></div>
-              <p style={{ fontSize:15,fontWeight:700,color:"#6b7280",margin:"0 0 6px" }}>No employees found</p>
+              <div style={{ marginBottom:12 }}><Ic d={ICONS.users} size={48} color="#D1D5Db"/></div>
+              <p style={{ fontSize:15,fontWeight:700,color:"#6b7280",margin:"0 0 6px" }}>No Employees Found</p>
               <p style={{ fontSize:13,color:"#9ca3af",margin:"0 0 16px" }}>
-                {search||statusFilter!=="ALL"||signedFilter!=="ALL" ? "Try adjusting your filters" : "No employees with documents yet"}
+                {search||statusFilter!=="ALL"||signedFilter!=="ALL" ? "Try Adjusting Your Filters" : "No Employees With Documents Yet"}
               </p>
               {employees.length===0&&!loading&&(
                 <button onClick={()=>fetchAllDocuments(true)} style={{ ...btnC,margin:"0 auto",borderRadius:10 }}>Retry</button>
@@ -678,11 +676,11 @@ const AdminDocuments = () => {
 
             return (
               <div key={employee.id} className="doc-emp"
-                style={{ background:"#fff",borderRadius:20,boxShadow:"0 2px 8px rgba(13,31,45,.04)",overflow:"hidden",border:"1px solid #f0f0f0",transition:"box-shadow .2s" }}>
+                style={{ background:"#fff",borderRadius:20,boxShadow:"0 2px 8px rgba(13,31,45,.04)",overflow:"hidden",border:"1px solid #f0f0f0",transition:"Box-Shadow .2S" }}>
 
                 {/* Employee header row */}
                 <div className="doc-emp-hdr" onClick={()=>setExpandedEmployee(isOpen?null:employee.id)}
-                  style={{ display:"flex",alignItems:"center",justifyContent:"space-between",padding:"18px 22px",cursor:"pointer",gap:16,transition:"background .15s" }}>
+                  style={{ display:"flex",alignItems:"center",justifyContent:"space-between",padding:"18px 22px",cursor:"pointer",gap:16,transition:"Background .15S" }}>
                   <div style={{ display:"flex",alignItems:"center",gap:14,flex:1,minWidth:0 }}>
                     <div style={{ width:48,height:48,background:`linear-gradient(135deg,${CORAL},#FF5722)`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,color:"#fff",flexShrink:0 }}>
                       {initials(employee.name)}
@@ -697,14 +695,14 @@ const AdminDocuments = () => {
                       </div>
                     </div>
                     {/* Doc count */}
-                    <div style={{ display:"flex",alignItems:"center",gap:6,background:"rgba(255,107,53,.08)",borderRadius:999,padding:"6px 12px",flexShrink:0 }}>
+                    <div style={{ display:"flex",alignItems:"center",gap:6,background:"Rgba(255,107,53,.08)",borderRadius:999,padding:"6px 12px",flexShrink:0 }}>
                       <Ic d={ICONS.pkg} size={14} sw={2} color={CORAL}/>
                       <span className="doc-fd" style={{ fontSize:13,fontWeight:800,color:CORAL }}>{filteredDocs?.length||0}</span>
                     </div>
                     {/* Signed count */}
                     {signedCount>0&&(
                       <div style={{ display:"flex",alignItems:"center",gap:5,background:"#f0fdf4",borderRadius:999,padding:"5px 10px",flexShrink:0,border:"1px solid #bbf7d0" }}>
-                        <Ic d={ICONS.check} size={12} sw={2.5} color="#16a34a"/>
+                        <Ic d={ICONS.check} size={12} sw={2.5} color="#16A34A"/>
                         <span style={{ fontSize:12,fontWeight:800,color:"#16a34a" }}>{signedCount} signed</span>
                       </div>
                     )}
@@ -713,18 +711,18 @@ const AdminDocuments = () => {
                     {/* Per-employee Notify button */}
                     <button className="notify-btn"
                       onClick={e=>openNotifyForEmployee(employee, e)}
-                      title="Send notification to this employee"
+                      title="Send Notification To This Employee"
                       style={{ display:"flex",alignItems:"center",gap:5,padding:"7px 13px",borderRadius:9,
-                        border:"1.5px solid rgba(0,194,168,.3)",background:"rgba(0,194,168,.07)",
-                        color:TEAL,fontSize:11,fontWeight:700,cursor:"pointer",transition:"opacity .15s" }}>
+                        border:"1.5px solid rgba(0,194,168,.3)",background:"Rgba(0,194,168,.07)",
+                        color:TEAL,fontSize:11,fontWeight:700,cursor:"pointer",transition:"Opacity .15S" }}>
                       <Ic d={ICONS.bell} size={13} sw={2} color={TEAL}/> Notify
                     </button>
                     {(filteredDocs?.length||0)>0&&(
                       <button onClick={e=>handleDownloadAll(employee,e)} style={{ ...btnC,padding:"8px 16px" }}>
-                        <Ic d={ICONS.download} size={15} sw={2.5} color="#fff"/><span>Download All</span>
+                        <Ic d={ICONS.download} size={15} sw={2.5} color="#Fff"/><span>Download All</span>
                       </button>
                     )}
-                    <div style={{ color:"#9ca3af",transition:"transform .2s",transform:isOpen?"rotate(90deg)":"rotate(0deg)" }}>
+                    <div style={{ color:"#9ca3af",transition:"Transform .2S",transform:isOpen?"Rotate(90Deg)":"Rotate(0Deg)" }}>
                       <Ic d={ICONS.chevR} size={22} sw={2}/>
                     </div>
                   </div>
@@ -739,7 +737,7 @@ const AdminDocuments = () => {
                           <thead>
                             <tr style={{ background:SURF }}>
                               {["Document Type","File Name","Status","Signature","Uploaded On","Actions"].map((h,i)=>(
-                                <th key={h} style={{ padding:"10px 20px",textAlign:i===5?"right":"left",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".07em",color:"#9ca3af" }}>{h}</th>
+                                <th key={h} style={{ padding:"10px 20px",textAlign:i===5?"right":"left",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",color:"#9ca3af" }}>{h}</th>
                               ))}
                             </tr>
                           </thead>
@@ -748,11 +746,11 @@ const AdminDocuments = () => {
                               const hasSigned = !!(doc.signedFileUrl || doc.signed_file_url || doc.signed);
                               return (
                                 <tr key={doc.id||idx} className={`doc-row ${hasSigned?"signed-row":""}`}
-                                  style={{ borderTop:"1px solid #f5f5f5",transition:"background .15s" }}>
+                                  style={{ borderTop:"1px solid #f5f5f5",transition:"Background .15S" }}>
 
                                   <td style={{ padding:"14px 20px" }}>
                                     <div style={{ display:"flex",alignItems:"center",gap:8 }}>
-                                      <Ic d={ICONS.file} size={15} sw={1.8} color="#9ca3af"/>
+                                      <Ic d={ICONS.file} size={15} sw={1.8} color="#9Ca3Af"/>
                                       <span style={{ fontSize:13,fontWeight:600,color:NAVY }}>{doc.documentType||"N/A"}</span>
                                     </div>
                                   </td>
@@ -768,7 +766,7 @@ const AdminDocuments = () => {
 
                                   <td style={{ padding:"14px 20px" }}>
                                     <div style={{ display:"flex",alignItems:"center",gap:6,fontSize:12,color:"#6b7280" }}>
-                                      <Ic d={ICONS.calendar} size={13} sw={2} color="#9ca3af"/>
+                                      <Ic d={ICONS.calendar} size={13} sw={2} color="#9Ca3Af"/>
                                       {doc.uploadedOn||"N/A"}
                                     </div>
                                   </td>
@@ -778,46 +776,46 @@ const AdminDocuments = () => {
 
                                       {/* View original */}
                                       <button onClick={()=>viewDoc(doc,false)} className="doc-icon-btn" title="View Original"
-                                        style={{ width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8,background:SURF,border:"1.5px solid #e5e7eb",cursor:"pointer",color:"#6b7280",transition:"all .2s" }}
-                                        onMouseEnter={e=>{e.currentTarget.style.borderColor=TEAL;e.currentTarget.style.color=TEAL;e.currentTarget.style.background="rgba(0,194,168,.08)";}}
-                                        onMouseLeave={e=>{e.currentTarget.style.borderColor="#e5e7eb";e.currentTarget.style.color="#6b7280";e.currentTarget.style.background=SURF;}}>
+                                        style={{ width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8,background:SURF,border:"1.5px solid #e5e7eb",cursor:"pointer",color:"#6b7280",transition:"All .2S" }}
+                                        onMouseEnter={e=>{e.currentTarget.style.borderColor=TEAL;e.currentTarget.style.color=TEAL;e.currentTarget.style.background="Rgba(0,194,168,.08)";}}
+                                        onMouseLeave={e=>{e.currentTarget.style.borderColor="#E5E7Eb";e.currentTarget.style.color="#6B7280";e.currentTarget.style.background=SURF;}}>
                                         <Ic d={ICONS.eye} size={14} sw={2}/>
                                       </button>
 
                                       {/* Download original */}
                                       <button onClick={e=>handleDownload(doc,e,false)} className="doc-icon-btn" title="Download Original"
                                         disabled={downloadingId===doc.id}
-                                        style={{ width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8,background:downloadingId===doc.id?"#f0f0f0":SURF,border:"1.5px solid #e5e7eb",cursor:downloadingId===doc.id?"not-allowed":"pointer",color:"#6b7280",transition:"all .2s" }}
-                                        onMouseEnter={e=>{if(downloadingId!==doc.id){e.currentTarget.style.borderColor=CORAL;e.currentTarget.style.color=CORAL;e.currentTarget.style.background="rgba(255,107,53,.08)";}}}
-                                        onMouseLeave={e=>{e.currentTarget.style.borderColor="#e5e7eb";e.currentTarget.style.color="#6b7280";e.currentTarget.style.background=SURF;}}>
+                                        style={{ width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8,background:downloadingId===doc.id?"#f0f0f0":SURF,border:"1.5px solid #e5e7eb",cursor:downloadingId===doc.id?"not-allowed":"pointer",color:"#6b7280",transition:"All .2S" }}
+                                        onMouseEnter={e=>{if(downloadingId!==doc.id){e.currentTarget.style.borderColor=CORAL;e.currentTarget.style.color=CORAL;e.currentTarget.style.background="Rgba(255,107,53,.08)";}}}
+                                        onMouseLeave={e=>{e.currentTarget.style.borderColor="#E5E7Eb";e.currentTarget.style.color="#6B7280";e.currentTarget.style.background=SURF;}}>
                                         {downloadingId===doc.id
-                                          ? <div style={{ width:12,height:12,borderRadius:"50%",border:"2px solid #ccc",borderTopColor:CORAL,animation:"doc-spin 0.7s linear infinite" }}/>
+                                          ? <div style={{ width:12,height:12,borderRadius:"50%",border:"2px solid #ccc",borderTopColor:CORAL,animation:"Doc-Spin 0.7S Linear Infinite" }}/>
                                           : <Ic d={ICONS.download} size={14} sw={2}/>}
                                       </button>
 
                                       {/* View signed copy */}
-                                      {hasSigned && (doc.signedFileUrl||doc.signed_file_url) && (
+                                      {hasSigned && (
                                         <button onClick={()=>viewDoc(doc,true)} className="doc-icon-btn" title="View Signed Copy"
-                                          style={{ height:32,display:"flex",alignItems:"center",gap:5,padding:"0 10px",borderRadius:8,background:"#f0fdf4",border:"1.5px solid #bbf7d0",cursor:"pointer",color:"#16a34a",fontSize:11,fontWeight:700,transition:"all .2s" }}>
-                                          <Ic d={ICONS.eye} size={13} sw={2} color="#16a34a"/> Signed
+                                          style={{ height:32,display:"flex",alignItems:"center",gap:5,padding:"0 10px",borderRadius:8,background:"#f0fdf4",border:"1.5px solid #bbf7d0",cursor:"pointer",color:"#16a34a",fontSize:11,fontWeight:700,transition:"All .2S" }}>
+                                          <Ic d={ICONS.eye} size={13} sw={2} color="#16A34A"/> Signed
                                         </button>
                                       )}
 
                                       {/* Download signed copy */}
-                                      {hasSigned && (doc.signedFileUrl||doc.signed_file_url) && (
+                                      {hasSigned && (
                                         <button onClick={e=>handleDownload(doc,e,true)} className="doc-icon-btn" title="Download Signed Copy"
                                           disabled={downloadingId===doc.id+"_s"}
-                                          style={{ height:32,display:"flex",alignItems:"center",gap:5,padding:"0 10px",borderRadius:8,background:"#f0fdf4",border:"1.5px solid #bbf7d0",cursor:"pointer",color:"#16a34a",fontSize:11,fontWeight:700,transition:"all .2s" }}>
+                                          style={{ height:32,display:"flex",alignItems:"center",gap:5,padding:"0 10px",borderRadius:8,background:"#f0fdf4",border:"1.5px solid #bbf7d0",cursor:"pointer",color:"#16a34a",fontSize:11,fontWeight:700,transition:"All .2S" }}>
                                           {downloadingId===doc.id+"_s"
-                                            ? <div style={{ width:12,height:12,borderRadius:"50%",border:"2px solid #bbf7d0",borderTopColor:"#16a34a",animation:"doc-spin 0.7s linear infinite" }}/>
-                                            : <Ic d={ICONS.download} size={13} sw={2} color="#16a34a"/>}
-                                          {downloadingId!==doc.id+"_s"&&"DL Signed"}
+                                            ? <div style={{ width:12,height:12,borderRadius:"50%",border:"2px solid #bbf7d0",borderTopColor:"#16a34a",animation:"Doc-Spin 0.7S Linear Infinite" }}/>
+                                            : <Ic d={ICONS.download} size={13} sw={2} color="#16A34A"/>}
+                                          {downloadingId!==doc.id+"_s"&&"Dl Signed"}
                                         </button>
                                       )}
 
                                       {/* Notify this employee about this doc */}
                                       <button onClick={e=>openNotifyForEmployee(employee,e)} className="doc-icon-btn" title="Notify Employee"
-                                        style={{ width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8,background:"rgba(0,194,168,.06)",border:"1.5px solid rgba(0,194,168,.25)",cursor:"pointer",color:TEAL,transition:"all .2s" }}>
+                                        style={{ width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8,background:"Rgba(0,194,168,.06)",border:"1.5px solid rgba(0,194,168,.25)",cursor:"pointer",color:TEAL,transition:"All .2S" }}>
                                         <Ic d={ICONS.bell} size={13} sw={2} color={TEAL}/>
                                       </button>
                                     </div>
@@ -830,17 +828,17 @@ const AdminDocuments = () => {
                       </div>
                     ) : (
                       <div style={{ padding:"48px 24px",textAlign:"center" }}>
-                        <div style={{ marginBottom:12 }}><Ic d={ICONS.file} size={40} color="#d1d5db"/></div>
-                        <p style={{ fontSize:14,fontWeight:600,color:"#6b7280",margin:"0 0 6px" }}>No documents found</p>
+                        <div style={{ marginBottom:12 }}><Ic d={ICONS.file} size={40} color="#D1D5Db"/></div>
+                        <p style={{ fontSize:14,fontWeight:600,color:"#6b7280",margin:"0 0 6px" }}>No Documents Found</p>
                         <p style={{ fontSize:12,color:"#9ca3af",margin:0 }}>
-                          {statusFilter!=="ALL"||signedFilter!=="ALL" ? "Try adjusting your filters" : "This employee hasn't uploaded any documents yet"}
+                          {statusFilter!=="ALL"||signedFilter!=="ALL" ? "Try Adjusting Your Filters" : "This Employee Hasn't Uploaded Any Documents Yet"}
                         </p>
                         {/* Notify to upload */}
                         <button onClick={e=>openNotifyForEmployee(employee,e)}
                           style={{ marginTop:16,display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",
                             borderRadius:10,border:"none",background:`linear-gradient(135deg,${TEAL},#00a896)`,
                             color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer" }}>
-                          <Ic d={ICONS.bell} size={13} sw={2} color="#fff"/> Send Upload Reminder
+                          <Ic d={ICONS.bell} size={13} sw={2} color="#Fff"/> Send Upload Reminder
                         </button>
                       </div>
                     )}

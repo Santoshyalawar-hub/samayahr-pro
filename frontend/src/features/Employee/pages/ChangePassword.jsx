@@ -27,13 +27,13 @@ const EyeIcon = ({ visible }) => (
     stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     {visible ? (
       <>
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <path d="M1 12S4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/>
         <circle cx="12" cy="12" r="3"/>
       </>
     ) : (
       <>
-        <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
-        <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+        <path d="M17.94 17.94A10.07 10.07 0 0112 20C-7 0-11-8-11-8A18.45 18.45 0 015.06-5.94"/>
+        <path d="M9.9 4.24A9.12 9.12 0 0112 4C7 0 11 8 11 8A18.5 18.5 0 01-2.16 3.19"/>
         <line x1="1" y1="1" x2="23" y2="23"/>
       </>
     )}
@@ -85,7 +85,7 @@ function PasswordInput({ label, value, onChange, placeholder, disabled }) {
           disabled={disabled}
           style={{
             position: "absolute", right: 12, top: "50%",
-            transform: "translateY(-50%)",
+            transform: "translatey(-50%)",
             background: "none", border: "none", cursor: disabled ? "default" : "pointer",
             color: "#94a3b8", padding: 0, display: "flex", alignItems: "center",
           }}
@@ -238,7 +238,7 @@ export default function ChangePassword({ navigateTo }) {
               <p style={{ fontSize: 13, color: T.navy, fontWeight: 600, margin: "4px 0 0" }}>
                 {summary.summaryText}
                 {limitReached
-                  ? " — Limit reached. Try again next month."
+                  ? " — Limit Reached. Try Again Next Month."
                   : ` — ${summary.remainingChanges} remaining`}
               </p>
             </div>
@@ -308,7 +308,7 @@ export default function ChangePassword({ navigateTo }) {
               label="Current Password"
               value={oldPwd}
               onChange={setOldPwd}
-              placeholder="Enter your current password"
+              placeholder="Enter Your Current Password"
               disabled={loading || limitReached}
             />
 
@@ -318,7 +318,7 @@ export default function ChangePassword({ navigateTo }) {
               label="New Password"
               value={newPwd}
               onChange={setNewPwd}
-              placeholder="Min. 8 characters"
+              placeholder="Min. 8 Characters"
               disabled={loading || limitReached}
             />
 
@@ -326,7 +326,7 @@ export default function ChangePassword({ navigateTo }) {
               label="Confirm New Password"
               value={confirmPwd}
               onChange={setConfirmPwd}
-              placeholder="Repeat your new password"
+              placeholder="Repeat Your New Password"
               disabled={loading || limitReached}
             />
 
@@ -334,9 +334,9 @@ export default function ChangePassword({ navigateTo }) {
             {newPwd.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {[
-                  { pass: newPwd.length >= 8, text: "At least 8 characters" },
-                  { pass: /[A-Z]/.test(newPwd), text: "Contains uppercase letter" },
-                  { pass: /[0-9]/.test(newPwd), text: "Contains a number" },
+                  { pass: newPwd.length >= 8, text: "At Least 8 Characters" },
+                  { pass: /[A-Z]/.test(newPwd), text: "Contains Uppercase Letter" },
+                  { pass: /[0-9]/.test(newPwd), text: "Contains A Number" },
                 ].map(({ pass, text }) => (
                   <div key={text} style={{ display: "flex", alignItems: "center",
                     gap: 6, fontSize: 12, color: pass ? "#16a34a" : "#94a3b8",
@@ -368,7 +368,7 @@ export default function ChangePassword({ navigateTo }) {
                 padding: "13px 0", borderRadius: 11, border: "none",
                 background: (loading || limitReached)
                   ? "#cbd5e1"
-                  : "linear-gradient(135deg,#FF6B35,#f97316)",
+                  : "linear-gradient(135deg,#ff6b35,#f97316)",
                 color: "#fff", fontSize: 14, fontWeight: 700,
                 cursor: (loading || limitReached) ? "not-allowed" : "pointer",
                 fontFamily: "inherit",
@@ -386,7 +386,7 @@ export default function ChangePassword({ navigateTo }) {
         {/* ── Note ── */}
         <p style={{ fontSize: 11, color: "#94a3b8", textAlign: "center",
           marginTop: 12, lineHeight: 1.6 }}>
-          You may change your password up to <strong>2 times per month</strong>.
+          You may change your password up to <strong>2 Times Per Month</strong>.
           The limit resets automatically on the 1st of each month.
         </p>
       </div>

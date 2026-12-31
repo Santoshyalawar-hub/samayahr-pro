@@ -274,7 +274,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/email/oauth/google/callback").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/global-admin/exists").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/global-admin/create").permitAll()
                 .requestMatchers("/api/global-admin/companies/company-login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/global-admin/companies/by-tenant/**").authenticated()
                 .requestMatchers("/api/global-admin/**").hasAuthority("GLOBAL_ADMIN")
                 // Restrict health and metrics endpoints to platform operators.
                 .requestMatchers("/actuator/**").hasAuthority("GLOBAL_ADMIN")
@@ -320,7 +323,7 @@ public class SecurityConfig {
             "X-Tenant-Code",
             "X-Company-Id"
         ));
-        configuration.setExposedHeaders(Arrays.asList("Authorization"));
+        configuration.setExposedHeaders(Arrays.asList("Authorization", "X-Correlation-ID"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

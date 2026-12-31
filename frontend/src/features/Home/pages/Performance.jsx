@@ -40,7 +40,7 @@ export default function PerformancePage() {
         {/* Key Features Grid */}
         <div className="grid md:grid-cols-2 gap-8 mb-16">
           <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:border-purple-200 transition-colors">
-            <h3 className="text-xl font-bold text-[#000080] mb-3">Goal Setting (OKRs)</h3>
+            <h3 className="text-xl font-bold text-[#000080] mb-3">Goal Setting (Okrs)</h3>
             <p className="text-slate-600 text-sm leading-relaxed">
               Define clear KRA and KPI targets for every role. Track progress in real-time and align individual performance with company vision.
             </p>
@@ -67,8 +67,8 @@ export default function PerformancePage() {
 
         {/* Bottom CTA */}
         <div className="bg-[#000080] rounded-3xl p-10 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">Build a high-performance culture</h2>
-          <p className="text-blue-100 mb-8 max-w-xl mx-auto">Start your 14-day free trial today. No credit card required.</p>
+          <h2 className="text-2xl font-bold mb-4">Build A High-Performance Culture</h2>
+          <p className="text-blue-100 mb-8 max-w-xl mx-auto">Start Your 14-Day Free Trial Today. No Credit Card Required.</p>
           <button className="bg-white text-[#000080] px-8 py-3 rounded-full font-bold text-sm hover:bg-blue-50 transition-colors">
             Get Started Now
           </button>

@@ -28,7 +28,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<List<Reimbursement>>> getReimbursements() {
         try {
             List<Reimbursement> reimbursements = financeService.getReimbursements();
-            return ResponseEntity.ok(ApiResponse.success("Reimbursements fetched", reimbursements));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursements Fetched", reimbursements));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -39,7 +39,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<List<Reimbursement>>> getAllReimbursements() {
         try {
             List<Reimbursement> reimbursements = financeService.getAllReimbursements();
-            return ResponseEntity.ok(ApiResponse.success("All reimbursements fetched", reimbursements));
+            return ResponseEntity.ok(ApiResponse.success("All Reimbursements Fetched", reimbursements));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -49,7 +49,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<Reimbursement>> createReimbursement(@RequestBody Reimbursement reimbursement) {
         try {
             Reimbursement created = financeService.createReimbursement(reimbursement);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement created", created));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Created", created));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -63,7 +63,7 @@ public class FinanceController {
         try {
             Long approvedBy = request.get("approvedBy");
             financeService.approveReimbursement(id, approvedBy);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement approved", null));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Approved", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -78,7 +78,7 @@ public class FinanceController {
             Long approvedBy = Long.parseLong(request.get("approvedBy").toString());
             String reason = (String) request.getOrDefault("rejectionReason", request.get("reason"));
             financeService.rejectReimbursement(id, approvedBy, reason);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement rejected", null));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Rejected", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -89,7 +89,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<String>> markReimbursementAsPaid(@PathVariable Long id) {
         try {
             financeService.markReimbursementAsPaid(id);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement marked as paid", null));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Marked As Paid", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -100,7 +100,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<List<TaxDeclaration>>> getTaxDeclarations() {
         try {
             List<TaxDeclaration> declarations = financeService.getTaxDeclarations();
-            return ResponseEntity.ok(ApiResponse.success("Tax declarations fetched", declarations));
+            return ResponseEntity.ok(ApiResponse.success("Tax Declarations Fetched", declarations));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -111,7 +111,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<List<TaxDeclaration>>> getAllTaxDeclarations() {
         try {
             List<TaxDeclaration> declarations = financeService.getAllTaxDeclarations();
-            return ResponseEntity.ok(ApiResponse.success("All tax declarations fetched", declarations));
+            return ResponseEntity.ok(ApiResponse.success("All Tax Declarations Fetched", declarations));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -121,7 +121,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<TaxDeclaration>> createTaxDeclaration(@RequestBody TaxDeclaration taxDeclaration) {
         try {
             TaxDeclaration created = financeService.createTaxDeclaration(taxDeclaration);
-            return ResponseEntity.ok(ApiResponse.success("Tax declaration created", created));
+            return ResponseEntity.ok(ApiResponse.success("Tax Declaration Created", created));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -135,7 +135,7 @@ public class FinanceController {
         try {
             Long approvedBy = request.get("approvedBy");
             financeService.approveTaxDeclaration(id, approvedBy);
-            return ResponseEntity.ok(ApiResponse.success("Tax declaration approved", null));
+            return ResponseEntity.ok(ApiResponse.success("Tax Declaration Approved", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -150,7 +150,7 @@ public class FinanceController {
             Long approvedBy = Long.parseLong(request.get("approvedBy").toString());
             String reason = (String) request.get("reason");
             financeService.rejectTaxDeclaration(id, approvedBy, reason);
-            return ResponseEntity.ok(ApiResponse.success("Tax declaration rejected", null));
+            return ResponseEntity.ok(ApiResponse.success("Tax Declaration Rejected", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

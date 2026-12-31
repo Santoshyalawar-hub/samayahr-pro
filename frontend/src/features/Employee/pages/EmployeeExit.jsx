@@ -84,7 +84,7 @@ export default function EmployeeExit() {
     setSubmitting(true);
     setError(null);
     const userId = localStorage.getItem("userId");
-    if (!userId) { alert("Authentication required. Please login again."); navigate("/login"); return; }
+    if (!userId) { alert("Authentication Required. Please Login Again."); navigate("/login"); return; }
     const payload = {
       exitType: formData.exitType,
       reason: formData.reason==="OTHER" ? formData.otherReason : formData.reason,
@@ -94,7 +94,7 @@ export default function EmployeeExit() {
     try {
       const res  = await api.post("/api/employee/exit-request", payload);
       const data = res.data;
-      if (data.success) { alert("Exit request submitted successfully!"); navigate("/employee/exitStatus"); }
+      if (data.success) { alert("Exit Request Submitted Successfully!"); navigate("/employee/exitStatus"); }
       else throw new Error(data.message||"Failed to submit exit request");
     } catch(err) { console.error(err); setError(err.message); alert("Error: "+err.message); }
     finally { setSubmitting(false); }
@@ -113,9 +113,9 @@ export default function EmployeeExit() {
             <LogOut size={20} color={T.coral}/>
           </div>
           <div>
-            <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:3}}>SamayaHR · HR</p>
+            <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:3}}>HR</p>
             <h1 className="fd" style={{fontSize:23,fontWeight:900,color:"#fff",margin:0}}>Employee Exit Request</h1>
-            <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:3}}>Submit your exit request and track its status.</p>
+            <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:3}}>Submit Your Exit Request And Track Its Status.</p>
           </div>
         </div>
       </div>
@@ -127,14 +127,14 @@ export default function EmployeeExit() {
           <AlertCircle size={15} color={T.coral} style={{flexShrink:0,marginTop:1}}/>
           <div>
             <p style={{fontSize:12,fontWeight:700,color:T.navy,marginBottom:2}}>Important</p>
-            <p style={{fontSize:12,color:"#475569",lineHeight:1.65}}>Please ensure all details are accurate before submitting. Your Team Leader will review and process your request within 2–3 business days.</p>
+            <p style={{fontSize:12,color:"#475569",lineHeight:1.65}}>Please Ensure All Details Are Accurate Before Submitting. Your Team Leader Will Review And Process Your Request Within 2–3 Business Days.</p>
           </div>
         </div>
 
         {error&&(
-          <div className="ee-in" style={{padding:"13px 16px",borderRadius:12,background:"#FEF2F2",border:"1.5px solid #FECACA",display:"flex",alignItems:"flex-start",gap:10}}>
+          <div className="ee-in" style={{padding:"13px 16px",borderRadius:12,background:"#fef2f2",border:"1.5px solid #fecaca",display:"flex",alignItems:"flex-start",gap:10}}>
             <AlertCircle size={15} color="#EF4444" style={{flexShrink:0,marginTop:1}}/>
-            <p style={{fontSize:12,color:"#991B1B"}}>{error}</p>
+            <p style={{fontSize:12,color:"#991b1b"}}>{error}</p>
           </div>
         )}
 
@@ -159,7 +159,7 @@ export default function EmployeeExit() {
 
               {/* Reason */}
               <div>
-                <label className="ee-label">Reason for Exit <span style={{color:T.coral}}>*</span></label>
+                <label className="ee-label">Reason For Exit <span style={{color:T.coral}}>*</span></label>
                 <select name="reason" value={formData.reason} onChange={handleChange} required className="ee-input">
                   {REASON_OPTS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
@@ -168,8 +168,8 @@ export default function EmployeeExit() {
               {/* Other reason */}
               {formData.reason==="OTHER"&&(
                 <div className="ee-in">
-                  <label className="ee-label">Please specify <span style={{color:T.coral}}>*</span></label>
-                  <input type="text" name="otherReason" value={formData.otherReason} onChange={handleChange} placeholder="Enter your reason…" required maxLength={200} className="ee-input"/>
+                  <label className="ee-label">Please Specify <span style={{color:T.coral}}>*</span></label>
+                  <input type="text" name="Otherreason" value={formData.otherReason} onChange={handleChange} placeholder="Enter Your Reason…" required maxLength={200} className="ee-input"/>
                 </div>
               )}
 
@@ -189,7 +189,7 @@ export default function EmployeeExit() {
                   <span style={{fontWeight:400,color:"#94a3b8",textTransform:"none",letterSpacing:0,fontSize:10}}>(Optional)</span>
                 </label>
                 <textarea name="comments" value={formData.comments} onChange={handleChange}
-                  rows={4} maxLength={500} placeholder="Share any additional information or feedback…"
+                  rows={4} maxLength={500} placeholder="Share Any Additional Information Or Feedback…"
                   className="ee-input" style={{resize:"none"}}/>
                 <p style={{fontSize:10,color:"#94a3b8",marginTop:4,textAlign:"right"}}>{formData.comments.length} / 500</p>
               </div>
@@ -201,7 +201,7 @@ export default function EmployeeExit() {
                 </button>
                 <button type="submit" disabled={submitting} className="ee-btn-primary" style={{marginLeft:"auto"}}>
                   {submitting
-                    ? <><span style={{width:13,height:13,borderRadius:"50%",border:"2px solid rgba(255,255,255,.4)",borderTopColor:"#fff",display:"inline-block",animation:"eeUp .7s linear infinite"}}/>Submitting…</>
+                    ? <><span style={{width:13,height:13,borderRadius:"50%",border:"2px solid rgba(255,255,255,.4)",borderTopColor:"#fff",display:"inline-block",animation:"Eeup .7S Linear Infinite"}}/>Submitting…</>
                     : <><CheckCircle size={13}/>Submit Request</>
                   }
                 </button>
@@ -219,7 +219,7 @@ export default function EmployeeExit() {
                 {STEPS.map((s,i)=>(
                   <div key={s.n} className={`ee-step${s.current?" current":""}`} style={{animationDelay:`${i*.05}s`}}>
                     <div className="ee-step-num" style={{
-                      background:s.current?T.coral:"#F1F5F9",
+                      background:s.current?T.coral:"#f1f5f9",
                       color:s.current?"#fff":"#94a3b8",
                       boxShadow:s.current?`0 4px 12px rgba(255,107,53,.3)`:"none",
                     }}>{s.n}</div>
@@ -237,7 +237,7 @@ export default function EmployeeExit() {
               <p style={{fontSize:11,fontWeight:700,color:T.navy,marginBottom:4}}>Need Help?</p>
               <p style={{fontSize:12,color:"#64748b",lineHeight:1.65}}>
                 Contact your Team Leader or HR at{" "}
-                <a href="mailto:hr@company.com" style={{color:T.coral,fontWeight:700,textDecoration:"none"}}>hr@company.com</a>
+                <a href="mailto:hr@company.com" style={{color:T.coral,fontWeight:700,textDecoration:"none"}}>Hr@Company.Com</a>
               </p>
             </div>
           </div>

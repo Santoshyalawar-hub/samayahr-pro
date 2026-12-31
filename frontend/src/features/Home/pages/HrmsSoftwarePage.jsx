@@ -71,14 +71,14 @@ export default function HrmsSoftwarePage() {
     <div className="hrms-page">
       <style>{pageStyles}</style>
       <header style={{ background: '#fff', borderBottom: '1px solid #eceff2', boxShadow: '0 1px 8px rgba(0,0,0,.04)' }}>
-        <nav className="hrms-nav" aria-label="Main navigation">
-          <Link to="/" className="hrms-brand" style={{ fontWeight: 900, fontSize: 21, color: '#0D1F2D', textDecoration: 'none' }}>
-            Samaya<span style={{ color: '#FF6B35' }}>HR</span>
+        <nav className="hrms-nav" aria-label="Main Navigation">
+          <Link to="/" className="hrms-brand" style={{ fontWeight: 900, fontSize: 21, color: '#0d1f2d', textDecoration: 'none' }}>
+            Samaya<span style={{ color: '#ff6b35' }}>HR</span>
           </Link>
           <div className="hrms-navlinks">
             <Link to="/" style={{ color: '#596575', textDecoration: 'none', fontWeight: 600 }}>Home</Link>
             <Link to="/features" style={{ color: '#596575', textDecoration: 'none', fontWeight: 600 }}>Features</Link>
-            <Link to="/demo" className="hrms-button" style={{ padding: '10px 16px' }}>Book a demo</Link>
+            <Link to="/demo" className="hrms-button" style={{ padding: '10px 16px' }}>Book A Demo</Link>
           </div>
         </nav>
       </header>
@@ -86,47 +86,47 @@ export default function HrmsSoftwarePage() {
       <main>
         <section className="hrms-hero">
           <div className="hrms-main hrms-hero-inner">
-            <span className="hrms-kicker">HRMS software</span>
-            <h1 className="hrms-title">HRMS Software for Simplified Employee Management</h1>
+            <span className="hrms-kicker">Hrms Software</span>
+            <h1 className="hrms-title">Hrms Software For Simplified Employee Management</h1>
             <p className="hrms-copy" style={{ fontSize: 17, maxWidth: 700, margin: '0 auto 26px' }}>
               SamayaHR is an HR management system designed to bring employee information and everyday HR workflows together. It aims to simplify employee management and HR operations for businesses, with tools for attendance and related people processes.
             </p>
-            <Link to="/features" className="hrms-button">Explore SamayaHR features</Link>
+            <Link to="/features" className="hrms-button">Explore SamayaHR Features</Link>
           </div>
         </section>
 
         <div className="hrms-main">
           <section className="hrms-section" aria-labelledby="what-is-hrms">
-            <h2 className="hrms-subtitle" id="what-is-hrms">What is HRMS Software?</h2>
+            <h2 className="hrms-subtitle" id="what-is-hrms">What Is Hrms Software?</h2>
             <p className="hrms-copy">
               HRMS (Human Resource Management System) software helps an organization manage employee information and coordinate common HR processes in one digital workspace. Depending on the tools enabled for a business, an HRMS can support employee records, attendance management, and other HR operations. SamayaHR brings these employee-management workflows into a shared platform, with access based on each workspace's configuration.
             </p>
           </section>
 
-          <section className="hrms-section" style={{ paddingTop: 8 }} aria-label="SamayaHR HRMS areas">
+          <section className="hrms-section" style={{ paddingTop: 8 }} aria-label="SamayaHR Hrms Areas">
             <div className="hrms-grid">
               <article className="hrms-card">
                 <h2 className="hrms-subtitle" style={{ fontSize: 22 }} id="employee-management">Employee Management</h2>
-                <p>Keep employee profiles and work information organized, including team details and relevant documents. A consistent employee record can make everyday people administration easier to follow.</p>
-                <p style={{ marginTop: 12 }}><Link className="hrms-inline-link" to="/features/employee-dashboard">Explore employee management</Link></p>
+                <p>Keep Employee Profiles And Work Information Organized, Including Team Details And Relevant Documents. A Consistent Employee Record Can Make Everyday People Administration Easier To Follow.</p>
+                <p style={{ marginTop: 12 }}><Link className="hrms-inline-link" to="/features/employee-dashboard">Explore Employee Management</Link></p>
               </article>
               <article className="hrms-card">
                 <h2 className="hrms-subtitle" style={{ fontSize: 22 }} id="hr-operations">HR Operations</h2>
-                <p>Coordinate recurring HR tasks and employee requests in a more consistent way. SamayaHR includes HR workflow areas such as leave and payroll tasks; the exact actions available depend on your organization's setup and access.</p>
-                <p style={{ marginTop: 12 }}><Link className="hrms-inline-link" to="/features">View platform features</Link></p>
+                <p>Coordinate Recurring HR Tasks And Employee Requests In A More Consistent Way. SamayaHR Includes HR Workflow Areas Such As Leave And Payroll Tasks; The Exact Actions Available Depend On Your Organization's Setup And Access.</p>
+                <p style={{ marginTop: 12 }}><Link className="hrms-inline-link" to="/features">View Platform Features</Link></p>
               </article>
               <article className="hrms-card">
                 <h2 className="hrms-subtitle" style={{ fontSize: 22 }} id="attendance-management">Attendance Management</h2>
-                <p>Review attendance information such as check-in and check-out records, and support attendance-related processes from the HR workspace. Attendance options can vary with configuration and enabled tools.</p>
-                <p style={{ marginTop: 12 }}><Link className="hrms-inline-link" to="/features/attendance">Explore attendance</Link></p>
+                <p>Review Attendance Information Such As Check-In And Check-Out Records, And Support Attendance-Related Processes From The HR Workspace. Attendance Options Can Vary With Configuration And Enabled Tools.</p>
+                <p style={{ marginTop: 12 }}><Link className="hrms-inline-link" to="/features/attendance">Explore Attendance</Link></p>
               </article>
               <article className="hrms-card">
-                <h2 className="hrms-subtitle" style={{ fontSize: 22 }}>Benefits of Using SamayaHR</h2>
+                <h2 className="hrms-subtitle" style={{ fontSize: 22 }}>Benefits Of Using SamayaHR</h2>
                 <ul className="hrms-copy" style={{ paddingLeft: 20, margin: 0 }}>
-                  <li>Keep employee information in a more organized workspace.</li>
-                  <li>Bring common HR operations and employee workflows together.</li>
-                  <li>Make attendance information easier for authorized users to review.</li>
-                  <li>Use a shared view of people processes across a growing team.</li>
+                  <li>Keep Employee Information In A More Organized Workspace.</li>
+                  <li>Bring Common HR Operations And Employee Workflows Together.</li>
+                  <li>Make Attendance Information Easier For Authorized Users To Review.</li>
+                  <li>Use A Shared View Of People Processes Across A Growing Team.</li>
                 </ul>
               </article>
             </div>
@@ -135,27 +135,27 @@ export default function HrmsSoftwarePage() {
           <section className="hrms-section hrms-faq" aria-labelledby="hrms-faq-heading">
             <h2 className="hrms-subtitle" id="hrms-faq-heading">Frequently Asked Questions</h2>
             <details>
-              <summary>What does HRMS stand for?</summary>
-              <p>HRMS stands for Human Resource Management System. It is software organizations use to organize employee information and support HR processes.</p>
+              <summary>What Does Hrms Stand For?</summary>
+              <p>Hrms Stands For Human Resource Management System. It Is Software Organizations Use To Organize Employee Information And Support HR Processes.</p>
             </details>
             <details>
-              <summary>How can SamayaHR help with employee management?</summary>
-              <p>SamayaHR provides a workspace for employee records and related HR workflows. The tools visible to each person depend on their organization's configuration and permissions.</p>
+              <summary>How Can SamayaHR Help With Employee Management?</summary>
+              <p>SamayaHR Provides A Workspace For Employee Records And Related HR Workflows. The Tools Visible To Each Person Depend On Their Organization's Configuration And Permissions.</p>
             </details>
             <details>
-              <summary>Can SamayaHR support attendance management?</summary>
-              <p>SamayaHR includes attendance-related tools and information. Available attendance actions depend on the workspace setup and enabled features.</p>
+              <summary>Can SamayaHR Support Attendance Management?</summary>
+              <p>SamayaHR Includes Attendance-Related Tools And Information. Available Attendance Actions Depend On The Workspace Setup And Enabled Features.</p>
             </details>
             <details>
-              <summary>How can I learn which features are available for my business?</summary>
-              <p>See the <Link className="hrms-inline-link" to="/features">features overview</Link> or <Link className="hrms-inline-link" to="/demo">contact the SamayaHR team for a product walkthrough</Link>.</p>
+              <summary>How Can I Learn Which Features Are Available For My Business?</summary>
+              <p>See The <Link className="hrms-inline-link" to="/features">Features Overview</Link> Or <Link className="hrms-inline-link" to="/demo">Contact The SamayaHR Team For A Product Walkthrough</Link>.</p>
             </details>
           </section>
 
           <section className="hrms-section" style={{ paddingTop: 8, textAlign: 'center' }}>
-            <h2 className="hrms-subtitle">Explore HR management with SamayaHR</h2>
-            <p className="hrms-copy" style={{ marginBottom: 20 }}>Learn more about the platform and its approach to employee management and workforce workflows.</p>
-            <Link to="/" className="hrms-inline-link">Visit the SamayaHR homepage</Link>
+            <h2 className="hrms-subtitle">Explore HR Management With SamayaHR</h2>
+            <p className="hrms-copy" style={{ marginBottom: 20 }}>Learn More About The Platform And Its Approach To Employee Management And Workforce Workflows.</p>
+            <Link to="/" className="hrms-inline-link">Visit The SamayaHR Homepage</Link>
           </section>
         </div>
       </main>

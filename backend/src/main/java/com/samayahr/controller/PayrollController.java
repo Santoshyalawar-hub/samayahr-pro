@@ -37,7 +37,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<List<PayrollResponse>>> getAllPayrolls() {
         try {
             List<PayrollResponse> payrolls = payrollService.getAllPayrolls();
-            return ResponseEntity.ok(ApiResponse.success("Payrolls fetched", payrolls));
+            return ResponseEntity.ok(ApiResponse.success("Payrolls Fetched", payrolls));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -48,7 +48,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<PayrollResponse>> getPayrollById(@PathVariable Long id) {
         try {
         	PayrollResponse payroll = payrollService.getPayrollById(id);
-            return ResponseEntity.ok(ApiResponse.success("Payroll fetched", payroll));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Fetched", payroll));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -59,7 +59,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<List<PayrollResponse>>> getPayrollByUser(@PathVariable Long userId) {
         try {
             List<PayrollResponse> payrolls = payrollService.getPayrollByUser(userId);
-            return ResponseEntity.ok(ApiResponse.success("User payrolls fetched", payrolls));
+            return ResponseEntity.ok(ApiResponse.success("User Payrolls Fetched", payrolls));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -69,7 +69,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<PayrollHistory>> createPayroll(@RequestBody PayrollRequest request) {
         try {
             PayrollHistory payroll = payrollService.createPayroll(request);
-            return ResponseEntity.ok(ApiResponse.success("Payroll created", payroll));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Created", payroll));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -81,7 +81,7 @@ public class PayrollController {
             @RequestBody PayrollRequest request) {
         try {
             PayrollHistory payroll = payrollService.updatePayroll(id, request);
-            return ResponseEntity.ok(ApiResponse.success("Payroll updated", payroll));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Updated", payroll));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -91,7 +91,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<String>> deletePayroll(@PathVariable Long id) {
         try {
             payrollService.deletePayroll(id);
-            return ResponseEntity.ok(ApiResponse.success("Payroll deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -101,7 +101,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<PayrollHistory>> generateAutoPayroll(@RequestBody PayrollRequest request) {
         try {
             PayrollHistory payroll = payrollService.generateAutoPayroll(request);
-            return ResponseEntity.ok(ApiResponse.success("Auto payroll generated", payroll));
+            return ResponseEntity.ok(ApiResponse.success("Auto Payroll Generated", payroll));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -111,7 +111,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<PayrollHistory>> manualPayrollEntry(@RequestBody PayrollRequest request) {
         try {
             PayrollHistory payroll = payrollService.manualPayrollEntry(request);
-            return ResponseEntity.ok(ApiResponse.success("Manual payroll created", payroll));
+            return ResponseEntity.ok(ApiResponse.success("Manual Payroll Created", payroll));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -121,7 +121,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<?>> getAnalytics(@RequestParam(defaultValue = "6months") String range) {
         try {
             var analytics = payrollService.getAnalytics(range);
-            return ResponseEntity.ok(ApiResponse.success("Analytics fetched", analytics));
+            return ResponseEntity.ok(ApiResponse.success("Analytics Fetched", analytics));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -144,7 +144,7 @@ public class PayrollController {
     public ResponseEntity<ApiResponse<?>> generatePayslip(@PathVariable Long id) {
         try {
             var result = payrollService.generatePayslip(id);
-            return ResponseEntity.ok(ApiResponse.success("Payslip generated", result));
+            return ResponseEntity.ok(ApiResponse.success("Payslip Generated", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -165,7 +165,7 @@ public class PayrollController {
             @PathVariable Long id) {
         try {
             PayrollHistory result = payrollService.approvePayroll(id, null);
-            return ResponseEntity.ok(ApiResponse.success("Payroll approved", result));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Approved", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -177,7 +177,7 @@ public class PayrollController {
             @PathVariable Long id) {
         try {
             PayrollHistory result = payrollService.markAsPaid(id, null);
-            return ResponseEntity.ok(ApiResponse.success("Payroll marked as paid", result));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Marked As Paid", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -190,7 +190,7 @@ public class PayrollController {
             @RequestParam(required = false) String reason) {
         try {
             PayrollHistory result = payrollService.cancelPayroll(id, reason);
-            return ResponseEntity.ok(ApiResponse.success("Payroll cancelled", result));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Cancelled", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -202,7 +202,7 @@ public class PayrollController {
             @PathVariable Long id) {
         try {
             PayrollHistory result = payrollService.lockPayroll(id);
-            return ResponseEntity.ok(ApiResponse.success("Payroll locked", result));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Locked", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -214,7 +214,7 @@ public class PayrollController {
             @PathVariable Long id) {
         try {
             PayrollHistory result = payrollService.unlockPayroll(id);
-            return ResponseEntity.ok(ApiResponse.success("Payroll unlocked", result));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Unlocked", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -227,7 +227,7 @@ public class PayrollController {
         try {
             int y = year > 0 ? year : LocalDate.now().getYear();
             var trend = payrollService.getMonthlyTrend(y);
-            return ResponseEntity.ok(ApiResponse.success("Monthly trend fetched", trend));
+            return ResponseEntity.ok(ApiResponse.success("Monthly Trend Fetched", trend));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -243,7 +243,7 @@ public class PayrollController {
             int y = year > 0 ? year : now.getYear();
             int m = month > 0 ? month : now.getMonthValue();
             var cost = payrollService.getDeptCost(y, m);
-            return ResponseEntity.ok(ApiResponse.success("Department cost fetched", cost));
+            return ResponseEntity.ok(ApiResponse.success("Department Cost Fetched", cost));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -255,7 +255,7 @@ public class PayrollController {
             @PathVariable Long userId) {
         try {
             var growth = payrollService.getEmployeeGrowth(userId);
-            return ResponseEntity.ok(ApiResponse.success("Employee growth fetched", growth));
+            return ResponseEntity.ok(ApiResponse.success("Employee Growth Fetched", growth));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

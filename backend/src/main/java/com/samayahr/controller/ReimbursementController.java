@@ -26,7 +26,7 @@ public class ReimbursementController {
     public ResponseEntity<ApiResponse<List<Reimbursement>>> getReimbursements() {
         try {
             List<Reimbursement> reimbursements = financeService.getReimbursements();
-            return ResponseEntity.ok(ApiResponse.success("Reimbursements fetched", reimbursements));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursements Fetched", reimbursements));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -37,7 +37,7 @@ public class ReimbursementController {
     public ResponseEntity<ApiResponse<List<Reimbursement>>> getAllReimbursements() {
         try {
             List<Reimbursement> reimbursements = financeService.getAllReimbursements();
-            return ResponseEntity.ok(ApiResponse.success("All reimbursements fetched", reimbursements));
+            return ResponseEntity.ok(ApiResponse.success("All Reimbursements Fetched", reimbursements));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -47,7 +47,7 @@ public class ReimbursementController {
     public ResponseEntity<ApiResponse<Reimbursement>> createReimbursement(@RequestBody Reimbursement reimbursement) {
         try {
             Reimbursement created = financeService.createReimbursement(reimbursement);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement request submitted", created));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Request Submitted", created));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -61,7 +61,7 @@ public class ReimbursementController {
         try {
             Long approvedBy = request.get("approvedBy");
             financeService.approveReimbursement(id, approvedBy);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement approved", null));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Approved", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -76,7 +76,7 @@ public class ReimbursementController {
             Long approvedBy = Long.parseLong(request.get("approvedBy").toString());
             String reason = (String) request.get("rejectionReason");
             financeService.rejectReimbursement(id, approvedBy, reason);
-            return ResponseEntity.ok(ApiResponse.success("Reimbursement rejected", null));
+            return ResponseEntity.ok(ApiResponse.success("Reimbursement Rejected", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -87,7 +87,7 @@ public class ReimbursementController {
     public ResponseEntity<ApiResponse<String>> markAsPaid(@PathVariable Long id) {
         try {
             financeService.markReimbursementAsPaid(id);
-            return ResponseEntity.ok(ApiResponse.success("Marked as paid", null));
+            return ResponseEntity.ok(ApiResponse.success("Marked As Paid", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

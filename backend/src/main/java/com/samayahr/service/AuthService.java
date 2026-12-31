@@ -12,6 +12,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.client.RestClient;
 
 import com.samayahr.dto.request.LoginRequest;
 import com.samayahr.dto.request.RegisterRequest;
@@ -32,6 +34,10 @@ public class AuthService {
     @Autowired private PasswordEncoder       passwordEncoder;
     @Autowired private JwtUtil               jwtUtil;
     @Autowired private AuthenticationManager authenticationManager;
+    @Value("${app.email.google.client-id:}") private String googleClientId;
+    private final RestClient googleIdentityClient = RestClient.builder()
+            .baseUrl("https://oauth2.googleapis.com")
+            .build();
 
     // ✅ Injected lazily to avoid circular dependency
     @Autowired(required = false)
@@ -211,6 +217,57 @@ public class AuthService {
         userRepository.save(user);
 
         return buildAuthResponse(generateJwt(user), user);
+    }
+
+    /** Verify Google's signed ID token, then authenticate only a pre-existing app account. */
+    @Transactional
+    public AuthResponse loginWithGoogle(String credential) {
+        if (googleClientId == null || googleClientId.isBlank())
+            throw new IllegalStateException("Google sign-in is not configured.");
+        if (credential == null || credential.isBlank() || credential.length() > 8192)
+            throw new IllegalArgumentException("Google sign-in could not be verified.");
+
+        final java.util.Map<?, ?> claims;
+        try {
+            claims = googleIdentityClient.get()
+                    .uri(uri -> uri.path("/tokeninfo").queryParam("id_token", credential).build())
+                    .retrieve().body(java.util.Map.class);
+        } catch (Exception ignored) {
+            throw new IllegalArgumentException("Google sign-in could not be verified.");
+        }
+        if (claims == null) throw new IllegalArgumentException("Google sign-in could not be verified.");
+
+        String issuer = claim(claims, "iss");
+        String audience = claim(claims, "aud");
+        String authorizedParty = claim(claims, "azp");
+        String subject = claim(claims, "sub");
+        String email = claim(claims, "email").trim().toLowerCase(java.util.Locale.ROOT);
+        String verified = claim(claims, "email_verified");
+        long expiry;
+        try { expiry = Long.parseLong(claim(claims, "exp")); }
+        catch (NumberFormatException invalid) { throw new IllegalArgumentException("Google sign-in could not be verified."); }
+
+        if (!("accounts.google.com".equals(issuer) || "https://accounts.google.com".equals(issuer))
+                || !googleClientId.equals(audience)
+                || (!authorizedParty.isBlank() && !googleClientId.equals(authorizedParty))
+                || !"true".equalsIgnoreCase(verified)
+                || subject.isBlank() || email.isBlank() || expiry <= java.time.Instant.now().getEpochSecond())
+            throw new IllegalArgumentException("Google sign-in could not be verified.");
+
+        User user = userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new IllegalArgumentException("No SamayaHR account is registered for this Google email."));
+        if (user.getDeletedAt() != null || user.getStatus() == User.Status.INACTIVE
+                || Boolean.FALSE.equals(user.getIsActive()))
+            throw new IllegalArgumentException("Account access is unavailable. Contact your administrator.");
+
+        user.setLastLoginAt(LocalDateTime.now());
+        userRepository.save(user);
+        return buildAuthResponse(generateJwt(user), user);
+    }
+
+    private String claim(java.util.Map<?, ?> claims, String name) {
+        Object value = claims.get(name);
+        return value == null ? "" : value.toString();
     }
 
     // ── Current user ──────────────────────────────────────────────────────────

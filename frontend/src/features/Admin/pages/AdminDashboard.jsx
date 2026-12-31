@@ -18,7 +18,7 @@ function Counter({ value }) {
 function Sparkline({ values }) {
   const max = Math.max(1, ...values);
   const points = values.map((value, index) => `${index * (100 / Math.max(values.length - 1, 1))},${30 - (value / max) * 26}`).join(" ");
-  return <svg className="admin-dashboard-sparkline" viewBox="0 0 100 32" role="img" aria-label="Recent attendance trend"><polyline points={points} fill="none" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  return <svg className="admin-dashboard-sparkline" viewBox="0 0 100 32" role="img" aria-label="Recent Attendance Trend"><polyline points={points} fill="none" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
 function Donut({ segments, label, loading }) {
@@ -40,7 +40,7 @@ function Donut({ segments, label, loading }) {
           offset += segment.pct;
           return circle;
         })}
-        {remainder > 0 && <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--color-border)" strokeWidth={thickness} strokeDasharray={`${remainder / 100 * circumference} ${circumference}`} strokeDashoffset={-offset / 100 * circumference} />}
+        {remainder > 0 && <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="Var(--Color-Border)" strokeWidth={thickness} strokeDasharray={`${remainder / 100 * circumference} ${circumference}`} strokeDashoffset={-offset / 100 * circumference} />}
         <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle">{loading ? "—" : `${label}%`}</text>
       </svg>
       <span>Present</span>
@@ -61,10 +61,10 @@ function ProgressRow({ label, value, percent }) {
 
 function AttendanceBars({ data, loading }) {
   const max = Math.max(1, ...data.map((item) => Number(item.val) || 0));
-  if (!data.length) return <FeedbackState kind={loading ? "loading" : "empty"} title={loading ? "Loading attendance" : "No weekly attendance data"} />;
+  if (!data.length) return <FeedbackState kind={loading ? "loading" : "empty"} title={loading ? "Loading Attendance" : "No Weekly Attendance Data"} />;
 
   return (
-    <div className="admin-dashboard-bars" aria-label="Attendance over the last seven days">
+    <div className="admin-dashboard-bars" aria-label="Attendance Over The Last Seven Days">
       {data.map((item, index) => (
         <div className="admin-dashboard-bar-col" key={`${item.label}-${index}`}>
           <div className="admin-dashboard-bar-track"><div className={`admin-dashboard-bar${item.active ? " is-today" : ""}`} style={{ height: `${Math.max((Number(item.val) / max) * 100, 3)}%` }} title={`${item.val} present`} /></div>
@@ -259,13 +259,13 @@ export default function AdminDashboard({ navigateTo }) {
         <PageHeader
           title="Dashboard"
           description={`${greeting} · ${tenantInfo.companyName || "Company"} · ${pageDate}`}
-          meta={<div className="admin-dashboard-meta">{tenantInfo.tenantCode && <Badge tone="neutral">Tenant {tenantInfo.tenantCode}</Badge>}{lastRefresh && <Badge tone="neutral">Updated {lastRefresh}</Badge>}</div>}
+          meta={<div className="admin-dashboard-meta">{lastRefresh && <Badge tone="neutral">Updated {lastRefresh}</Badge>}</div>}
           actions={<Button variant="secondary" onClick={fetchAllStats} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? "Refreshing…" : "Refresh"}</Button>}
         />
 
         {error && <FeedbackState kind="error" title={error} action={<Button variant="secondary" size="small" onClick={fetchAllStats}>Retry</Button>} />}
 
-        <section className="admin-dashboard-stats" aria-label="Attendance summary">
+        <section className="admin-dashboard-stats" aria-label="Attendance Summary">
           <StatCard label="Total Staff" value={loading ? "—" : <Counter value={stats.totalEmployees} />} icon={<Users size={20} />}><Sparkline values={sparkBuf.current} /></StatCard>
           <StatCard label="Present" value={loading ? "—" : <Counter value={stats.presentToday} />} helper={`${toPercent(stats.presentToday)}%`} icon={<Check size={20} />}><Sparkline values={sparkBuf.current} /></StatCard>
           <StatCard label="Absent" value={loading ? "—" : <Counter value={stats.absentToday} />} helper={`${toPercent(stats.absentToday)}%`} icon={<UserRoundX size={20} />} />
@@ -274,7 +274,7 @@ export default function AdminDashboard({ navigateTo }) {
           <StatCard label="Pending" value={loading ? "—" : <Counter value={stats.pendingRequests} />} icon={<ClipboardList size={20} />} />
         </section>
 
-        <section className="admin-dashboard-charts" aria-label="Workforce and attendance details">
+        <section className="admin-dashboard-charts" aria-label="Workforce And Attendance Details">
           <Card className="admin-dashboard-card" title="Workforce Split">
             <div className="admin-dashboard-chart-row">
               <Donut segments={donutSegments} label={toPercent(stats.presentToday)} loading={loading} />
@@ -284,13 +284,13 @@ export default function AdminDashboard({ navigateTo }) {
             </div>
           </Card>
 
-          <Card className="admin-dashboard-card" title="7-Day Attendance" action={<Badge tone="primary">Today live</Badge>}>
+          <Card className="admin-dashboard-card" title="7-Day Attendance" action={<Badge tone="primary">Today Live</Badge>}>
             <AttendanceBars data={weekBars} loading={loading} />
             <div className="admin-dashboard-inline-stat"><span>On Break Now</span><strong>{loading ? "—" : stats.onBreak}</strong></div>
           </Card>
 
           <Card className="admin-dashboard-card" title="By Department" action={deptRows.length > 0 && <Badge tone="neutral">{deptRows.length} departments</Badge>}>
-            {deptRows.length ? <div className="admin-dashboard-department-list">{deptRows.slice(0, 6).map((department) => <ProgressRow key={department.label} label={department.label} value={department.value} percent={department.pct} />)}</div> : <FeedbackState kind={loading ? "loading" : "empty"} title={loading ? "Loading departments" : "No department data"} />}
+            {deptRows.length ? <div className="admin-dashboard-department-list">{deptRows.slice(0, 6).map((department) => <ProgressRow key={department.label} label={department.label} value={department.value} percent={department.pct} />)}</div> : <FeedbackState kind={loading ? "loading" : "empty"} title={loading ? "Loading Departments" : "No Department Data"} />}
           </Card>
 
           <Card className="admin-dashboard-card" title="Leave Breakdown">
@@ -314,7 +314,7 @@ export default function AdminDashboard({ navigateTo }) {
 
           <Card className="admin-dashboard-card" title="Action Required">
             <div className="admin-dashboard-action">
-              <div className="admin-dashboard-action-callout"><div><p>Review pending approvals</p><span>Go to Attendance to review requests.</span></div><Button variant="primary" size="small" onClick={() => navigateTo?.("ad_time")}>Review requests<ChevronRight size={16} aria-hidden="true" /></Button></div>
+              <div className="admin-dashboard-action-callout"><div><p>Review Pending Approvals</p><span>Go To Attendance To Review Requests.</span></div><Button variant="primary" size="small" onClick={() => navigateTo?.("ad_time")}>Review Requests<ChevronRight size={16} aria-hidden="true" /></Button></div>
             </div>
           </Card>
         </section>

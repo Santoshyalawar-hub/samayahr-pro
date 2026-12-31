@@ -26,8 +26,18 @@ public class Policy {
     @Column(name = "company_id")
     private Long companyId;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "file_url")
     private String fileUrl;
+
+    @Column(name = "file_public_id", length = 500)
+    private String filePublicId;
+
+    @Column(name = "file_resource_type", length = 20)
+    private String fileResourceType;
+
+    @Column(name = "file_access_type", length = 30)
+    private String fileAccessType;
 
     @Column(name = "file_name")
     private String fileName;
@@ -74,6 +84,13 @@ public class Policy {
 
     public String getFileUrl()                 { return fileUrl; }
     public void setFileUrl(String fu)          { this.fileUrl = fu; }
+    public String getFilePublicId() { return filePublicId; }
+    public void setFilePublicId(String value) { this.filePublicId = value; }
+    public String getFileResourceType() { return fileResourceType; }
+    public void setFileResourceType(String value) { this.fileResourceType = value; }
+    public String getFileAccessType() { return fileAccessType; }
+    public void setFileAccessType(String value) { this.fileAccessType = value; }
+    public boolean isFileAvailable() { return fileUrl != null && !fileUrl.isBlank(); }
 
     public String getFileName()                { return fileName; }
     public void setFileName(String fn)         { this.fileName = fn; }

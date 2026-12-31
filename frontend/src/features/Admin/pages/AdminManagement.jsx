@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import api from "@/lib/apiClient";
 import { Button, PageHeader } from "@/components/ui/DesignSystem";
 
@@ -110,7 +110,7 @@ const AdminManagement = ({ onBack, navigateTo }) => {
   const Field = ({ label, error, children }) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       <label style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", color: "#6b7280" }}>
-        {label} <span style={{ color: "#FF6B35" }}>*</span>
+        {label} <span style={{ color: "#ff6b35" }}>*</span>
       </label>
       {children}
       {error && <span style={{ fontSize: 11, color: "#ef4444", fontWeight: 600 }}>{error}</span>}
@@ -151,7 +151,7 @@ const AdminManagement = ({ onBack, navigateTo }) => {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, marginBottom: 22 }}>
           {[
             { label: "Total Admins",  val: admins.length, color: "#FF6B35" },
-            { label: "Super Admins",  val: admins.filter(a => (a.adminRole||a.role||"").toUpperCase().includes("SUPER")).length, color: "#818cf8" },
+            { label: "Super Admins",  val: admins.filter(a => (a.adminRole||a.role||"").toUpperCase().includes("SUPER")).length, color: "#818Cf8" },
             { label: "Managers",      val: admins.filter(a => (a.adminRole||a.role||"").toUpperCase().includes("MANAGER")).length, color: "#00C2A8" },
           ].map(s => (
             <div key={s.label} style={{ background: "#fff", borderRadius: 14, border: "1px solid #f0f0f0", padding: "16px 22px", boxShadow: "0 2px 10px rgba(13,31,45,.04)", display: "flex", alignItems: "center", gap: 14 }}>
@@ -168,13 +168,13 @@ const AdminManagement = ({ onBack, navigateTo }) => {
 
           {/* toolbar */}
           <div style={{ padding: "18px 24px", borderBottom: "1px solid #f5f5f5", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#F7F8FA", border: "1.5px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", flex: 1, maxWidth: 340 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#f7f8fa", border: "1.5px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", flex: 1, maxWidth: 340 }}>
               <Ic d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" size={14} sw={2} />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or email…"
-                style={{ border: "none", background: "transparent", outline: "none", fontSize: 13, color: "#0D1F2D", fontFamily: "'DM Sans',sans-serif", width: "100%" }} />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search By Name Or Email…"
+                style={{ border: "none", background: "transparent", outline: "none", fontSize: 13, color: "#0d1f2d", fontFamily: "'dm sans',sans-serif", width: "100%" }} />
             </div>
             <button onClick={fetchAdmins} className="am-refresh"
-              style={{ display: "flex", alignItems: "center", gap: 6, background: "#F7F8FA", border: "1.5px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", fontSize: 12, fontWeight: 700, color: "#6b7280", cursor: "pointer", transition: "all .2s" }}>
+              style={{ display: "flex", alignItems: "center", gap: 6, background: "#f7f8fa", border: "1.5px solid #e5e7eb", borderRadius: 10, padding: "8px 14px", fontSize: 12, fontWeight: 700, color: "#6b7280", cursor: "pointer", transition: "all .2s" }}>
               <Ic d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" size={13} />
               {loading ? "Loading…" : "Refresh"}
             </button>
@@ -183,7 +183,7 @@ const AdminManagement = ({ onBack, navigateTo }) => {
           {/* error */}
           {loadError && (
             <div style={{ margin: "14px 24px", padding: "10px 16px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 10, fontSize: 12, color: "#b91c1c", fontWeight: 600 }}>
-              � ï¸ {loadError}
+              {loadError}
             </div>
           )}
 
@@ -191,7 +191,7 @@ const AdminManagement = ({ onBack, navigateTo }) => {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ background: "#F7F8FA" }}>
+                <tr style={{ background: "#f7f8fa" }}>
                   {["Admin", "Email", "Role", "Status"].map(h => (
                     <th key={h} style={{ padding: "12px 24px", textAlign: "left", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", color: "#9ca3af", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
@@ -199,16 +199,16 @@ const AdminManagement = ({ onBack, navigateTo }) => {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={4} style={{ padding: "56px", textAlign: "center", fontSize: 13, color: "#9ca3af" }}>Loading admins…</td></tr>
+                  <tr><td colSpan={4} style={{ padding: "56px", textAlign: "center", fontSize: 13, color: "#9ca3af" }}>Loading Admins…</td></tr>
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td colSpan={4} style={{ padding: "64px 24px", textAlign: "center" }}>
                       <div style={{ fontSize: 36, marginBottom: 12 }}>👤</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: "#0D1F2D", marginBottom: 4 }}>
-                        {search ? "No results found" : "No admins yet"}
+                      <div style={{ fontSize: 14, fontWeight: 700, color: "#0d1f2d", marginBottom: 4 }}>
+                        {search ? "No Results Found" : "No Admins Yet"}
                       </div>
                       <div style={{ fontSize: 12, color: "#9ca3af" }}>
-                        {search ? "Try a different search term" : `Click "Add Admin" to get started`}
+                        {search ? "Try A Different Search Term" : `Click "Add Admin" to get started`}
                       </div>
                     </td>
                   </tr>
@@ -221,11 +221,11 @@ const AdminManagement = ({ onBack, navigateTo }) => {
                       style={{ borderTop: "1px solid #f5f5f5", transition: "background .15s" }}>
                       <td style={{ padding: "14px 24px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <div style={{ width: 38, height: 38, borderRadius: 10, background: meta.bg, border: `1.5px solid ${meta.color}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900, color: meta.color, fontFamily: "'Sora',sans-serif", flexShrink: 0 }}>
+                          <div style={{ width: 38, height: 38, borderRadius: 10, background: meta.bg, border: `1.5px solid ${meta.color}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900, color: meta.color, fontFamily: "'sora',sans-serif", flexShrink: 0 }}>
                             {initials(name)}
                           </div>
                           <div>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: "#0D1F2D" }}>{name}</div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: "#0d1f2d" }}>{name}</div>
                             <div style={{ fontSize: 11, color: "#9ca3af" }}>ID: {admin.id || admin.adminId || "—"}</div>
                           </div>
                         </div>
@@ -261,10 +261,10 @@ const AdminManagement = ({ onBack, navigateTo }) => {
           <div style={{ background: "#fff", borderRadius: 20, width: "100%", maxWidth: 460, boxShadow: "0 28px 64px rgba(13,31,45,.28)", overflow: "hidden" }}>
 
             {/* modal header */}
-            <div style={{ background: "linear-gradient(135deg,#0D1F2D,#162639)", padding: "22px 26px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ background: "linear-gradient(135deg,#0d1f2d,#162639)", padding: "22px 26px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
                 <h2 className="am-sora" style={{ fontSize: 17, fontWeight: 900, color: "#fff", margin: 0 }}>Add New Admin</h2>
-                <p style={{ fontSize: 11, color: "rgba(255,255,255,.4)", margin: "3px 0 0" }}>Fill all fields to create admin access</p>
+                <p style={{ fontSize: 11, color: "rgba(255,255,255,.4)", margin: "3px 0 0" }}>Fill All Fields To Create Admin Access</p>
               </div>
               <button onClick={() => !submitting && setShowModal(false)}
                 style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.12)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "rgba(255,255,255,.6)", transition: "all .2s" }}
@@ -278,13 +278,13 @@ const AdminManagement = ({ onBack, navigateTo }) => {
             <form onSubmit={handleSubmit} style={{ padding: "24px 26px", display: "flex", flexDirection: "column", gap: 16 }}>
 
               <Field label="Admin Name" error={errors.name}>
-                <input name="name" type="text" placeholder="Enter admin name"
+                <input name="name" type="text" placeholder="Enter Admin Name"
                   value={formData.name} onChange={handleChange} className="am-input"
                   style={inputSt(errors.name)} />
               </Field>
 
               <Field label="Email" error={errors.email}>
-                <input name="email" type="email" placeholder="Enter email address"
+                <input name="email" type="email" placeholder="Enter Email Address"
                   value={formData.email} onChange={handleChange} className="am-input"
                   style={inputSt(errors.email)} />
               </Field>
@@ -292,7 +292,7 @@ const AdminManagement = ({ onBack, navigateTo }) => {
               <Field label="Admin Role" error={errors.role}>
                 <select name="role" value={formData.role} onChange={handleChange} className="am-select"
                   style={{ ...inputSt(errors.role), appearance: "none", cursor: "pointer" }}>
-                  <option value="">Select role…</option>
+                  <option value="">Select Role…</option>
                   <option value="SUPER_ADMIN">Super Admin</option>
                   <option value="ADMIN">Admin</option>
                   <option value="MANAGER">Manager</option>
@@ -300,26 +300,26 @@ const AdminManagement = ({ onBack, navigateTo }) => {
               </Field>
 
               <Field label="Password" error={errors.password}>
-                <input name="password" type="password" placeholder="At least 8 characters"
+                <input name="password" type="password" placeholder="At Least 8 Characters"
                   value={formData.password} onChange={handleChange} className="am-input"
                   style={inputSt(errors.password)} />
               </Field>
 
               {submitError && (
                 <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 10, padding: "10px 14px", fontSize: 12, color: "#b91c1c", fontWeight: 600 }}>
-                  � ï¸ {submitError}
+                  {submitError}
                 </div>
               )}
 
               <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
                 <button type="button" onClick={() => !submitting && setShowModal(false)} disabled={submitting}
-                  style={{ flex: 1, padding: "11px 0", borderRadius: 12, border: "1.5px solid #e5e7eb", background: "#fff", fontSize: 13, fontWeight: 700, color: "#6b7280", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "border-color .2s" }}
+                  style={{ flex: 1, padding: "11px 0", borderRadius: 12, border: "1.5px solid #e5e7eb", background: "#fff", fontSize: 13, fontWeight: 700, color: "#6b7280", cursor: "pointer", fontFamily: "'dm sans',sans-serif", transition: "border-color .2s" }}
                   onMouseEnter={e => e.currentTarget.style.borderColor = "#0D1F2D"}
                   onMouseLeave={e => e.currentTarget.style.borderColor = "#e5e7eb"}>
                   Cancel
                 </button>
                 <button type="submit" disabled={submitting}
-                  style={{ flex: 2, padding: "11px 0", borderRadius: 12, background: "linear-gradient(135deg,#FF6B35,#FF5722)", border: "none", fontSize: 13, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "'Sora',sans-serif", boxShadow: "0 4px 14px rgba(255,107,53,.35)", opacity: submitting ? 0.7 : 1, transition: "all .2s" }}>
+                  style={{ flex: 2, padding: "11px 0", borderRadius: 12, background: "linear-gradient(135deg,#ff6b35,#ff5722)", border: "none", fontSize: 13, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "'sora',sans-serif", boxShadow: "0 4px 14px rgba(255,107,53,.35)", opacity: submitting ? 0.7 : 1, transition: "all .2s" }}>
                   {submitting ? "Adding…" : "Add Admin →"}
                 </button>
               </div>

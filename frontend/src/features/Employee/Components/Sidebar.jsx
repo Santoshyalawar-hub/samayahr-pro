@@ -1,27 +1,17 @@
 import React, { useState, useEffect } from "react";
 import api from "@/lib/apiClient";
 import { FEATURE_BY_PAGE } from "@/app/subscriptionFeatures";
+import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
 import {
   Home, Clock4, Bell, HelpCircle, FileText, ScrollText,
-  IndianRupee, ChevronLeft, ChevronRight, BarChart3,
+  IndianRupee, ChevronLeft, BarChart3,
   Laptop, LogOut, Receipt, CalendarDays, Network,
 } from "lucide-react";
 
 /* Company logo — reads from localStorage cache (populated by EmployeeNavbar) */
-function CompanyLogoMark({ size = 38 }) {
-  const [logoUrl, setLogoUrl] = useState(() => localStorage.getItem("companyLogoUrl") || "");
+function CompanyLogoMark({ size = 38, logoUrl, companyName }) {
   const [err, setErr] = useState(false);
-  const companyName = (localStorage.getItem("companyName") || "Company").trim();
-  const initials = companyName.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase();
-
-  /* Listen for Navbar updating the cache */
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === "companyLogoUrl" && e.newValue) { setLogoUrl(e.newValue); setErr(false); }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const initials = String(companyName || "").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "C";
 
   if (logoUrl && !err) {
     return (
@@ -90,14 +80,14 @@ const CSS = `
 }
 
 .esb-collapse-btn {
-  position:absolute; top:50%; transform:translateY(-50%); right:-11px; z-index:10;
-  width:24px; height:24px; border-radius:999px;
+  position:absolute; top:12px; transform:none; right:8px; z-index:10;
+  width:32px; height:32px; border-radius:9px;
   background:linear-gradient(135deg,${T.coral},#FF8C5A);
   color:#fff; border:2.5px solid #fff; display:flex; align-items:center;
   justify-content:center; cursor:pointer;
   box-shadow:0 4px 12px rgba(255,107,53,.30); transition:all .18s ease;
 }
-.esb-collapse-btn:hover { transform:translateY(-50%) scale(1.05); }
+.esb-collapse-btn:hover { transform:scale(1.05); }
 
 .esb-exit-btn {
   display:flex; align-items:center; gap:10px; padding:10px 12px;
@@ -152,9 +142,12 @@ const NAV_SECTIONS = [
   },
 ];
 
-export default function EmployeeSidebar({ currentPage, navigateTo }) {
-  const [collapsed, setCollapsed] = useState(false);
+export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
+  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const collapsed = layoutCollapsed ?? localCollapsed;
+  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
   const [entitlements, setEntitlements] = useState(null);
+  const { companyName, logoUrl } = useCompanyBranding();
   useEffect(() => {
     let active = true;
     const refresh = () => api.get("/api/entitlements").then(({ data }) => { if (active) setEntitlements(data?.data?.active ? data.data.features || {} : {}); }).catch(() => { if (active) setEntitlements({}); });
@@ -177,21 +170,16 @@ export default function EmployeeSidebar({ currentPage, navigateTo }) {
       <style>{CSS}</style>
 
       {/* ── COMPANY LOGO ── */}
-      <div style={{
-        padding: collapsed ? "18px 0" : "18px 16px 14px",
+      <div className="esb-brand-header" style={{
+        padding: "8px 42px 8px 12px",
         borderBottom: `1px solid ${T.border}`,
-        display: "flex", alignItems: "center", gap: 10,
-        justifyContent: collapsed ? "center" : "flex-start",
+        display: "flex", flexDirection: "row", alignItems: "center", gap: 9,
+        justifyContent: "center",
         flexShrink: 0,
         background: "linear-gradient(180deg,#fff 0%,#fafbfd 100%)",
       }}>
-        {collapsed ? (
-          <img src="/SamayaHRSidebar.png" alt="SamayaHR"
-            style={{ width: 40, height: 40, borderRadius: 12, objectFit: "contain", flexShrink: 0 }} />
-        ) : (
-          <img src="/SamayaHR.png" alt="SamayaHR"
-            style={{ height: 44, maxWidth: 180, objectFit: "contain", objectPosition: "left", flexShrink: 0 }} />
-        )}
+        <CompanyLogoMark size={collapsed ? 32 : 38} logoUrl={logoUrl} companyName={companyName} />
+        <span className="esb-brand-name" title={companyName}>{companyName}</span>
       </div>
 
       {/* ── COLLAPSE TOGGLE ── */}
@@ -199,9 +187,9 @@ export default function EmployeeSidebar({ currentPage, navigateTo }) {
         <button
           className="esb-collapse-btn"
           onClick={() => setCollapsed(c => !c)}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
         >
-          {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+          <ChevronLeft size={17} />
         </button>
       </div>
 

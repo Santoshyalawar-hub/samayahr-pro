@@ -74,7 +74,7 @@ public class Company {
     @Column(name = "welcome_email_status") private String welcomeEmailStatus = "NOT_SENT";
     @Column(name = "invitation_email_status") private String invitationEmailStatus = "NOT_SENT";
     @Column(name = "invitation_sent_at") private java.time.LocalDateTime invitationSentAt;
-    @Column(name = "subscription_status") private String subscriptionStatus;
+    @Column(name = "subscription_status") private String subscriptionStatus = "ACTIVE";
     @Column(name = "renewal_status") private String renewalStatus;
 
     // ── Stats ─────────────────────────────────────────────────────────────────
@@ -183,7 +183,9 @@ public class Company {
     public String getSubscriptionStatus() {
         return expiryDate != null && expiryDate.isBefore(LocalDate.now()) ? "EXPIRED" : (subscriptionStatus == null ? "ACTIVE" : subscriptionStatus);
     }
-    public void setSubscriptionStatus(String value) { subscriptionStatus = value; }
+    public void setSubscriptionStatus(String value) {
+        subscriptionStatus = value == null || value.isBlank() ? "ACTIVE" : value;
+    }
     public String getRenewalStatus() { return renewalStatus; }
     public void setRenewalStatus(String value) { renewalStatus = value; }
 

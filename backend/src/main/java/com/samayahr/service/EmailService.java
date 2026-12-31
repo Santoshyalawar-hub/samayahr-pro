@@ -2,6 +2,7 @@ package com.samayahr.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Service
 public class EmailService {
@@ -23,6 +25,7 @@ public class EmailService {
             LoggerFactory.getLogger(EmailService.class);
 
     @Autowired
+    @Qualifier("zohoMailSender")
     private JavaMailSender mailSender;
 
     @Value("${app.admin.email}")
@@ -31,8 +34,17 @@ public class EmailService {
     @Value("${app.company.name:SamayaHR}")
     private String companyName;
 
-    @Value("${spring.mail.username}")
+    @Value("${app.mail.zoho.username:}")
     private String fromEmail;
+
+    @Value("${app.mail.zoho.password:}")
+    private String zohoPassword;
+
+    @Value("${app.mail.zoho.host:}")
+    private String zohoHost;
+
+    @Value("${app.mail.zoho.port:0}")
+    private int zohoPort;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String appBaseUrl;
@@ -42,14 +54,60 @@ public class EmailService {
 
     /** Shared HTML/plain-text transport for tracked platform SaaS communications. */
     public void sendSaasHtmlEmail(String toEmail, String subject, String plainText, String html) throws Exception {
+        sendSaasHtmlEmail(toEmail, subject, plainText, html, null, null);
+    }
+
+    public void sendSaasHtmlEmail(String toEmail, String subject, String plainText, String html,
+                                  String attachmentName, byte[] attachment) throws Exception {
+        List<MailAttachment> files = attachment == null || attachmentName == null
+                ? List.of() : List.of(new MailAttachment(attachmentName, "application/pdf", attachment));
+        sendSaasHtmlEmailWithAttachments(toEmail, subject, plainText, html, files);
+    }
+
+    public void sendSaasHtmlEmailWithAttachments(String toEmail, String subject, String plainText,
+                                                  String html, List<MailAttachment> attachments) throws Exception {
+        sendSaasHtmlEmailWithAttachments(toEmail, null, null, subject, plainText, html, attachments);
+    }
+
+    public void sendSaasHtmlEmailWithAttachments(String toEmail, String cc, String bcc,
+                                                  String subject, String plainText, String html,
+                                                  List<MailAttachment> attachments) throws Exception {
+        requireZohoConfiguration();
         if (fromEmail == null || fromEmail.isBlank()) throw new IllegalStateException("SMTP sender address is not configured");
         MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        List<MailAttachment> files = attachments == null ? List.of() : attachments;
+        MimeMessageHelper helper = new MimeMessageHelper(message, !files.isEmpty(), "UTF-8");
+        helper.setFrom(fromEmail, companyName);
+        helper.setTo(toEmail);
+        if (cc != null && !cc.isBlank()) helper.setCc(jakarta.mail.internet.InternetAddress.parse(cc, true));
+        if (bcc != null && !bcc.isBlank()) helper.setBcc(jakarta.mail.internet.InternetAddress.parse(bcc, true));
+        helper.setSubject(subject);
+        helper.setText(plainText, html);
+        for (MailAttachment file : files)
+            helper.addAttachment(file.fileName(), new org.springframework.core.io.ByteArrayResource(file.content()), file.contentType());
+        mailSender.send(message);
+    }
+
+    public record MailAttachment(String fileName, String contentType, byte[] content) {}
+
+    /** Sends a platform notification through the configured SamayaHR Zoho mailbox. */
+    public void sendBusinessTextEmail(String toEmail, String subject, String text) throws Exception {
+        requireZohoConfiguration();
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
         helper.setFrom(fromEmail, companyName);
         helper.setTo(toEmail);
         helper.setSubject(subject);
-        helper.setText(plainText, html);
+        helper.setText(text, false);
         mailSender.send(message);
+    }
+
+    private void requireZohoConfiguration() {
+        if (zohoHost == null || zohoHost.isBlank() || zohoPort <= 0
+                || fromEmail == null || fromEmail.isBlank()
+                || zohoPassword == null || zohoPassword.isBlank()) {
+            throw new IllegalStateException("Zoho business email is not configured. Set ZOHO_SMTP_HOST, ZOHO_SMTP_PORT, ZOHO_EMAIL_USERNAME, and ZOHO_EMAIL_PASSWORD.");
+        }
     }
 
     // ── Demo emails ────────────────────────────────────────────────────────────
@@ -95,7 +153,7 @@ public class EmailService {
                     new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromEmail);
             helper.setTo(toEmail);
-            helper.setSubject("Reset your " + companyName + " password");
+            helper.setSubject("Reset Your " + companyName + " password");
 
             String resetLink = appBaseUrl + "/reset-password?token=" + token;
 
@@ -104,13 +162,13 @@ public class EmailService {
                             margin:auto;border:1px solid #e0e0e0;
                             border-radius:8px;overflow:hidden;">
                   <div style="background:#1a237e;padding:24px;text-align:center;">
-                    <h2 style="color:#fff;margin:0;">Password Reset Request</h2>
+                    <h2 style="color:#fff;margin:0;"> Password Reset Request </h2>
                   </div>
                   <div style="padding:32px;">
-                    <p>Hi <strong>%s</strong>,</p>
+                    <p> Hi <strong> %S </strong> , </p>
                     <p>You requested a password reset. Click the button below
                        to set a new password.
-                       This link expires in <strong>1 hour</strong>.</p>
+                       This link expires in <strong> 1 Hour </strong> . </p>
                     <div style="text-align:center;margin:32px 0;">
                       <a href="%s"
                          style="background:#1a237e;color:#fff;padding:14px 32px;
@@ -121,7 +179,7 @@ public class EmailService {
                     </div>
                     <p style="color:#666;font-size:13px;">
                       Or copy this link into your browser:<br>
-                      <a href="%s" style="color:#1a237e;word-break:break-all;">%s</a>
+                      <a href="%s" style="color:#1a237e;word-break:break-all;"> %S </a>
                     </p>
                     <p style="color:#e53935;font-size:13px;">
                       If you did not request this, ignore this email.
@@ -154,7 +212,7 @@ public class EmailService {
                     new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromEmail);
             helper.setTo(toEmail);
-            helper.setSubject("Verify your " + companyName + " account");
+            helper.setSubject("Verify Your " + companyName + " account");
 
             String verifyLink = appApiBaseUrl + "/api/auth/verify-email?token=" + token;
 
@@ -163,11 +221,11 @@ public class EmailService {
                             margin:auto;border:1px solid #e0e0e0;
                             border-radius:8px;overflow:hidden;">
                   <div style="background:#1a237e;padding:24px;text-align:center;">
-                    <h2 style="color:#fff;margin:0;">Verify Your Email</h2>
+                    <h2 style="color:#fff;margin:0;"> Verify Your Email </h2>
                   </div>
                   <div style="padding:32px;">
-                    <p>Hi <strong>%s</strong>,</p>
-                    <p>Welcome to <strong>%s</strong>! Please verify your
+                    <p> Hi <strong> %S </strong> , </p>
+                    <p> Welcome To <strong> %S </strong>! Please verify your
                        email address to activate your account.</p>
                     <div style="text-align:center;margin:32px 0;">
                       <a href="%s"
@@ -179,7 +237,7 @@ public class EmailService {
                     </div>
                     <p style="color:#666;font-size:13px;">
                       Or copy this link into your browser:<br>
-                      <a href="%s" style="color:#2e7d32;word-break:break-all;">%s</a>
+                      <a href="%s" style="color:#2e7d32;word-break:break-all;"> %S </a>
                     </p>
                     <p style="color:#666;font-size:13px;">
                       If you did not create this account, ignore this email.
@@ -224,28 +282,28 @@ public class EmailService {
                             margin:auto;border:1px solid #e0e0e0;
                             border-radius:8px;overflow:hidden;">
                   <div style="background:#1a237e;padding:24px;text-align:center;">
-                    <h2 style="color:#fff;margin:0;">Welcome to %s!</h2>
+                    <h2 style="color:#fff;margin:0;"> Welcome To %S! </h2>
                   </div>
                   <div style="padding:32px;">
-                    <p>Hi <strong>%s</strong>,</p>
+                    <p> Hi <strong> %S </strong> , </p>
                     <p>Your employee account has been created.
                        Here are your login credentials:</p>
                     <div style="background:#f5f5f5;border-radius:6px;
                                 padding:16px;margin:24px 0;">
                       <p style="margin:0 0 8px;">
-                        <strong>Login Email:</strong> %s
+                        <strong> Login Email: </strong> %s
                       </p>
                       <p style="margin:0;">
-                        <strong>Password:</strong>
+                        <strong> Password: </strong>
                         <span style="font-family:monospace;background:#fff;
                                      padding:4px 8px;border-radius:4px;
-                                     border:1px solid #ddd;">%s</span>
+                                     border:1px solid #ddd;"> %S </span>
                       </p>
                     </div>
                     <p style="color:#e53935;font-size:13px;">
                       Please change your password after your first login.
                     </p>
-                    <p>Once logged in, please complete your onboarding profile.</p>
+                    <p> Once Logged In, Please Complete Your Onboarding Profile. </p>
                   </div>
                   <div style="background:#f5f5f5;padding:16px;text-align:center;
                               font-size:12px;color:#999;">
@@ -306,11 +364,11 @@ public class EmailService {
                   <!-- Body -->
                   <div style="padding:32px 28px;background:#fff;">
                     <p style="font-size:15px;color:#1a1a2e;margin:0 0 8px;">
-                      Hi <strong>%s</strong>,
+                      Hi <strong> %S </strong>,
                     </p>
                     <p style="font-size:13px;color:#555;line-height:1.6;margin:0 0 24px;">
                       Your HR administrator has set up your account on
-                      <strong>%s</strong>. Use the credentials below to log in
+                      <strong> %S </strong>. Use the credentials below to log in
                       for the first time.
                     </p>
 
@@ -358,7 +416,7 @@ public class EmailService {
                       </p>
                       <p style="margin:6px 0 0;font-size:12px;color:#8d6e63;line-height:1.5;">
                         You can change your password after logging in from your dashboard.
-                        Your <strong>email address cannot be changed</strong> —
+                        Your <strong> Email Address Cannot Be Changed </strong> —
                         it is your permanent username.
                       </p>
                     </div>
@@ -372,10 +430,10 @@ public class EmailService {
                       <ul style="margin:6px 0 0;padding-left:18px;
                                  font-size:12px;color:#388e3c;line-height:1.8;">
                         <li>You may change your password a maximum of
-                            <strong>2 times per month</strong>.</li>
-                        <li>Your <strong>email address (username)</strong>
+                            <strong> 2 Times Per Month </strong> . </li>
+                        <li> Your <strong> Email Address (Username) </strong>
                             cannot be changed.</li>
-                        <li>Choose a strong password (minimum 8 characters).</li>
+                        <li> Choose A Strong Password (Minimum 8 Characters). </li>
                       </ul>
                     </div>
 
@@ -389,7 +447,7 @@ public class EmailService {
                   <div style="background:#f5f5f5;padding:16px 24px;
                               text-align:center;font-size:11px;color:#9e9e9e;
                               border-top:1px solid #e0e0e0;">
-                    This is an automated message from <strong>%s</strong>.<br>
+                    This is an automated message from <strong> %S </strong> . <br>
                     Please do not reply to this email.
                   </div>
                 </div>
@@ -432,17 +490,17 @@ public class EmailService {
                   <div style="background:linear-gradient(135deg,#FF6B35,#FF8C5A);
                               padding:32px 28px;text-align:center;">
                     <h1 style="color:#fff;margin:0;font-size:26px;font-weight:800;
-                                letter-spacing:-0.5px;">SamayaHR</h1>
+                                letter-spacing:-0.5px;"> SamayaHR </h1>
                     <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">
                       Your platform access is ready
                     </p>
                   </div>
                   <div style="padding:36px 32px;">
                     <p style="font-size:15px;color:#1e293b;margin:0 0 8px;">
-                      Hi <strong>%s</strong>,
+                      Hi <strong> %S </strong>,
                     </p>
                     <p style="font-size:14px;color:#475569;margin:0 0 28px;">
-                      Your SamayaHR account for <strong>%s</strong> has been set up.
+                      Your SamayaHR account for <strong> %S </strong> has been set up.
                       Use the details below to access your HR dashboard.
                     </p>
 
@@ -455,21 +513,21 @@ public class EmailService {
                       <table style="width:100%;border-collapse:collapse;">
                         <tr>
                           <td style="padding:8px 0;font-size:13px;color:#64748b;
-                                     font-weight:600;width:130px;">Company</td>
+                                     font-weight:600;width:130px;"> Company </td>
                           <td style="padding:8px 0;font-size:13px;color:#1e293b;
-                                     font-weight:700;">%s</td>
+                                     font-weight:700;"> %S </td>
                         </tr>
                         <tr style="border-top:1px solid #f1f5f9;">
                           <td style="padding:8px 0;font-size:13px;color:#64748b;
-                                     font-weight:600;">Email</td>
+                                     font-weight:600;"> Email </td>
                           <td style="padding:8px 0;font-size:13px;color:#1e293b;
-                                     font-weight:700;">%s</td>
+                                     font-weight:700;"> %S </td>
                         </tr>
                         <tr style="border-top:1px solid #f1f5f9;">
                           <td style="padding:8px 0;font-size:13px;color:#64748b;
-                                     font-weight:600;">Tenant Code</td>
+                                     font-weight:600;"> Tenant Code </td>
                           <td style="padding:8px 0;font-size:13px;color:#FF6B35;
-                                     font-weight:800;font-family:monospace;letter-spacing:1px;">%s</td>
+                                     font-weight:800;font-family:monospace;letter-spacing:1px;"> %S </td>
                         </tr>
                       </table>
                     </div>
@@ -535,11 +593,11 @@ public class EmailService {
                             margin:auto;border:1px solid #e0e0e0;
                             border-radius:8px;overflow:hidden;">
                   <div style="background:#1a237e;padding:24px;text-align:center;">
-                    <h2 style="color:#fff;margin:0;">Salary Slip — %s</h2>
+                    <h2 style="color:#fff;margin:0;"> Salary Slip — %S </h2>
                   </div>
                   <div style="padding:32px;">
-                    <p>Hi <strong>%s</strong>,</p>
-                    <p>Your salary slip for <strong>%s</strong> is ready.
+                    <p> Hi <strong> %S </strong> , </p>
+                    <p> Your Salary Slip For <strong> %S </strong> is ready.
                        Click below to download it.</p>
                     <div style="text-align:center;margin:32px 0;">
                       <a href="%s"
@@ -607,8 +665,8 @@ public class EmailService {
             <body>
               <div class="container">
                 <div class="header">
-                  <h1>New Demo Request Received</h1>
-                  <p style="margin:10px 0 0 0;opacity:0.9;">%s</p>
+                  <h1> New Demo Request Received </h1>
+                  <p style="margin:10px 0 0 0;opacity:0.9;"> %S </p>
                 </div>
                 <div class="content">
                   <p style="font-size:16px;color:#374151;margin-bottom:20px;">
@@ -616,44 +674,44 @@ public class EmailService {
                   </p>
                   <div class="info-box">
                     <div class="info-row">
-                      <span class="label">Request ID:</span>
-                      <span class="value">#%d</span>
+                      <span class="label"> Request ID: </span>
+                      <span class="value"> #%D </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Full Name:</span>
-                      <span class="value">%s</span>
+                      <span class="label"> Full Name: </span>
+                      <span class="value"> %S </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Company:</span>
-                      <span class="value">%s</span>
+                      <span class="label"> Company: </span>
+                      <span class="value"> %S </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Email:</span>
-                      <span class="value">%s</span>
+                      <span class="label"> Email: </span>
+                      <span class="value"> %S </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Phone:</span>
-                      <span class="value">%s</span>
+                      <span class="label"> Phone: </span>
+                      <span class="value"> %S </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Designation:</span>
-                      <span class="value">%s</span>
+                      <span class="label"> Designation: </span>
+                      <span class="value"> %S </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Requested On:</span>
-                      <span class="value">%s</span>
+                      <span class="label"> Requested On: </span>
+                      <span class="value"> %S </span>
                     </div>
                     <div class="info-row">
-                      <span class="label">Status:</span>
+                      <span class="label"> Status: </span>
                       <span class="value">
-                        <span class="status-badge">%s</span>
+                        <span class="status-badge"> %S </span>
                       </span>
                     </div>
                   </div>
                 </div>
                 <div class="footer">
-                  <p>Automated notification from %s</p>
-                  <p>&copy; 2026 %s. All rights reserved.</p>
+                  <p> Automated Notification From %S </p>
+                  <p> &Copy; 2026 %S. All Rights Reserved. </p>
                 </div>
               </div>
             </body>
@@ -695,27 +753,27 @@ public class EmailService {
             <body>
               <div class="container">
                 <div class="header">
-                  <h1>Demo Request Confirmed</h1>
+                  <h1> Demo Request Confirmed </h1>
                 </div>
                 <div class="content">
-                  <p>Hi <strong>%s</strong>,</p>
+                  <p> Hi <strong> %S </strong> , </p>
                   <p>Thank you for your interest in %s!
                      We have received your demo request.</p>
                   <div class="highlight-box">
-                    <h3 style="color:#667eea;margin-top:0;">What's Next?</h3>
+                    <h3 style="color:#667eea;margin-top:0;"> What's Next? </h3>
                     <p>Our team will review your request and reach out within
-                       <strong>24-48 hours</strong> to schedule a demo.</p>
+                       <strong> 24-48 Hours </strong> To Schedule A Demo. </p>
                   </div>
-                  <p><strong>Your Request Details:</strong></p>
+                  <p><strong> Your Request Details: </strong></p>
                   <ul style="background:white;padding:20px 40px;border-radius:5px;">
-                    <li>Company: %s</li>
-                    <li>Email: %s</li>
-                    <li>Phone: %s</li>
+                    <li> Company: %S </li>
+                    <li> Email: %S </li>
+                    <li> Phone: %S </li>
                   </ul>
-                  <p>Best regards,<br><strong>%s Team</strong></p>
+                  <p> Best Regards, <br><strong> %S Team </strong></p>
                 </div>
                 <div class="footer">
-                  <p>&copy; 2026 %s. All rights reserved.</p>
+                  <p> &Copy; 2026 %S. All Rights Reserved. </p>
                 </div>
               </div>
             </body>

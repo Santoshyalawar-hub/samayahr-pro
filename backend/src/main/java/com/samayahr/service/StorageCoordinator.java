@@ -39,11 +39,16 @@ public class StorageCoordinator {
     }
 
     public void deleteAfterCommit(String publicId, String resourceType) {
+        deleteAfterCommit(publicId, resourceType, "upload");
+    }
+
+    public void deleteAfterCommit(String publicId, String resourceType, String accessType) {
         if (publicId == null || publicId.isBlank()) return;
         Runnable cleanup = () -> {
             try {
-                Map<String, Object> result = "raw".equals(resourceType)
-                        ? cloudinary.deleteRaw(publicId) : cloudinary.deleteImage(publicId);
+                Map<String, Object> result = "authenticated".equals(accessType)
+                        ? cloudinary.deleteAuthenticated(publicId, resourceType)
+                        : "raw".equals(resourceType) ? cloudinary.deleteRaw(publicId) : cloudinary.deleteImage(publicId);
                 if (!"ok".equals(result.get("result")) && !"not found".equals(result.get("result"))) {
                     org.slf4j.LoggerFactory.getLogger(StorageCoordinator.class)
                             .warn("Cloudinary cleanup did not complete for a replaced asset");

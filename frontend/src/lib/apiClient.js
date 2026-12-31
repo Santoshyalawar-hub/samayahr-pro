@@ -115,7 +115,7 @@ api.interceptors.response.use(
       [
         "token", "role", "userRole", "userId",
         "employeeName", "employeeId",
-        "tenantCode", "companyId", "companyName",
+        "tenantCode", "companyId", "companyName", "companyLogoUrl", "companyBrandTenantCode",
       ].forEach((k) => localStorage.removeItem(k));
       ["token", "role", "userRole", "userId", "tenantCode", "companyId"]
         .forEach((k) => sessionStorage.removeItem(k));

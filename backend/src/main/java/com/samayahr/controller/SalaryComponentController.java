@@ -55,7 +55,7 @@ public class SalaryComponentController {
             List<EmployeeSalaryComponent> list =
                     componentRepo.findByEmployeeIdAndTenantCodeOrderByDisplayOrderAscIdAsc(
                             employeeId, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Components fetched", list));
+            return ResponseEntity.ok(ApiResponse.success("Components Fetched", list));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -71,7 +71,7 @@ public class SalaryComponentController {
             List<EmployeeSalaryComponent> list =
                     componentRepo.findByEmployeeIdAndTenantCodeAndIsActiveTrueOrderByDisplayOrderAscIdAsc(
                             employeeId, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Active components fetched", list));
+            return ResponseEntity.ok(ApiResponse.success("Active Components Fetched", list));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -150,7 +150,7 @@ public class SalaryComponentController {
             if (!revisions.isEmpty()) {
                 revisionRepo.saveAll(revisions);
             }
-            return ResponseEntity.ok(ApiResponse.success("Components saved", result));
+            return ResponseEntity.ok(ApiResponse.success("Components Saved", result));
         } catch (Exception e) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -228,7 +228,7 @@ public class SalaryComponentController {
                 revisionRepo.save(rev);
             }
 
-            return ResponseEntity.ok(ApiResponse.success("Amount updated", saved));
+            return ResponseEntity.ok(ApiResponse.success("Amount Updated", saved));
         } catch (Exception e) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -248,7 +248,7 @@ public class SalaryComponentController {
                             employeeId, tenantCode, componentKey)
                     : revisionRepo.findByEmployeeIdAndTenantCodeOrderByEffectiveDateDescCreatedAtDesc(
                             employeeId, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Revision history fetched", list));
+            return ResponseEntity.ok(ApiResponse.success("Revision History Fetched", list));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

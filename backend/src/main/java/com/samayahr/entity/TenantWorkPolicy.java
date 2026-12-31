@@ -42,6 +42,9 @@ public class TenantWorkPolicy {
     @Column(name = "default_geofence_radius_meters", nullable = false)
     private Integer defaultGeofenceRadiusMeters = 100;
 
+    @Column(name = "geofence_enabled", nullable = false)
+    private boolean geofenceEnabled = false;
+
     @Column(name = "time_zone", nullable = false, length = 80)
     private String timeZone = "Asia/Kolkata";
 

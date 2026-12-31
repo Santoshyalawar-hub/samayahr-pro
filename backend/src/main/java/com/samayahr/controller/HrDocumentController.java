@@ -13,6 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.core.io.ByteArrayResource;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +27,25 @@ public class HrDocumentController {
 
     @Autowired private HrDocumentService hrDocumentService;
     @Autowired private UserService       userService;
+
+    @GetMapping("/{docId}/file")
+    public ResponseEntity<ByteArrayResource> downloadHrDocumentFile(@PathVariable Long docId,
+            @RequestParam(defaultValue = "original") String kind,
+            @RequestParam(defaultValue = "false") boolean download) {
+        try {
+            HrDocumentService.HrDocumentFile file = hrDocumentService.getFileForCurrentUser(docId, kind);
+            String safeName = file.fileName().replaceAll("[\\r\\n\\\"]", "_");
+            MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+            try { mediaType = MediaType.parseMediaType(file.fileType()); } catch (IllegalArgumentException ignored) { }
+            return ResponseEntity.ok().contentType(mediaType)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, (download ? "attachment" : "inline") + "; filename=\"" + safeName + "\"")
+                    .contentLength(file.bytes().length).body(new ByteArrayResource(file.bytes()));
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
 
     // ════════════════════════════════════════════════════════════
     //  ADMIN ENDPOINTS — unchanged
@@ -48,11 +70,11 @@ public class HrDocumentController {
                     admin.getId(), tenantCode, companyId, employeeId,
                     docType, title, notes, requiresSignature, signByDate, file);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("HR document uploaded successfully",
+                    .body(ApiResponse.success("HR Document Uploaded Successfully",
                             Map.of("id", doc.getId(), "title", doc.getTitle(),
                                    "status", doc.getStatus().name(), "fileUrl", doc.getOriginalFileUrl())));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Upload failed: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(ApiResponse.error("Upload Failed: " + e.getMessage()));
         }
     }
 
@@ -64,7 +86,7 @@ public class HrDocumentController {
         try {
             validateAdminScope(userService.getCurrentUser(), tenantCode, companyId);
             if (companyId == null)
-                return ResponseEntity.badRequest().body(ApiResponse.error("X-Company-Id header required"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("X-Company-Id Header Required"));
             List<Map<String, Object>> result = hrDocumentService.getHrDocsGroupedByEmployee(tenantCode, companyId);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
@@ -82,7 +104,7 @@ public class HrDocumentController {
             validateAdminScope(userService.getCurrentUser(), tenantCode, companyId);
             List<Map<String, Object>> docs = hrDocumentService.getHrDocsForEmployee(
                     employeeId, tenantCode, companyId != null ? companyId : 0L);
-            return ResponseEntity.ok(ApiResponse.success("HR docs fetched", docs));
+            return ResponseEntity.ok(ApiResponse.success("HR Docs Fetched", docs));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -95,7 +117,7 @@ public class HrDocumentController {
             @RequestHeader("X-Tenant-Code") String tenantCode) {
         try {
             hrDocumentService.adminDeleteHrDocument(docId, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("HR document deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("HR Document Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -120,7 +142,7 @@ public class HrDocumentController {
         try {
             User me = userService.getCurrentUser();
             List<Map<String, Object>> docs = hrDocumentService.getMyHrDocuments(me.getId(), tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("HR documents fetched", docs));
+            return ResponseEntity.ok(ApiResponse.success("HR Documents Fetched", docs));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -132,7 +154,7 @@ public class HrDocumentController {
         try {
             User me    = userService.getCurrentUser();
             long count = hrDocumentService.countMyPendingSignatures(me.getId(), tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Pending count", Map.of("pendingCount", count)));
+            return ResponseEntity.ok(ApiResponse.success("Pending Count", Map.of("pendingCount", count)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -180,7 +202,7 @@ public class HrDocumentController {
             System.out.println("[HrDocumentController] Document signed successfully. "
                 + "New status=" + signed.getStatus().name());
 
-            return ResponseEntity.ok(ApiResponse.success("Document signed successfully",
+            return ResponseEntity.ok(ApiResponse.success("Document Signed Successfully",
                     Map.of(
                         "id",         signed.getId(),
                         "status",     signed.getStatus().name(),
@@ -198,7 +220,7 @@ public class HrDocumentController {
 
             // Return proper ApiResponse instead of Spring's generic 500 page
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error("Signing failed: " + e.getMessage()));
+                    .body(ApiResponse.error("Signing Failed: " + e.getMessage()));
         }
     }
 
@@ -209,7 +231,7 @@ public class HrDocumentController {
         try {
             User me = userService.getCurrentUser();
             hrDocumentService.acknowledgeDocument(docId, me.getId(), tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Document acknowledged", null));
+            return ResponseEntity.ok(ApiResponse.success("Document Acknowledged", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

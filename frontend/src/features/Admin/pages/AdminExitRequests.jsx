@@ -83,7 +83,7 @@ export default function AdminExitRequests() {
   };
 
   const reject = async () => {
-    if (!rejectModal.reason.trim()) { alert("Please enter a rejection reason."); return; }
+    if (!rejectModal.reason.trim()) { alert("Please Enter A Rejection Reason."); return; }
     setActionBusy(true);
     try {
       await api.patch(`/api/employee/exit-requests/${rejectModal.id}/reject`, {
@@ -124,7 +124,7 @@ export default function AdminExitRequests() {
             { label:"Rejected",  val:stats.rejected,  color:"#DC2626" },
           ].map(s => (
             <div key={s.label} style={{background:"#fff",border:`1.5px solid ${T.border}`,borderRadius:14,padding:"14px 16px"}}>
-              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07em",marginBottom:4}}>{s.label}</p>
+              <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",marginBottom:4}}>{s.label}</p>
               <p className="fd" style={{fontSize:22,fontWeight:900,color:s.color,margin:0}}>{s.val}</p>
             </div>
           ))}
@@ -138,9 +138,9 @@ export default function AdminExitRequests() {
               <button key={f} onClick={() => setFilter(f)}
                 style={{padding:"5px 12px",borderRadius:8,
                   border:`1.5px solid ${filterStatus===f ? T.coral : T.border}`,
-                  background: filterStatus===f ? "rgba(255,107,53,.08)" : "#fff",
+                  background: filterStatus===f ? "Rgba(255,107,53,.08)" : "#fff",
                   color: filterStatus===f ? T.coral : "#64748b",
-                  fontSize:10,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all .15s"}}>
+                  fontSize:10,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif",transition:"All .15S"}}>
                 {cfg ? cfg.label : "All"}
               </button>
             );
@@ -158,16 +158,16 @@ export default function AdminExitRequests() {
           </div>
 
           {/* Col headers */}
-          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1.5fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#FAFBFF"}}>
+          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1.5fr",gap:12,padding:"10px 18px",borderBottom:`1.5px solid ${T.border}`,background:"#fafbff"}}>
             {["Employee","Exit Type","Last Day","Status","Actions"].map(h => (
-              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em",margin:0}}>{h}</p>
+              <p key={h} style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07Em",margin:0}}>{h}</p>
             ))}
           </div>
 
           {loading ? (
             <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>Loading…</p></div>
           ) : filtered.length === 0 ? (
-            <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>No exit requests found.</p></div>
+            <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>No Exit Requests Found.</p></div>
           ) : (
             filtered.map(item => {
               const cfg = STATUS_CFG[item.status] || STATUS_CFG.PENDING;
@@ -187,20 +187,20 @@ export default function AdminExitRequests() {
                   </span>
                   <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
                     <button className="aex-btn" onClick={() => setSelected(item)}
-                      style={{background:"rgba(13,31,45,.06)",color:T.navy}}>
+                      style={{background:"Rgba(13,31,45,.06)",color:T.navy}}>
                       <Eye size={10}/> View
                     </button>
                     {nextLabel && (
                       <button className="aex-btn" disabled={actionBusy}
                         onClick={() => setApproveModal({ open:true, id:item.id, comments:"" })}
-                        style={{background:"rgba(0,194,168,.1)",color:"#0D7A6A"}}>
+                        style={{background:"Rgba(0,194,168,.1)",color:"#0d7a6a"}}>
                         <CheckCircle size={10}/> {nextLabel}
                       </button>
                     )}
                     {canReject && (
                       <button className="aex-btn" disabled={actionBusy}
                         onClick={() => setRejectModal({ open:true, id:item.id, reason:"" })}
-                        style={{background:"rgba(239,68,68,.08)",color:"#991B1B"}}>
+                        style={{background:"Rgba(239,68,68,.08)",color:"#991b1b"}}>
                         <XCircle size={10}/> Reject
                       </button>
                     )}
@@ -214,9 +214,9 @@ export default function AdminExitRequests() {
 
       {/* Detail Modal */}
       {selected && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
+        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
           onClick={() => setSelected(null)}>
-          <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:520,maxHeight:"85vh",overflowY:"auto"}}
+          <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:520,maxHeight:"85Vh",overflowY:"auto"}}
             onClick={e => e.stopPropagation()}>
             <p className="fd" style={{fontSize:16,fontWeight:900,color:T.navy,marginBottom:18}}>Exit Request Details</p>
             {[
@@ -228,8 +228,8 @@ export default function AdminExitRequests() {
               ["Last Working Day", fmtDate(selected.lastWorkingDay)],
               ["Applied On", fmtDateTime(selected.appliedOn)],
               ["Status", STATUS_CFG[selected.status]?.label || selected.status],
-              ["TL Reviewed At", fmtDateTime(selected.teamLeaderReviewedAt)],
-              ["TL Comments", selected.teamLeaderComments || "—"],
+              ["Tl Reviewed At", fmtDateTime(selected.teamLeaderReviewedAt)],
+              ["Tl Comments", selected.teamLeaderComments || "—"],
               ["HR Reviewed At", fmtDateTime(selected.hrReviewedAt)],
               ["HR Comments", selected.hrComments || "—"],
               ["Rejection Reason", selected.rejectionReason || "—"],
@@ -237,18 +237,18 @@ export default function AdminExitRequests() {
               ["Completed At", fmtDateTime(selected.completedAt)],
             ].map(([label, val]) => (
               <div key={label} style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",padding:"8px 0",borderBottom:`1px solid ${T.border}`}}>
-                <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06em",margin:0,flexShrink:0}}>{label}</p>
+                <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06Em",margin:0,flexShrink:0}}>{label}</p>
                 <p style={{fontSize:12,fontWeight:700,color:T.navy,margin:0,textAlign:"right",maxWidth:"60%",wordBreak:"break-word"}}>{String(val ?? "—")}</p>
               </div>
             ))}
             {selected.comments && (
-              <div style={{marginTop:14,padding:14,background:"#FAFBFF",borderRadius:10,border:`1.5px solid ${T.border}`}}>
-                <p style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06em",marginBottom:6}}>Additional Comments</p>
+              <div style={{marginTop:14,padding:14,background:"#fafbff",borderRadius:10,border:`1.5px solid ${T.border}`}}>
+                <p style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06Em",marginBottom:6}}>Additional Comments</p>
                 <p style={{fontSize:12,color:"#475569",lineHeight:1.7,margin:0}}>{selected.comments}</p>
               </div>
             )}
             <button onClick={() => setSelected(null)}
-              style={{marginTop:18,width:"100%",padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+              style={{marginTop:18,width:"100%",padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif"}}>
               Close
             </button>
           </div>
@@ -257,24 +257,24 @@ export default function AdminExitRequests() {
 
       {/* Approve Modal */}
       {approveModal.open && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
+        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
           onClick={() => setApproveModal({ open:false, id:null, comments:"" })}>
           <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:400}}
             onClick={e => e.stopPropagation()}>
             <p className="fd" style={{fontSize:15,fontWeight:900,color:T.navy,marginBottom:14}}>Approve Exit Request</p>
-            <label style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".07em",display:"block",marginBottom:6}}>
+            <label style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".07Em",display:"block",marginBottom:6}}>
               Comments (optional)
             </label>
             <textarea value={approveModal.comments} onChange={e => setApproveModal(p => ({...p,comments:e.target.value}))}
-              rows={3} placeholder="Add any comments…"
-              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 13px",fontSize:13,fontFamily:"'DM Sans',sans-serif",color:T.navy,resize:"vertical",boxSizing:"border-box",outline:"none"}}/>
+              rows={3} placeholder="Add Any Comments…"
+              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 13px",fontSize:13,fontFamily:"'Dm Sans',Sans-Serif",color:T.navy,resize:"vertical",boxSizing:"border-box",outline:"none"}}/>
             <div style={{display:"flex",gap:10,marginTop:16}}>
               <button onClick={() => setApproveModal({ open:false, id:null, comments:"" })}
-                style={{flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+                style={{flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif"}}>
                 Cancel
               </button>
               <button onClick={approve} disabled={actionBusy}
-                style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:`linear-gradient(135deg,${T.teal},#00a896)`,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",opacity:actionBusy?.5:1}}>
+                style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:`linear-gradient(135deg,${T.teal},#00a896)`,color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif",opacity:actionBusy?.5:1}}>
                 Confirm Approve
               </button>
             </div>
@@ -284,24 +284,24 @@ export default function AdminExitRequests() {
 
       {/* Reject Modal */}
       {rejectModal.open && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
+        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.45)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}
           onClick={() => setRejectModal({ open:false, id:null, reason:"" })}>
           <div style={{background:"#fff",borderRadius:18,padding:28,width:"100%",maxWidth:400}}
             onClick={e => e.stopPropagation()}>
             <p className="fd" style={{fontSize:15,fontWeight:900,color:T.navy,marginBottom:14}}>Reject Exit Request</p>
-            <label style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".07em",display:"block",marginBottom:6}}>
+            <label style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:".07Em",display:"block",marginBottom:6}}>
               Rejection Reason *
             </label>
             <textarea value={rejectModal.reason} onChange={e => setRejectModal(p => ({...p,reason:e.target.value}))}
-              rows={3} placeholder="Enter reason for rejection…"
-              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 13px",fontSize:13,fontFamily:"'DM Sans',sans-serif",color:T.navy,resize:"vertical",boxSizing:"border-box",outline:"none"}}/>
+              rows={3} placeholder="Enter Reason For Rejection…"
+              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 13px",fontSize:13,fontFamily:"'Dm Sans',Sans-Serif",color:T.navy,resize:"vertical",boxSizing:"border-box",outline:"none"}}/>
             <div style={{display:"flex",gap:10,marginTop:16}}>
               <button onClick={() => setRejectModal({ open:false, id:null, reason:"" })}
-                style={{flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
+                style={{flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif"}}>
                 Cancel
               </button>
               <button onClick={reject} disabled={actionBusy}
-                style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#EF4444,#DC2626)",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",opacity:actionBusy?.5:1}}>
+                style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:"Linear-Gradient(135Deg,#Ef4444,#Dc2626)",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'Dm Sans',Sans-Serif",opacity:actionBusy?.5:1}}>
                 Reject
               </button>
             </div>

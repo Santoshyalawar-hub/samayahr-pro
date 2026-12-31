@@ -40,42 +40,42 @@ public class EmailManagementController {
 
     @GetMapping("/accounts")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> accounts() {
-        return ResponseEntity.ok(ApiResponse.success("Sender accounts fetched", email.listAccounts()));
+        return ResponseEntity.ok(ApiResponse.success("Sender Accounts Fetched", email.listAccounts()));
     }
 
     @PostMapping("/accounts/smtp")
     public ResponseEntity<ApiResponse<Map<String, Object>>> saveSmtp(@Valid @RequestBody SmtpConfig request) {
-        return ResponseEntity.ok(ApiResponse.success("SMTP sender saved. Verify the connection before sending.", email.saveSmtp(request)));
+        return ResponseEntity.ok(ApiResponse.success("Smtp Sender Saved. Verify The Connection Before Sending.", email.saveSmtp(request)));
     }
 
     @PostMapping("/accounts/smtp/test")
     public ResponseEntity<ApiResponse<Map<String, Object>>> testSmtp(@Valid @RequestBody SmtpConfig request) {
-        return ResponseEntity.ok(ApiResponse.success("SMTP connection verified", email.testSmtp(request)));
+        return ResponseEntity.ok(ApiResponse.success("Smtp Connection Verified", email.testSmtp(request)));
     }
 
     @PostMapping("/accounts/{id}/verify")
     public ResponseEntity<ApiResponse<Map<String, Object>>> verify(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success("Sender verified", email.verifyAccount(id)));
+        return ResponseEntity.ok(ApiResponse.success("Sender Verified", email.verifyAccount(id)));
     }
 
     @PutMapping("/accounts/{id}/profile")
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateAccountProfile(@PathVariable Long id, @RequestBody AccountProfileInput request) {
-        return ResponseEntity.ok(ApiResponse.success("Sender profile updated", email.updateAccountProfile(id, request)));
+        return ResponseEntity.ok(ApiResponse.success("Sender Profile Updated", email.updateAccountProfile(id, request)));
     }
 
     @PostMapping("/accounts/{id}/default")
     public ResponseEntity<ApiResponse<Map<String, Object>>> setDefault(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success("Default sender updated", email.setDefault(id)));
+        return ResponseEntity.ok(ApiResponse.success("Default Sender Updated", email.setDefault(id)));
     }
 
     @DeleteMapping("/accounts/{id}")
     public ResponseEntity<ApiResponse<Void>> disconnect(@PathVariable Long id) {
-        email.disconnect(id); return ResponseEntity.ok(ApiResponse.success("Sender disconnected", null));
+        email.disconnect(id); return ResponseEntity.ok(ApiResponse.success("Sender Disconnected", null));
     }
 
     @GetMapping("/oauth/google/start")
     public ResponseEntity<ApiResponse<Map<String, String>>> googleStart(@RequestParam(defaultValue = "Company Gmail") String displayName) {
-        return ResponseEntity.ok(ApiResponse.success("Continue to Google to authorize Gmail sending", Map.of("authorizationUrl", email.startGoogleOAuth(displayName))));
+        return ResponseEntity.ok(ApiResponse.success("Continue To Google To Authorize Gmail Sending", Map.of("authorizationUrl", email.startGoogleOAuth(displayName))));
     }
 
     @GetMapping("/oauth/google/callback")
@@ -88,59 +88,59 @@ public class EmailManagementController {
 
     @GetMapping("/templates")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> templates() {
-        return ResponseEntity.ok(ApiResponse.success("Email templates fetched", email.listTemplates()));
+        return ResponseEntity.ok(ApiResponse.success("Email Templates Fetched", email.listTemplates()));
     }
 
     @PostMapping("/templates")
     public ResponseEntity<ApiResponse<Map<String, Object>>> createTemplate(@Valid @RequestBody TemplateInput request) {
-        return ResponseEntity.ok(ApiResponse.success("Email template saved", email.saveTemplate(request, null)));
+        return ResponseEntity.ok(ApiResponse.success("Email Template Saved", email.saveTemplate(request, null)));
     }
 
     @PutMapping("/templates/{id}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateTemplate(@PathVariable Long id, @Valid @RequestBody TemplateInput request) {
-        return ResponseEntity.ok(ApiResponse.success("Email template updated", email.saveTemplate(request, id)));
+        return ResponseEntity.ok(ApiResponse.success("Email Template Updated", email.saveTemplate(request, id)));
     }
 
     @DeleteMapping("/templates/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteTemplate(@PathVariable Long id) {
-        email.deleteTemplate(id); return ResponseEntity.ok(ApiResponse.success("Email template deleted", null));
+        email.deleteTemplate(id); return ResponseEntity.ok(ApiResponse.success("Email Template Deleted", null));
     }
 
     @GetMapping("/permissions")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> permissions() {
-        return ResponseEntity.ok(ApiResponse.success("Email permissions fetched", email.rolePermissions()));
+        return ResponseEntity.ok(ApiResponse.success("Email Permissions Fetched", email.rolePermissions()));
     }
 
     @PutMapping("/permissions")
     public ResponseEntity<ApiResponse<Map<String, Object>>> savePermission(@Valid @RequestBody PermissionInput request) {
-        return ResponseEntity.ok(ApiResponse.success("Email permission updated", email.saveRolePermission(request)));
+        return ResponseEntity.ok(ApiResponse.success("Email Permission Updated", email.saveRolePermission(request)));
     }
 
     @GetMapping("/employees")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> employees() {
-        return ResponseEntity.ok(ApiResponse.success("Company employees fetched", email.listEmployees()));
+        return ResponseEntity.ok(ApiResponse.success("Company Employees Fetched", email.listEmployees()));
     }
 
     @GetMapping("/drafts")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> drafts() {
-        return ResponseEntity.ok(ApiResponse.success("Email drafts fetched", email.drafts()));
+        return ResponseEntity.ok(ApiResponse.success("Email Drafts Fetched", email.drafts()));
     }
 
     @PostMapping(value = "/drafts", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Map<String, Object>>> createDraft(@RequestPart("message") ComposeInput request,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
-        return ResponseEntity.ok(ApiResponse.success("Draft saved", email.saveDraft(request, files, null)));
+        return ResponseEntity.ok(ApiResponse.success("Draft Saved", email.saveDraft(request, files, null)));
     }
 
     @PutMapping(value = "/drafts/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateDraft(@PathVariable Long id, @RequestPart("message") ComposeInput request,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
-        return ResponseEntity.ok(ApiResponse.success("Draft updated", email.saveDraft(request, files, id)));
+        return ResponseEntity.ok(ApiResponse.success("Draft Updated", email.saveDraft(request, files, id)));
     }
 
     @DeleteMapping("/drafts/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteDraft(@PathVariable Long id) {
-        email.deleteDraft(id); return ResponseEntity.ok(ApiResponse.success("Draft deleted", null));
+        email.deleteDraft(id); return ResponseEntity.ok(ApiResponse.success("Draft Deleted", null));
     }
 
     @PostMapping(value = "/send", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -148,7 +148,7 @@ public class EmailManagementController {
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         Map<String, Object> result = email.send(request, files, null);
         String status = String.valueOf(result.get("status"));
-        return ResponseEntity.ok(ApiResponse.success("SENT".equals(status) ? "Email submitted to provider" : "Email could not be submitted", result));
+        return ResponseEntity.ok(ApiResponse.success("Sent".equals(status) ? "Email submitted to provider" : "Email could not be submitted", result));
     }
 
     @PostMapping(value = "/drafts/{id}/send", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -156,12 +156,12 @@ public class EmailManagementController {
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         Map<String, Object> result = email.send(request, files, id);
         String status = String.valueOf(result.get("status"));
-        return ResponseEntity.ok(ApiResponse.success("SENT".equals(status) ? "Email submitted to provider" : "Email could not be submitted", result));
+        return ResponseEntity.ok(ApiResponse.success("Sent".equals(status) ? "Email submitted to provider" : "Email could not be submitted", result));
     }
 
     @GetMapping("/history")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> history() {
-        return ResponseEntity.ok(ApiResponse.success("Email history fetched", email.history()));
+        return ResponseEntity.ok(ApiResponse.success("Email History Fetched", email.history()));
     }
 
     @GetMapping("/messages/{messageId}/attachments/{attachmentId}")
@@ -175,7 +175,7 @@ public class EmailManagementController {
     @DeleteMapping("/drafts/{messageId}/attachments/{attachmentId}")
     public ResponseEntity<ApiResponse<Void>> removeDraftAttachment(@PathVariable Long messageId, @PathVariable Long attachmentId) {
         email.removeDraftAttachment(messageId, attachmentId);
-        return ResponseEntity.ok(ApiResponse.success("Draft attachment removed", null));
+        return ResponseEntity.ok(ApiResponse.success("Draft Attachment Removed", null));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

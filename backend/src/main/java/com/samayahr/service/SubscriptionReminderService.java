@@ -81,6 +81,27 @@ public class SubscriptionReminderService {
         }
     }
 
+    @Transactional
+    public EmailCommunication retryById(Long id) {
+        EmailCommunication record = emailRecords.findById(id).orElseThrow(() -> new IllegalArgumentException("Email communication not found"));
+        if (!record.getEmailType().startsWith("SUBSCRIPTION_REMINDER_") || !"FAILED".equals(record.getStatus()))
+            throw new IllegalArgumentException("Only failed subscription reminders can be retried here");
+        if (record.getAttemptCount() >= 4) throw new IllegalArgumentException("Retry limit reached for this reminder");
+        Company company = companies.findById(record.getCompanyId()).orElseThrow(() -> new IllegalArgumentException("Subscription company not found"));
+        if (!Objects.equals(company.getTenantCode(), record.getTenantCode()) || !Objects.equals(company.getExpiryDate(), record.getExpiryCycleDate()))
+            throw new IllegalArgumentException("This reminder belongs to an older subscription expiry cycle");
+        long days;
+        try { days = Long.parseLong(record.getEmailType().substring("SUBSCRIPTION_REMINDER_".length())); }
+        catch (RuntimeException invalid) { throw new IllegalArgumentException("Unsupported subscription reminder type"); }
+        if (days != 1 && days != 2) throw new IllegalArgumentException("Unsupported subscription reminder type");
+        User recipient = users.findByEmailAndTenantCode(record.getRecipientEmail(), company.getTenantCode()).orElseThrow(() -> new IllegalArgumentException("Reminder recipient not found"));
+        if ((recipient.getRole() != User.Role.SUPER_ADMIN && recipient.getRole() != User.Role.COMPANY_ADMIN)
+                || recipient.getDeletedAt() != null || !Boolean.TRUE.equals(recipient.getIsActive()))
+            throw new IllegalArgumentException("Reminder recipient is not an active company administrator");
+        dispatch(company, recipient, days);
+        return emailRecords.findById(id).orElseThrow();
+    }
+
     private void send(Company company, User recipient, long days) {
         String subject = days == 1 ? "Urgent: Your SamayaHR Subscription Expires Tomorrow" : "Action Required: Your SamayaHR Subscription Expires in 2 Days";
         String idempotencyKey = "SUBSCRIPTION:" + company.getId() + ":" + company.getExpiryDate() + ":" + days;

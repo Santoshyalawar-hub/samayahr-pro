@@ -51,6 +51,11 @@ public class Document {
     @Column(name = "cloudinary_public_id", length = 500)
     private String cloudinaryPublicId;
 
+    @Column(name = "file_resource_type", length = 20)
+    private String fileResourceType;
+    @Column(name = "file_access_type", length = 20)
+    private String fileAccessType;
+
     // ── Signed document fields ────────────────────────────────────────────────
     // Cloudinary URL of the signed copy uploaded by the employee
     @Column(name = "signed_file_url", length = 1000)
@@ -59,6 +64,10 @@ public class Document {
     // Public ID on Cloudinary for the signed file (for deletion/replacement)
     @Column(name = "signed_file_public_id", length = 500)
     private String signedFilePublicId;
+    @Column(name = "signed_file_resource_type", length = 20)
+    private String signedFileResourceType;
+    @Column(name = "signed_file_access_type", length = 20)
+    private String signedFileAccessType;
 
     // Name of the person who signed this document
     @Column(name = "signer_name", length = 255)
@@ -99,6 +108,7 @@ public class Document {
     public Document() {}
 
     @Transient
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getFileUrl() { return this.filePath; }
 
     // ── Getters & Setters ─────────────────────────────────────────────────────
@@ -114,6 +124,7 @@ public class Document {
     public String getFileName() { return fileName; }
     public void setFileName(String fileName) { this.fileName = fileName; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getFilePath() { return filePath; }
     public void setFilePath(String filePath) { this.filePath = filePath; }
 
@@ -138,13 +149,28 @@ public class Document {
     public LocalDateTime getUploadedAt() { return uploadedAt; }
     public void setUploadedAt(LocalDateTime uploadedAt) { this.uploadedAt = uploadedAt; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getCloudinaryPublicId() { return cloudinaryPublicId; }
     public void setCloudinaryPublicId(String cloudinaryPublicId) { this.cloudinaryPublicId = cloudinaryPublicId; }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getFileResourceType() { return fileResourceType; }
+    public void setFileResourceType(String value) { this.fileResourceType = value; }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getFileAccessType() { return fileAccessType; }
+    public void setFileAccessType(String value) { this.fileAccessType = value; }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getSignedFileResourceType() { return signedFileResourceType; }
+    public void setSignedFileResourceType(String value) { this.signedFileResourceType = value; }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getSignedFileAccessType() { return signedFileAccessType; }
+    public void setSignedFileAccessType(String value) { this.signedFileAccessType = value; }
 
     // ── Signed fields getters & setters ───────────────────────────────────────
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getSignedFileUrl() { return signedFileUrl; }
     public void setSignedFileUrl(String signedFileUrl) { this.signedFileUrl = signedFileUrl; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public String getSignedFilePublicId() { return signedFilePublicId; }
     public void setSignedFilePublicId(String signedFilePublicId) { this.signedFilePublicId = signedFilePublicId; }
 

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
-  FileText, Activity, Building2, ShieldCheck, DollarSign,
+  FileText, Activity, Building2, ShieldCheck, DollarSign, X,
   Server, Package, Search, Download, RefreshCw, Loader2, AlertCircle,
 } from "lucide-react";
 import api from "@/lib/apiClient";
+import { CompanyCardSelector, useGlobalAdminCompany } from "../companyWorkspace.jsx";
 
 const S = {
   page: { fontFamily: "'Inter', system-ui, sans-serif", paddingBottom: 32 },
@@ -28,13 +29,12 @@ const Th = ({ ch }) => (
 );
 
 function exportCSV(logs) {
-  const rows = [["Event", "Tag", "Severity", "Actor", "Tenant", "Time"]];
+  const rows = [["Event", "Tag", "Severity", "Actor", "Time"]];
   logs.forEach(l => rows.push([
     `"${(l.message || l.eventType || "").replace(/"/g, '""')}"`,
     l.tag || "",
     l.severity || "info",
     l.actorName || "system",
-    l.tenantCode || "—",
     l.createdAt ? new Date(l.createdAt).toLocaleString() : l.timeAgo || "—",
   ]));
   const csv = rows.map(r => r.join(",")).join("\n");
@@ -48,44 +48,49 @@ function exportCSV(logs) {
 const ALL_TAGS = ["Company", "Auth", "Payment", "Subscription", "System", "Support", "Demo"];
 
 export default function SystemLogs() {
+  const { selectedCompany } = useGlobalAdminCompany();
   const [logs,      setLogs]      = useState([]);
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState("");
   const [search,    setSearch]    = useState("");
   const [tagFilter, setTagFilter] = useState("all");
+  const [severityFilter, setSeverityFilter] = useState("all");
+  const [selectedLog, setSelectedLog] = useState(null);
   const [page,      setPage]      = useState(0);
   const PAGE_SIZE = 25;
 
   const fetchLogs = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const res = await api.get("/api/global-admin/activity?limit=200");
+      const res = await api.get("/api/global-admin/activity", { params: { limit: 100, ...(selectedCompany ? { companyId: selectedCompany.id } : {}) } });
       const data = res.data;
       // API returns array directly or { data: [...] }
       const arr = Array.isArray(data) ? data : (data.data || []);
       setLogs(arr);
     } catch {
-      setError("Failed to load logs. Is the backend running?");
+      setError("Failed To Load Logs. Is The Backend Running?");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedCompany]);
 
   useEffect(() => { fetchLogs(); }, [fetchLogs]);
 
-  const filtered = logs.filter(l => {
+  const scopedLogs = logs;
+  const filtered = scopedLogs.filter(l => {
     const q = search.toLowerCase();
     const msg = (l.message || l.eventType || "").toLowerCase();
     const actor = (l.actorName || "").toLowerCase();
     const tag = (l.tag || "").toLowerCase();
     const matchSearch = !q || msg.includes(q) || actor.includes(q) || tag.includes(q);
     const matchTag = tagFilter === "all" || (l.tag || "").toLowerCase() === tagFilter.toLowerCase();
-    return matchSearch && matchTag;
+    const matchSeverity = severityFilter === "all" || (l.severity || "info").toLowerCase() === severityFilter;
+    return matchSearch && matchTag && matchSeverity;
   });
 
   const tagCounts = ALL_TAGS.reduce((acc, t) => ({
     ...acc,
-    [t]: logs.filter(l => (l.tag || "").toLowerCase() === t.toLowerCase()).length,
+    [t]: scopedLogs.filter(l => (l.tag || "").toLowerCase() === t.toLowerCase()).length,
   }), {});
 
   const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -117,6 +122,8 @@ export default function SystemLogs() {
         </div>
       </div>
 
+      <CompanyCardSelector title="Activity Log Scope" description="Filter platform activity to one company's tenant context." />
+
       {error && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", fontSize: 13, marginBottom: 14 }}>
           <AlertCircle size={15} /> {error}
@@ -127,10 +134,10 @@ export default function SystemLogs() {
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
         <button onClick={() => { setTagFilter("all"); setPage(0); }}
           style={{ padding: "6px 14px", borderRadius: 20, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: tagFilter === "all" ? "#0f172a" : "#f1f5f9", color: tagFilter === "all" ? "#fff" : "#64748b" }}>
-          All ({logs.length})
+          All ({scopedLogs.length})
         </button>
         {ALL_TAGS.filter(t => tagCounts[t] > 0).map(tag => {
-          const tc = TAG_COLORS[tag] || "#64748b";
+          const tc = TAG_COLORS[tag] || "#64748B";
           const active = tagFilter.toLowerCase() === tag.toLowerCase();
           return (
             <button key={tag} onClick={() => { setTagFilter(tag); setPage(0); }}
@@ -143,11 +150,14 @@ export default function SystemLogs() {
 
       {/* Search */}
       <div style={{ ...S.card, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ position: "relative" }}>
-          <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", width: 14, height: 14, color: "#94a3b8" }} />
+        <div style={{ display: "flex", gap: 9 }}>
+        <div style={{ position: "relative", flex: 1 }}>
+          <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translatey(-50%)", width: 14, height: 14, color: "#94a3b8" }} />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}
-            placeholder="Search by event, actor, tenant, or tag…"
+            placeholder="Search By Event, Actor, Or Tag…"
             style={{ width: "100%", paddingLeft: 30, padding: "8px 12px 8px 30px", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 13, outline: "none", boxSizing: "border-box" }} />
+        </div>
+        <select value={severityFilter} onChange={event => { setSeverityFilter(event.target.value); setPage(0); }} aria-label="Filter By Severity" style={{ minWidth: 135, border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 10px", background: "#fff", color: "#334155" }}><option value="all">All Severity</option>{["success", "info", "warning", "error", "danger"].map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</select>
         </div>
       </div>
 
@@ -159,30 +169,30 @@ export default function SystemLogs() {
           </div>
         ) : paged.length === 0 ? (
           <div style={{ padding: "48px 0", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>
-            {logs.length === 0 ? "No logs yet — events will appear here as the platform is used." : "No logs match your filter."}
+            {scopedLogs.length === 0 ? "No Logs Yet — Events Will Appear Here As The Platform Is Used." : "No Logs Match Your Filter."}
           </div>
         ) : (
           <>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ background: "#0f172a" }}>
-                  {["Event", "Tag", "Severity", "Actor", "Tenant", "Time"].map(h => <Th key={h} ch={h} />)}
+                  {["Event", "Tag", "Severity", "Actor", "Time"].map(h => <Th key={h} ch={h} />)}
                 </tr>
               </thead>
               <tbody>
                 {paged.map((l, i) => {
                   const sc = sevStyle(l.severity);
-                  const tc = TAG_COLORS[l.tag] || "#64748b";
+                  const tc = TAG_COLORS[l.tag] || "#64748B";
                   return (
                     <tr key={l.id || i} style={{ borderBottom: "1px solid #f1f5f9" }}
-                      onMouseEnter={e => e.currentTarget.style.background = "#fafbfc"}
+                      onMouseEnter={e => e.currentTarget.style.background = "#Fafbfc"}
                       onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                       <td style={{ padding: "11px 16px", fontWeight: 600, color: "#1e293b", maxWidth: 320 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <div style={{ width: 26, height: 26, borderRadius: 7, background: tc + "18", color: tc, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                             {tagIcon(l.tag)}
                           </div>
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <span role="button" tabIndex={0} onClick={() => setSelectedLog(l)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") setSelectedLog(l); }} title="View Event Details" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: "pointer" }}>
                             {l.message || l.eventType || "—"}
                           </span>
                         </div>
@@ -198,7 +208,6 @@ export default function SystemLogs() {
                         </span>
                       </td>
                       <td style={{ padding: "11px 16px", fontSize: 12, color: "#475569" }}>{l.actorName || "system"}</td>
-                      <td style={{ padding: "11px 16px", fontFamily: "monospace", fontSize: 11, color: "#94a3b8" }}>{l.tenantCode || "—"}</td>
                       <td style={{ padding: "11px 16px", fontSize: 11, color: "#94a3b8", whiteSpace: "nowrap" }}>
                         {l.timeAgo || (l.createdAt ? new Date(l.createdAt).toLocaleString() : "—")}
                       </td>
@@ -230,6 +239,7 @@ export default function SystemLogs() {
         )}
       </div>
 
+      {selectedLog && <div role="dialog" aria-modal="true" aria-label="System Log Event Details" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedLog(null); }} style={{ position: "fixed", inset: 0, zIndex: 1000, display: "grid", placeItems: "center", padding: 16, background: "rgba(15,23,42,.48)" }}><section style={{ width: "min(100%, 600px)", maxHeight: "85vh", overflow: "auto", padding: 22, border: "1px solid #e8ecf2", borderRadius: 15, background: "#fff", boxShadow: "0 24px 64px rgba(15,23,42,.22)" }}><header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}><div><p style={{ margin: 0, color: "#64748b", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em" }}>Recorded Platform Event</p><h2 style={{ margin: "5px 0 0", fontSize: 18 }}>{selectedLog.eventType || selectedLog.message || "Activity"}</h2></div><button onClick={() => setSelectedLog(null)} aria-label="Close Event Details" style={{ padding: 7, border: "1px solid #e8ecf2", borderRadius: 8, background: "#fff", cursor: "pointer" }}><X size={15} /></button></header><p style={{ margin: "15px 0", padding: 13, borderRadius: 10, background: "#f5f7fb", color: "#334155", fontSize: 13, lineHeight: 1.55 }}>{selectedLog.message || "No Event Description Was Recorded."}</p><dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px 18px", margin: 0 }}>{[["Severity", selectedLog.severity], ["Category", selectedLog.tag], ["Actor", selectedLog.actorName], ["Actor ID", selectedLog.actorUserId], ["Company ID", selectedLog.companyId],  ["Timestamp", selectedLog.createdAt ? new Date(selectedLog.createdAt).toLocaleString() : selectedLog.timeAgo]].map(([label, value]) => <div key={label}><dt style={{ color: "#64748b", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em" }}>{label}</dt><dd style={{ margin: "3px 0 0", fontSize: 12, fontWeight: 600, overflowWrap: "anywhere" }}>{value || "—"}</dd></div>)}</dl></section></div>}
       <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
     </div>
   );

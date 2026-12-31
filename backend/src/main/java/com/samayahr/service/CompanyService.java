@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.dao.DuplicateKeyException;
 
 import com.samayahr.entity.Company;
 import com.samayahr.repository.CompanyRepository;
@@ -26,23 +27,44 @@ public class CompanyService {
     @Autowired private StorageCoordinator       storageCoordinator;
     @Autowired private SaasEmailCommunicationService communications;
     @Autowired private RedisEntitlementCache entitlementCache;
+    @Autowired private UserService userService;
 
     // ── Create ────────────────────────────────────────────────────────────────
 
     public Company createCompany(Company company) {
-        if (company.getDisplayName() != null
-                && repo.existsByDisplayName(company.getDisplayName()))
-            throw new RuntimeException("Company with display name '"
+        if (company == null) throw new IllegalArgumentException("Company details are required");
+
+        company.setLegalName(trimToNull(company.getLegalName()));
+        company.setDisplayName(trimToNull(company.getDisplayName()));
+        company.setTenantCode(normalizeTenantCode(company.getTenantCode()));
+        company.setAdmin(trimToNull(company.getAdmin()));
+        company.setAdminEmail(normalizeEmail(company.getAdminEmail()));
+
+        requireValue(company.getLegalName(), "Legal company name is required");
+        requireValue(company.getDisplayName(), "Display company name is required");
+        requireValue(company.getTenantCode(), "Tenant code is required");
+        requireValue(company.getAdmin(), "Company admin name is required");
+        requireValue(company.getAdminEmail(), "Company admin email is required");
+        if (!company.getAdminEmail().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
+            throw new IllegalArgumentException("Enter a valid company admin email address");
+
+        // File references are set only by the authenticated Cloudinary upload flow.
+        company.setLogoUrl(null);
+        company.setLogoPublicId(null);
+        if (repo.existsByDisplayNameIgnoreCase(company.getDisplayName()))
+            throw new DuplicateKeyException("Company with display name '"
                     + company.getDisplayName() + "' already exists");
 
-        if (company.getAdminEmail() != null
-                && repo.existsByAdminEmail(company.getAdminEmail()))
-            throw new RuntimeException("Admin email '"
+        if (repo.existsByAdminEmailIgnoreCase(company.getAdminEmail()))
+            throw new DuplicateKeyException("Admin email '"
                     + company.getAdminEmail() + "' already exists");
 
-        if (company.getTenantCode() != null
-                && repo.existsByTenantCode(company.getTenantCode()))
-            throw new RuntimeException("Tenant code '"
+        if (userService.isEmailRegistered(company.getAdminEmail()))
+            throw new DuplicateKeyException("Admin email '" + company.getAdminEmail()
+                    + "' already belongs to an existing user account. Use a different admin email.");
+
+        if (repo.existsByTenantCodeIgnoreCase(company.getTenantCode()))
+            throw new DuplicateKeyException("Tenant code '"
                     + company.getTenantCode() + "' already exists");
 
         if (company.getCreatedDate() == null)  company.setCreatedDate(LocalDate.now());
@@ -59,13 +81,23 @@ public class CompanyService {
 
         Company saved = repo.save(company);
 
+        Map<String, String> adminPayload = new HashMap<>();
+        adminPayload.put("name", saved.getAdmin());
+        adminPayload.put("email", saved.getAdminEmail());
+        adminPayload.put("role", "COMPANY_ADMIN");
+        if (saved.getMobileNumber() != null) adminPayload.put("mobile", saved.getMobileNumber());
+        Map<String, Object> adminSetup = userService.createAdminForTenantCompany(
+                saved.getTenantCode(), saved.getId(), adminPayload);
+        boolean adminSetupEmailSent = Boolean.TRUE.equals(adminSetup.get("emailSent"));
+
         String welcomeName = communications.escape(saved.getAdmin() == null ? "there" : saved.getAdmin());
         String welcomeCompany = communications.escape(saved.getDisplayName());
         boolean welcomeSent = communications.sendOnce("COMPANY_WELCOME", "COMPANY_WELCOME:" + saved.getId(), saved, saved.getId(), saved.getAdminEmail(),
                 "Welcome to SamayaHR — Your Company Registration Is Confirmed", "COMPANY_CREATED",
                 "<p>Hello " + welcomeName + ",</p><p>Welcome to SamayaHR. We are pleased to confirm that <b>" + welcomeCompany + "</b> has been registered.</p><p>Your account onboarding and access setup will be handled by our team. You will receive a separate official invitation when workspace access is ready.</p>");
         saved.setWelcomeEmailStatus(welcomeSent ? "SUBMITTED" : "FAILED");
-        saved.setOnboardingStatus("AWAITING_GLOBAL_ADMIN_INVITATION");
+        saved.setOnboardingStatus(adminSetupEmailSent
+                ? "AWAITING_ADMIN_PASSWORD_SETUP" : "ADMIN_CREATED_SETUP_EMAIL_FAILED");
         saved = repo.save(saved);
 
         try {
@@ -81,6 +113,26 @@ public class CompanyService {
                 saved.getTenantCode(), null, saved.getAdmin());
 
         return saved;
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static String normalizeEmail(String value) {
+        String trimmed = trimToNull(value);
+        return trimmed == null ? null : trimmed.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static String normalizeTenantCode(String value) {
+        String trimmed = trimToNull(value);
+        return trimmed == null ? null : trimmed.replaceAll("\\s+", "").toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private static void requireValue(String value, String message) {
+        if (value == null) throw new IllegalArgumentException(message);
     }
 
     // ── Read ──────────────────────────────────────────────────────────────────

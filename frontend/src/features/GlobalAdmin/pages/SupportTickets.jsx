@@ -4,6 +4,7 @@ import {
   Search, RefreshCw, Loader2, X, Send, ChevronDown,
 } from "lucide-react";
 import api from "@/lib/apiClient";
+import { CompanyCardSelector, useGlobalAdminCompany } from "../companyWorkspace.jsx";
 
 const S = {
   page: { fontFamily: "'Inter', system-ui, sans-serif", paddingBottom: 32 },
@@ -73,12 +74,12 @@ function TicketDetailModal({ ticket, onClose, onStatusChange }) {
           </div>
 
           <div style={{ background: "#f8fafc", borderRadius: 10, padding: "16px", marginBottom: 20, fontSize: 13, color: "#475569", lineHeight: 1.6 }}>
-            {ticket.description || ticket.message || "No description provided."}
+            {ticket.description || ticket.message || "No Description Provided."}
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20, fontSize: 12, color: "#64748b" }}>
             {[
-              ["Company", ticket.companyName || ticket.tenantCode || "—"],
+              ["Company", ticket.companyName || "—"],
               ["Created", ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : "—"],
               ["Assignee", ticket.assignedToName || "Unassigned"],
               ["Employee", ticket.employeeName || "—"],
@@ -100,7 +101,7 @@ function TicketDetailModal({ ticket, onClose, onStatusChange }) {
                   <option key={s} value={s}>{s.replace("_", " ")}</option>
                 ))}
               </select>
-              <ChevronDown size={14} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }} />
+              <ChevronDown size={14} style={{ position: "absolute", right: 10, top: "50%", transform: "translatey(-50%)", color: "#94a3b8", pointerEvents: "none" }} />
             </div>
           </div>
 
@@ -108,7 +109,7 @@ function TicketDetailModal({ ticket, onClose, onStatusChange }) {
           <div style={{ marginBottom: 20 }}>
             <label style={{ fontSize: 12, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", display: "block", marginBottom: 6 }}>Add Note / Response</label>
             <textarea value={comment} onChange={e => setComment(e.target.value)}
-              placeholder="Type a response or internal note…"
+              placeholder="Type A Response Or Internal Note…"
               style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1px solid #e2e8f0", fontSize: 13, outline: "none", resize: "vertical", minHeight: 80, boxSizing: "border-box" }} />
           </div>
 
@@ -127,23 +128,28 @@ function TicketDetailModal({ ticket, onClose, onStatusChange }) {
 }
 
 export default function SupportTickets() {
+  const { selectedCompany } = useGlobalAdminCompany();
   const [tickets,  setTickets]  = useState([]);
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState("");
   const [filter,   setFilter]   = useState("all");
   const [search,   setSearch]   = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("all");
+  const [page, setPage] = useState(0);
+  const pageSize = 20;
   const [selected, setSelected] = useState(null);
 
   const fetchTickets = useCallback(async () => {
+    if (!selectedCompany) { setTickets([]); setLoading(false); setError(""); return; }
     setLoading(true); setError("");
     try {
-      const res = await api.get("/api/global-admin/tickets");
+      const res = await api.get("/api/global-admin/tickets", { params: { companyId: selectedCompany.id } });
       const data = res.data;
       setTickets(data.success ? (data.data || []) : []);
     } catch {
-      setError("Failed to load tickets.");
+      setError("Failed To Load Tickets.");
     } finally { setLoading(false); }
-  }, []);
+  }, [selectedCompany]);
 
   useEffect(() => { fetchTickets(); }, [fetchTickets]);
 
@@ -151,7 +157,7 @@ export default function SupportTickets() {
     ...t,
     status: (t.status || "OPEN").toUpperCase().replace("-", "_").replace(" ", "_"),
     priority: (t.priority || "MEDIUM").toUpperCase(),
-  }));
+  })).filter(ticket => !selectedCompany || String(ticket.companyId) === String(selectedCompany.id) || ticket.tenantCode === selectedCompany.tenantCode);
 
   const counts = {
     all: normalized.length,
@@ -168,8 +174,11 @@ export default function SupportTickets() {
       (t.companyName || t.tenantCode || "").toLowerCase().includes(q) ||
       (t.employeeName || "").toLowerCase().includes(q);
     const matchFilter = filter === "all" || t.status === filter;
-    return matchSearch && matchFilter;
+    const matchPriority = priorityFilter === "all" || t.priority === priorityFilter;
+    return matchSearch && matchFilter && matchPriority;
   });
+  const visibleTickets = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
 
   const FILTER_TABS = [
     { key: "all",         label: "All",         count: counts.all },
@@ -193,16 +202,19 @@ export default function SupportTickets() {
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 6px" }}>SamayaHR · Global Admin</p>
             <h1 style={{ color: "#fff", fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>Support Tickets</h1>
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, margin: "6px 0 0" }}>
-              {loading ? "Loading…" : `${tickets.length} tickets across all companies`}
+              {loading ? "Loading…" : selectedCompany ? `${tickets.length} tickets for ${selectedCompany.displayName || "Company"}` : "Select A Company To Load Its Support Queue"}
             </p>
           </div>
-          <button onClick={fetchTickets} disabled={loading}
+          {selectedCompany && <button onClick={fetchTickets} disabled={loading}
             style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 600, opacity: loading ? 0.6 : 1 }}>
             {loading ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <RefreshCw size={14} />} Refresh
-          </button>
+          </button>}
         </div>
       </div>
 
+      <CompanyCardSelector title="Support Scope" description="Select a company to open its support queue." allowPlatform={false} />
+
+      {selectedCompany ? <>
       {error && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", fontSize: 13, marginBottom: 14 }}>
           <AlertCircle size={15} /> {error}
@@ -212,10 +224,10 @@ export default function SupportTickets() {
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 20 }}>
         {[
-          { label: "All Tickets",  value: counts.all,         icon: Headphones,  accent: "#ff6b35", bg: "#fff4ef" },
-          { label: "Open",         value: counts.OPEN,        icon: AlertCircle, accent: "#ef4444", bg: "#fef2f2" },
-          { label: "In Progress",  value: counts.IN_PROGRESS, icon: Clock,       accent: "#0ea5e9", bg: "#f0f9ff" },
-          { label: "Resolved",     value: counts.RESOLVED + counts.CLOSED, icon: CheckCircle, accent: "#22c55e", bg: "#f0fdf4" },
+          { label: "All Tickets",  value: counts.all,         icon: Headphones,  accent: "#Ff6B35", bg: "#Fff4Ef" },
+          { label: "Open",         value: counts.OPEN,        icon: AlertCircle, accent: "#Ef4444", bg: "#Fef2F2" },
+          { label: "In Progress",  value: counts.IN_PROGRESS, icon: Clock,       accent: "#0Ea5E9", bg: "#F0F9Ff" },
+          { label: "Resolved",     value: counts.RESOLVED + counts.CLOSED, icon: CheckCircle, accent: "#22C55E", bg: "#F0Fdf4" },
         ].map(({ label, value, icon: Icon, accent, bg }) => (
           <div key={label} style={{ ...S.card, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ width: 42, height: 42, borderRadius: 12, background: bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -233,18 +245,19 @@ export default function SupportTickets() {
       <div style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "center" }}>
         <div style={{ display: "flex", gap: 6, background: "#f1f5f9", padding: 4, borderRadius: 12 }}>
           {FILTER_TABS.map(({ key, label, count }) => (
-            <button key={key} onClick={() => setFilter(key)}
+            <button key={key} onClick={() => { setFilter(key); setPage(0); }}
               style={{ padding: "7px 14px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, background: filter === key ? "#fff" : "transparent", color: filter === key ? "#0f172a" : "#64748b", boxShadow: filter === key ? "0 1px 4px rgba(0,0,0,0.08)" : "none" }}>
               {label} ({count})
             </button>
           ))}
         </div>
         <div style={{ position: "relative", flex: 1 }}>
-          <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", width: 14, height: 14, color: "#94a3b8" }} />
-          <input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Search by title, company, employee…"
+          <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translatey(-50%)", width: 14, height: 14, color: "#94a3b8" }} />
+          <input value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}
+            placeholder="Search By Title, Company, Employee…"
             style={{ width: "100%", paddingLeft: 30, padding: "8px 12px 8px 30px", borderRadius: 9, border: "1px solid #e2e8f0", fontSize: 13, outline: "none", boxSizing: "border-box" }} />
         </div>
+        <select aria-label="Filter By Priority" value={priorityFilter} onChange={e => { setPriorityFilter(e.target.value); setPage(0); }} style={{ minHeight: 38, padding: "8px 10px", border: "1px solid #e8ecf2", borderRadius: 9, background: "#fff", color: "#0d1f2d" }}><option value="all">All Priorities</option>{["LOW", "MEDIUM", "HIGH", "URGENT"].map(priority => <option key={priority}>{priority}</option>)}</select>
       </div>
 
       {/* Table */}
@@ -255,7 +268,7 @@ export default function SupportTickets() {
           </div>
         ) : filtered.length === 0 ? (
           <div style={{ padding: "48px 0", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>
-            {tickets.length === 0 ? "No tickets yet — they'll appear here when companies submit support requests." : "No tickets match your filter."}
+            {tickets.length === 0 ? "No Tickets Yet — They'll Appear Here When Companies Submit Support Requests." : "No Tickets Match Your Filter."}
           </div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -265,16 +278,16 @@ export default function SupportTickets() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((t, i) => {
-                const ps = PRIORITY_STYLE[t.priority] || { bg: "#f1f5f9", color: "#64748b" };
-                const ss = STATUS_STYLE[t.status]     || { bg: "#f1f5f9", color: "#64748b" };
+              {visibleTickets.map((t, i) => {
+                const ps = PRIORITY_STYLE[t.priority] || { bg: "#F1F5F9", color: "#64748B" };
+                const ss = STATUS_STYLE[t.status]     || { bg: "#F1F5F9", color: "#64748B" };
                 return (
                   <tr key={t.id || i} style={{ borderBottom: "1px solid #f1f5f9" }}
-                    onMouseEnter={e => e.currentTarget.style.background = "#fafbfc"}
+                    onMouseEnter={e => e.currentTarget.style.background = "#Fafbfc"}
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                     <td style={{ padding: "12px 16px", fontFamily: "monospace", fontSize: 11, color: "#6366f1", fontWeight: 700 }}>#{t.id}</td>
                     <td style={{ padding: "12px 16px", fontWeight: 600, color: "#334155", fontSize: 12 }}>
-                      {t.companyName || t.tenantCode || "—"}
+                      {t.companyName || "—"}
                     </td>
                     <td style={{ padding: "12px 16px", color: "#1e293b", maxWidth: 260 }}>
                       <p style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
@@ -304,6 +317,8 @@ export default function SupportTickets() {
           </table>
         )}
       </div>
+      {!loading && filtered.length > Pagesize && <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 2px", color: "#64748b", fontSize: 12 }}><span>Page {page + 1} of {pageCount} · {filtered.length} tickets</span><div style={{ display: "flex", gap: 7 }}><button type="button" disabled={page === 0} onClick={() => setPage(current => Math.max(0, current - 1))} style={{ padding: "7px 11px", border: "1px solid #e8ecf2", borderRadius: 8, background: "#fff", cursor: page === 0 ? "not-allowed" : "pointer" }}>Previous</button><button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(current => Math.min(pageCount - 1, current + 1))} style={{ padding: "7px 11px", border: "1px solid #e8ecf2", borderRadius: 8, background: "#fff", cursor: page + 1 >= pageCount ? "not-allowed" : "pointer" }}>Next</button></div></div>}
+      </> : <section style={{ ...S.card, padding: 28, textAlign: "center", color: "#64748b", fontSize: 13 }}>Select A Company Above To Load Its Support Tickets And Conversation Records.</section>}
       <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
     </div>
   );

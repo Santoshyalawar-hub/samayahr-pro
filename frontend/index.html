@@ -33,6 +33,25 @@
       href="/SamayaHRSidebar.png"
     />
     <link rel="apple-touch-icon" sizes="180x180" href="/SamayaHRSidebar.png" />
+    <script>
+      (() => {
+        try {
+          const role = (localStorage.getItem("role") || "").toUpperCase();
+          const companyRoles = ["EMPLOYEE", "ADMIN", "COMPANY_ADMIN", "COMPANYADMIN", "SUPER_ADMIN", "SUPERADMIN"];
+          if (!companyRoles.includes(role)) return;
+          const tenant = (localStorage.getItem("tenantCode") || "").trim();
+          const currentBrand = localStorage.getItem("companyBrandTenantCode") === tenant && Boolean(tenant);
+          const name = currentBrand ? (localStorage.getItem("companyName") || "Your company").trim() : "Your company";
+          const words = name.split(/\s+/).filter(Boolean);
+          const initials = words.slice(0, 2).map(word => word[0]).join("").toUpperCase() || "C";
+          const icon = currentBrand && localStorage.getItem("companyLogoUrl")
+            ? localStorage.getItem("companyLogoUrl")
+            : `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FF6B35"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="white">${initials}</text></svg>`)}`;
+          document.title = name;
+          document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(link => { link.href = icon; });
+        } catch (_) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SamayaHR | HR Management &amp; Employee Management Software</title>
     <meta

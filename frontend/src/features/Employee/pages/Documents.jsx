@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   FileText, Download, Eye, Upload, Check, X, Shield, PenTool, Clock3,
   CircleAlert, CircleCheck, Lock, RefreshCw,
@@ -105,28 +105,52 @@ function getFileName(doc) {
 
 // ── VIEW ──────────────────────────────────────────────────────────────────────
 async function viewDocument(doc, preferSigned = true) {
-  const url = preferSigned ? getDocUrl(doc) : getOriginalUrl(doc);
-  if (!url) return;
+  if (doc?.docType) {
+    const kind = preferSigned && (doc.hasSignedFile || doc.signedFileUrl) ? "signed" : "original";
+    const tab = window.open("about:blank", "_blank");
+    try {
+      const response = await api.get(`/api/hr-documents/${doc.id}/file`, { params: { kind, download: false }, responseType: "blob" });
+      const objectUrl = URL.createObjectURL(response.data);
+      if (tab) tab.location.href = objectUrl;
+      else { const link = document.createElement("a"); link.href = objectUrl; link.target = "_blank"; link.rel = "noreferrer"; link.click(); }
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch { if (tab) tab.close(); }
+    return;
+  }
+  if (!doc?.id) return;
+  const kind = preferSigned && doc.signed ? "signed" : "original";
+  const tab = window.open("about:blank", "_blank");
   try {
-    const res  = await fetch(url);
-    const blob = await res.blob();
-    const mime = doc?.fileType || blob.type || "application/octet-stream";
-    const obj  = URL.createObjectURL(new Blob([blob],{type:mime}));
-    window.open(obj,"_blank");
-    setTimeout(()=>URL.revokeObjectURL(obj),30000);
-  } catch { window.open(url,"_blank"); }
+    const response = await api.get(`/api/documents/proxy/${doc.id}`, { params: { kind }, responseType: "blob" });
+    const objectUrl = URL.createObjectURL(response.data);
+    if (tab) tab.location.href = objectUrl;
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+  } catch { if (tab) tab.close(); }
 }
 
 // ── DOWNLOAD ──────────────────────────────────────────────────────────────────
 async function downloadDocument(doc, preferSigned = true) {
-  const url      = preferSigned ? getDocUrl(doc) : getOriginalUrl(doc);
-  const fileName = (preferSigned && (doc?._signedCloudUrl || doc?.signedFileUrl))
+  if (doc?.docType) {
+    const kind = preferSigned && (doc.hasSignedFile || doc.signedFileUrl) ? "signed" : "original";
+    try {
+      const response = await api.get(`/api/hr-documents/${doc.id}/file`, { params: { kind, download: true }, responseType: "blob" });
+      const objectUrl = URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = kind === "signed" ? (doc.signedFileName || `signed_${getFileName(doc)}`) : (doc.originalFileName || getFileName(doc));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch { /* access or retrieval errors are handled by the API response */ }
+    return;
+  }
+  const fileName = (preferSigned && doc?.signed)
     ? `signed_${getFileName(doc)}`
     : getFileName(doc);
-  if (!url) return;
+  if (!doc?.id) return;
   try {
-    const res  = await fetch(url);
-    const blob = await res.blob();
+    const kind = preferSigned && doc.signed ? "signed" : "original";
+    const response = await api.get(`/api/documents/proxy/${doc.id}`, { params: { kind, dl: true }, responseType: "blob" });
+    const blob = response.data;
     const mime = doc?.fileType || blob.type || "application/octet-stream";
     const ext  = {"application/pdf":"pdf","image/jpeg":"jpg","image/jpg":"jpg","image/png":"png"}[mime] || (isPdfFile(doc)?"pdf":"bin");
     const name = fileName.includes(".") ? fileName : `${fileName}.${ext}`;
@@ -135,7 +159,7 @@ async function downloadDocument(doc, preferSigned = true) {
     a.href=obj; a.download=name;
     document.body.appendChild(a); a.click();
     setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(obj); },300);
-  } catch { window.open(url,"_blank"); }
+  } catch { /* API reports access and retrieval failures; do not fall back to a public URL. */ }
 }
 
 // ── PDF.js + jsPDF loaders ────────────────────────────────────────────────────
@@ -292,7 +316,7 @@ function ReSignModal({ onVerified, onCancel }) {
   const [error,    setError]    = useState("");
 
   const handleVerify = async () => {
-    if (!email.trim()||!password.trim()) { setError("Both fields are required."); return; }
+    if (!email.trim()||!password.trim()) { setError("Both Fields Are Required."); return; }
     setLoading(true); setError("");
     try {
       await api.post(`/api/signed-docs/verify-resign`, {email:email.trim(), password:password.trim()});
@@ -316,38 +340,38 @@ function ReSignModal({ onVerified, onCancel }) {
             <Lock size={18} color={T.coral}/>
           </div>
           <div>
-            <h3 style={{margin:0,fontSize:15,fontWeight:800,color:T.navy}}>Verify Identity to Re-Sign</h3>
-            <p style={{margin:0,fontSize:11,color:"#94a3b8"}}>Enter your credentials to unlock re-signing</p>
+            <h3 style={{margin:0,fontSize:15,fontWeight:800,color:T.navy}}>Verify Identity To Re-Sign</h3>
+            <p style={{margin:0,fontSize:11,color:"#94a3b8"}}>Enter Your Credentials To Unlock Re-Signing</p>
           </div>
         </div>
         <div style={{background:"#fff8f0",border:"1px solid #fed7aa",
           borderRadius:10,padding:"10px 14px",marginBottom:16}}>
           <p style={{fontSize:11,color:"#9a3412",fontWeight:600,margin:0,lineHeight:1.6}}>
-            � ï¸ This document is already signed. Re-signing will replace the existing signature permanently.
+            This document is already signed. Re-signing will replace the existing signature permanently.
           </p>
         </div>
         <div style={{marginBottom:12}}>
           <label style={{display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:5}}>Your Email</label>
-          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Enter your email address" type="email"
+          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Enter Your Email Address" type="email"
             style={{width:"100%",padding:"10px 14px",borderRadius:9,border:`1.5px solid ${error?"#fca5a5":"#e2e8f0"}`,fontSize:13,outline:"none",boxSizing:"border-box"}}
             onFocus={e=>e.target.style.borderColor=T.coral} onBlur={e=>e.target.style.borderColor=error?"#fca5a5":"#e2e8f0"}
             onKeyDown={e=>e.key==="Enter"&&handleVerify()}/>
         </div>
         <div style={{marginBottom:16}}>
           <label style={{display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:5}}>Your Password</label>
-          <input value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your current password" type="password"
+          <input value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter Your Current Password" type="password"
             style={{width:"100%",padding:"10px 14px",borderRadius:9,border:`1.5px solid ${error?"#fca5a5":"#e2e8f0"}`,fontSize:13,outline:"none",boxSizing:"border-box"}}
             onFocus={e=>e.target.style.borderColor=T.coral} onBlur={e=>e.target.style.borderColor=error?"#fca5a5":"#e2e8f0"}
             onKeyDown={e=>e.key==="Enter"&&handleVerify()}/>
         </div>
         {error&&(
-          <div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"9px 12px",marginBottom:14,fontSize:12,color:"#b91c1c",fontWeight:600}}>�  {error}</div>
+          <div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"9px 12px",marginBottom:14,fontSize:12,color:"#b91c1c",fontWeight:600}}>  {error}</div>
         )}
         <div style={{display:"flex",gap:10}}>
           <button onClick={onCancel} style={{flex:1,padding:11,borderRadius:9,border:"1.5px solid #e2e8f0",background:"#fff",color:"#64748b",fontSize:13,fontWeight:600,cursor:"pointer"}}>Cancel</button>
           <button onClick={handleVerify} disabled={loading}
             style={{flex:2,padding:11,borderRadius:9,border:"none",background:loading?"#94a3b8":`linear-gradient(135deg,${T.coral},#f97316)`,color:"#fff",fontSize:13,fontWeight:700,cursor:loading?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:7}}>
-            {loading?"? Verifying…":<><Lock size={13}/> Verify &amp; Re-Sign</>}
+            {loading?"? Verifying…":<><Lock size={13}/> Verify &Amp; Re-Sign</>}
           </button>
         </div>
       </div>
@@ -371,14 +395,21 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
   const [error,         setError]         = useState("");
   const [signedPdfBlob, setSignedPdfBlob] = useState(null);
   const [signedImgUrl,  setSignedImgUrl]  = useState(null);
+  const [viewUrl, setViewUrl] = useState("");
   const lastPos = useRef(null);
 
   // Determine if this is an HR doc or a My Uploads doc
   const isHrDoc    = !!(doc.docType || doc.originalFileUrl);
   const isPdf      = isPdfFile(doc);
-  const viewUrl    = getOriginalUrl(doc); // always use original for signing source
   const tenantCode = getTenant();
-  const pdfViewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(viewUrl)}&embedded=true`;
+
+  useEffect(() => {
+    let objectUrl;
+    api.get(`/api/documents/proxy/${doc.id}`, { params: { kind: "original" }, responseType: "blob" })
+      .then(({ data }) => { objectUrl = URL.createObjectURL(data); setViewUrl(objectUrl); })
+      .catch(() => setError("Unable To Load The Document. Check Your Access And Try Again."));
+    return () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [doc.id]);
 
   useEffect(()=>{
     const c=canvasRef.current; if(!c) return;
@@ -448,9 +479,10 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
   };
 
   const handleSubmit=async()=>{
-    if(!signerName.trim()){setError("Please enter your full name.");return;}
-    if(signMode==="draw"&&!hasDrawn){setError("Please draw your signature.");return;}
-    if(signMode==="type"&&!typedSig.trim()){setError("Please type your signature.");return;}
+    if(!viewUrl){setError("The Secure Document Preview Is Still Loading. Try Again In A Moment.");return;}
+    if(!signerName.trim()){setError("Please Enter Your Full Name.");return;}
+    if(signMode==="draw"&&!hasDrawn){setError("Please Draw Your Signature.");return;}
+    if(signMode==="type"&&!typedSig.trim()){setError("Please Type Your Signature.");return;}
     setError(""); setSubmitting(true);
 
     const sigDataUrl=getSigDataUrl();
@@ -566,7 +598,7 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
         {/* Left: document preview */}
         <div style={{flex:1,background:"#111827",display:"flex",flexDirection:"column",overflow:"hidden",minWidth:0}}>
           <div style={{background:"#1f2937",padding:"6px 16px",fontSize:10,color:"#9ca3af",fontWeight:600,textTransform:"uppercase",letterSpacing:"0.08em",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-            <span>{signedPdfBlob?"✅ All pages signed — download ready":signedImgUrl?"✅ Signature stamped":processing?processMsg:isPdf?"📄 PDF — all pages will be signed":"🖼 Document image"}</span>
+            <span>{signedPdfBlob?"✅ All Pages Signed — Download Ready":signedImgUrl?"✅ Signature Stamped":processing?processMsg:isPdf?"📄 PDF — All Pages Will Be Signed":"🖼 Document Image"}</span>
             {processing&&<span style={{color:T.coral,fontSize:11}}>? {processMsg}</span>}
           </div>
           <div style={{flex:1,overflow:"auto",display:"flex",alignItems:(!signedPdfBlob&&!signedImgUrl&&isPdf)?"stretch":"center",justifyContent:"center",padding:(!signedPdfBlob&&!signedImgUrl&&isPdf)?0:16}}>
@@ -575,7 +607,7 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
                 <div style={{background:"#16a34a",borderRadius:12,padding:"16px 28px",textAlign:"center",boxShadow:"0 4px 20px rgba(22,163,74,0.3)"}}>
                   <div style={{fontSize:36,marginBottom:8}}>✅</div>
                   <p style={{color:"#fff",fontWeight:800,fontSize:16,margin:0}}>All Pages Signed!</p>
-                  <p style={{color:"rgba(255,255,255,0.8)",fontSize:12,margin:"4px 0 0"}}>Signature stamped on every page · Saved to server</p>
+                  <p style={{color:"Rgba(255,255,255,0.8)",fontSize:12,margin:"4px 0 0"}}>Signature Stamped On Every Page · Saved To Server</p>
                 </div>
                 <button onClick={downloadSignedFile} style={{display:"flex",alignItems:"center",gap:8,padding:"12px 24px",borderRadius:10,border:"none",background:`linear-gradient(135deg,${T.coral},#f97316)`,color:"#fff",fontSize:14,fontWeight:700,cursor:"pointer",boxShadow:"0 4px 16px rgba(255,107,53,0.4)"}}>
                   <Download size={16}/> Download Signed PDF
@@ -583,7 +615,7 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
               </div>
             ):signedImgUrl?(
               <div style={{textAlign:"center",maxWidth:"100%"}}>
-                <div style={{background:"#16a34a",color:"#fff",fontSize:11,fontWeight:700,padding:"6px 14px",textAlign:"left"}}>✅ Signature stamped</div>
+                <div style={{background:"#16a34a",color:"#fff",fontSize:11,fontWeight:700,padding:"6px 14px",textAlign:"left"}}>✅ Signature Stamped</div>
                 <img src={signedImgUrl} alt="Signed" style={{maxWidth:"100%",display:"block"}}/>
                 <button onClick={downloadSignedFile} style={{width:"100%",padding:"10px",background:"#16a34a",border:"none",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
                   <Download size={14}/> Download Signed Image
@@ -591,12 +623,12 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
               </div>
             ):processing?(
               <div style={{textAlign:"center",padding:40}}>
-                <div style={{width:60,height:60,borderRadius:"50%",border:"4px solid rgba(255,107,53,0.2)",borderTop:`4px solid ${T.coral}`,margin:"0 auto 16px",animation:"spin 0.8s linear infinite"}}/>
+                <div style={{width:60,height:60,borderRadius:"50%",border:"4px solid rgba(255,107,53,0.2)",borderTop:`4px solid ${T.coral}`,margin:"0 auto 16px",animation:"Spin 0.8S Linear Infinite"}}/>
                 <p style={{color:"#9ca3af",fontSize:13}}>{processMsg}</p>
                 <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
               </div>
             ):isPdf?(
-              <iframe src={pdfViewerUrl} title="PDF" style={{width:"100%",height:"100%",border:"none",minHeight:400}}/>
+              viewUrl ? <iframe src={viewUrl} title="PDF" style={{width:"100%",height:"100%",border:"none",minHeight:400}}/> : <div style={{color:"#94a3b8",padding:24}}>Loading Secure Document…</div>
             ):(
               <img src={viewUrl} alt="Document" style={{maxWidth:"100%",maxHeight:"100%",borderRadius:4}}/>
             )}
@@ -607,20 +639,20 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
         <div style={{width:360,background:"#fff",display:"flex",flexDirection:"column",overflow:"auto",flexShrink:0}}>
           <div style={{padding:18,display:"flex",flexDirection:"column",gap:14}}>
             <div style={{background:"#fffbeb",border:"1px solid #fde68a",borderRadius:10,padding:"10px 14px"}}>
-              <p style={{fontSize:11,color:"#92400e",fontWeight:600,margin:0,lineHeight:1.6}}>Legal: By signing you agree to all terms. This digital signature has the same legal effect as a handwritten signature.</p>
+              <p style={{fontSize:11,color:"#92400e",fontWeight:600,margin:0,lineHeight:1.6}}>Legal: By Signing You Agree To All Terms. This Digital Signature Has The Same Legal Effect As A Handwritten Signature.</p>
             </div>
             {isPdf?(
-              <div style={{background:"rgba(99,102,241,0.08)",border:"1px solid rgba(99,102,241,0.2)",borderRadius:10,padding:"10px 14px"}}>
-                <p style={{fontSize:11,color:"#4f46e5",fontWeight:700,margin:0,lineHeight:1.7}}>📄 Your signature will be stamped on <strong>every page</strong>. Signed PDF is saved to server — persists after refresh.</p>
+              <div style={{background:"Rgba(99,102,241,0.08)",border:"1px solid rgba(99,102,241,0.2)",borderRadius:10,padding:"10px 14px"}}>
+                <p style={{fontSize:11,color:"#4f46e5",fontWeight:700,margin:0,lineHeight:1.7}}>📄 Your Signature Will Be Stamped On <strong>Every Page</strong>. Signed PDF Is Saved To Server — Persists After Refresh.</p>
               </div>
             ):(
-              <div style={{background:"rgba(0,194,168,0.08)",border:"1px solid rgba(0,194,168,0.2)",borderRadius:10,padding:"8px 12px"}}>
-                <p style={{fontSize:11,color:"#0d7377",fontWeight:600,margin:0}}>🖼 Signature will be stamped at bottom-right of this document.</p>
+              <div style={{background:"Rgba(0,194,168,0.08)",border:"1px solid rgba(0,194,168,0.2)",borderRadius:10,padding:"8px 12px"}}>
+                <p style={{fontSize:11,color:"#0d7377",fontWeight:600,margin:0}}>🖼 Signature Will Be Stamped At Bottom-Right Of This Document.</p>
               </div>
             )}
             <div>
               <label style={{display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6}}>Your Full Name <span style={{color:"#ef4444"}}>*</span></label>
-              <input value={signerName} onChange={e=>setSignerName(e.target.value)} placeholder="Type your full legal name"
+              <input value={signerName} onChange={e=>setSignerName(e.target.value)} placeholder="Type Your Full Legal Name"
                 style={{width:"100%",padding:"10px 14px",borderRadius:10,border:"1.5px solid #e2e8f0",fontSize:13,color:T.navy,outline:"none",boxSizing:"border-box"}}
                 onFocus={e=>e.target.style.borderColor=T.coral} onBlur={e=>e.target.style.borderColor="#e2e8f0"}/>
             </div>
@@ -628,7 +660,7 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
               <div style={{display:"flex",borderRadius:10,overflow:"hidden",border:"1.5px solid #e2e8f0",marginBottom:12}}>
                 {[{k:"draw",l:"Edit Draw"},{k:"type",l:"Type Type"}].map(t=>(
                   <button key={t.k} onClick={()=>{setSignMode(t.k);setSignedPdfBlob(null);setSignedImgUrl(null);clearSig();}}
-                    style={{flex:1,padding:"9px 0",border:"none",fontSize:11,fontWeight:700,cursor:"pointer",transition:"all 0.15s",background:signMode===t.k?T.coral:"#fff",color:signMode===t.k?"#fff":"#64748b"}}>
+                    style={{flex:1,padding:"9px 0",border:"none",fontSize:11,fontWeight:700,cursor:"pointer",transition:"All 0.15S",background:signMode===t.k?T.coral:"#fff",color:signMode===t.k?"#fff":"#64748b"}}>
                     {t.l}
                   </button>
                 ))}
@@ -640,25 +672,25 @@ function DocumentSignerModal({ doc, onClose, onSigned }) {
                       style={{width:"100%",height:130,borderRadius:10,border:`2px solid ${hasDrawn?T.coral:"#e2e8f0"}`,background:"#fafafa",cursor:"crosshair",display:"block",touchAction:"none"}}
                       onMouseDown={startDraw} onMouseMove={draw} onMouseUp={stopDraw} onMouseLeave={stopDraw}
                       onTouchStart={startDraw} onTouchMove={draw} onTouchEnd={stopDraw}/>
-                    {!hasDrawn&&<div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}><p style={{fontSize:12,color:"#cbd5e1",fontStyle:"italic",margin:0}}>Sign Draw your signature here</p></div>}
+                    {!hasDrawn&&<div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}><p style={{fontSize:12,color:"#cbd5e1",fontStyle:"italic",margin:0}}>Sign Draw Your Signature Here</p></div>}
                   </div>
-                  <button onClick={clearSig} style={{marginTop:6,background:"none",border:"none",fontSize:11,color:"#94a3b8",cursor:"pointer",fontWeight:600}}>↺ Clear and redraw</button>
+                  <button onClick={clearSig} style={{marginTop:6,background:"none",border:"none",fontSize:11,color:"#94a3b8",cursor:"pointer",fontWeight:600}}>↺ Clear And Redraw</button>
                 </div>
               ):(
                 <div>
-                  <input value={typedSig} onChange={e=>{setTypedSig(e.target.value);setSignedPdfBlob(null);setSignedImgUrl(null);}} placeholder="Sign here"
-                    style={{width:"100%",padding:"14px",borderRadius:10,border:`2px solid ${typedSig?T.coral:"#e2e8f0"}`,fontSize:34,color:T.navy,outline:"none",boxSizing:"border-box",fontFamily:"Georgia,'Times New Roman',serif",fontStyle:"italic",background:"#fafafa"}}/>
-                  <p style={{fontSize:10,color:"#94a3b8",marginTop:4}}>This text will be rendered as your signature</p>
+                  <input value={typedSig} onChange={e=>{setTypedSig(e.target.value);setSignedPdfBlob(null);setSignedImgUrl(null);}} placeholder="Sign Here"
+                    style={{width:"100%",padding:"14px",borderRadius:10,border:`2px solid ${typedSig?T.coral:"#e2e8f0"}`,fontSize:34,color:T.navy,outline:"none",boxSizing:"border-box",fontFamily:"Georgia,'Times New Roman',Serif",fontStyle:"italic",background:"#fafafa"}}/>
+                  <p style={{fontSize:10,color:"#94a3b8",marginTop:4}}>This Text Will Be Rendered As Your Signature</p>
                 </div>
               )}
             </div>
-            {isSignedReady&&<div style={{background:"#f0fdf4",border:"1.5px solid #bbf7d0",borderRadius:10,padding:"10px 14px"}}><p style={{fontSize:11,color:"#16a34a",fontWeight:700,margin:0}}>✅ {isPdf?"Signed PDF saved!":"Signature stamped!"} Click "Download Signed" to save a copy.</p></div>}
-            {error&&<div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600}}>�  {error}</div>}
+            {isSignedReady&&<div style={{background:"#f0fdf4",border:"1.5px solid #bbf7d0",borderRadius:10,padding:"10px 14px"}}><p style={{fontSize:11,color:"#16a34a",fontWeight:700,margin:0}}>✅ {isPdf?"Signed PDF Saved!":"Signature Stamped!"} Click "Download Signed" to save a copy.</p></div>}
+            {error&&<div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600}}>  {error}</div>}
             <div style={{display:"flex",gap:10,paddingTop:4}}>
               <button onClick={onClose} style={{flex:1,padding:11,borderRadius:10,border:"1.5px solid #e2e8f0",background:"#fff",color:"#64748b",fontSize:13,fontWeight:600,cursor:"pointer"}}>Cancel</button>
               <button onClick={handleSubmit} disabled={submitting||processing}
                 style={{flex:2,padding:11,borderRadius:10,border:"none",background:(submitting||processing)?"#94a3b8":`linear-gradient(135deg,${T.coral},#f97316)`,color:"#fff",fontSize:13,fontWeight:700,cursor:(submitting||processing)?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
-                {processing?`? ${processMsg}`:submitting?"? Saving…":<><CircleCheck size={15}/> Sign &amp; Generate</>}
+                {processing?`? ${processMsg}`:submitting?"? Saving…":<><CircleCheck size={15}/> Sign &Amp; Generate</>}
               </button>
             </div>
           </div>
@@ -673,7 +705,7 @@ function HrDocCard({ doc, onSign, onResign, onAcknowledge }) {
   const isSigned  = doc.status==="SIGNED"||doc.status==="ACKNOWLEDGED";
   const isPending = doc.status==="PENDING_SIGNATURE";
   const isOverdue = isPending&&doc.signByDate&&new Date(doc.signByDate)<new Date();
-  const hasSignedFile = !!(doc._signedCloudUrl||doc.signedFileUrl);
+  const hasSignedFile = !!(doc.hasSignedFile || doc.signed);
   const sc = {
     PENDING_SIGNATURE:{fg:"#d97706",bg:"#fffbeb",label:"Pending Signature"},
     SIGNED:           {fg:"#16a34a",bg:"#f0fdf4",label:"Signed"},
@@ -690,7 +722,7 @@ function HrDocCard({ doc, onSign, onResign, onAcknowledge }) {
           <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:4}}>
             <span style={{fontSize:13,fontWeight:700,color:T.navy}}>{doc.title}</span>
             <span style={{fontSize:10,fontWeight:800,padding:"2px 8px",borderRadius:999,background:sc.bg,color:sc.fg,border:`1px solid ${sc.fg}22`,textTransform:"uppercase"}}>{sc.label}</span>
-            {isOverdue&&<span style={{fontSize:10,fontWeight:800,padding:"2px 8px",borderRadius:999,background:"#fef2f2",color:"#dc2626",border:"1px solid #fca5a5",textTransform:"uppercase"}}>�  Overdue</span>}
+            {isOverdue&&<span style={{fontSize:10,fontWeight:800,padding:"2px 8px",borderRadius:999,background:"#fef2f2",color:"#dc2626",border:"1px solid #fca5a5",textTransform:"uppercase"}}>  Overdue</span>}
           </div>
           <div style={{fontSize:11,color:"#94a3b8"}}>{HR_DOC_LABELS[doc.docType]||doc.docType} · {doc.originalFileName} · Sent {doc.createdAt}</div>
           {doc.notes&&<div style={{fontSize:12,color:"#475569",background:"#f8fafc",borderRadius:8,padding:"6px 10px",marginTop:4,borderLeft:"3px solid #e2e8f0"}}>📝 {doc.notes}</div>}
@@ -810,7 +842,7 @@ export default function Documents() {
   };
 
   const handleDelete=async(documentType)=>{
-    if(!window.confirm("Remove this document?")) return;
+    if(!window.confirm("Remove This Document?")) return;
     const doc=getDocByType(documentType); if(!doc) return;
     try {
       await api.delete(`/api/documents/${doc.id}`);
@@ -821,14 +853,16 @@ export default function Documents() {
 
   // ── Called when DocumentSignerModal completes signing ───────────────────────
   const handleSigned=useCallback((signedData)=>{
-    const isHr = !!(signedData.docType || signedData.originalFileUrl);
+    const isHr = !!signedData.docType;
     if(isHr){
       setHrDocs(prev=>prev.map(d=>d.id===signedData.id
         ?{...d,
           status:        signedData.status||"SIGNED",
           signerName:    signedData.signerName,
           signedAt:      signedData.signedAt||new Date().toLocaleDateString("en-IN"),
-          signedFileUrl: signedData.signedFileUrl||signedData._signedCloudUrl||d.signedFileUrl,
+          signedFileUrl: null,
+          hasSignedFile: true,
+          signed: true,
           _signedCloudUrl:signedData._signedCloudUrl||null,
         }:d));
       setTimeout(fetchHrDocuments, 800);
@@ -839,7 +873,9 @@ export default function Documents() {
           signed:        true,
           signerName:    signedData.signerName,
           signedAt:      signedData.signedAt||new Date().toLocaleDateString("en-IN"),
-          signedFileUrl: signedData.signedFileUrl||signedData._signedCloudUrl||d.signedFileUrl,
+          signedFileUrl: null,
+          hasSignedFile: true,
+          signed: true,
           _signedCloudUrl:signedData._signedCloudUrl||null,
           _signedPdfBlob: signedData._signedPdfBlob||null,
           _signedImgUrl:  signedData._signedImgUrl||null,
@@ -880,35 +916,35 @@ export default function Documents() {
       <div style={{background:`linear-gradient(135deg,${T.navy} 0%,${T.navyMid} 100%)`,padding:"20px 24px",position:"relative",overflow:"hidden"}}>
         <div style={{position:"absolute",top:-40,right:40,width:160,height:160,borderRadius:"50%",background:"rgba(255,107,53,.08)",pointerEvents:"none"}}/>
         <div style={{position:"relative"}}>
-          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:4}}>SamayaHR · Document Vault</p>
+          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:4}}>Document Vault</p>
           <h1 className="fd" style={{fontSize:22,fontWeight:900,color:"#fff",margin:0}}>My Documents</h1>
-          <p style={{fontSize:13,color:"rgba(255,255,255,.55)",marginTop:4}}>Upload, view, download and sign your documents.</p>
+          <p style={{fontSize:13,color:"rgba(255,255,255,.55)",marginTop:4}}>Upload, View, Download And Sign Your Documents.</p>
         </div>
       </div>
 
       <div style={{padding:"20px 24px",display:"flex",flexDirection:"column",gap:18}}>
         {message.text&&(
-          <div className="doc-toast doc-animate" style={{borderColor:message.type==="success"?"#A7F3D0":"#FECACA"}}>
-            <div style={{width:30,height:30,borderRadius:8,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:message.type==="success"?"#ECFDF5":"#FEF2F2"}}>
+          <div className="doc-toast doc-animate" style={{borderColor:message.type==="success"?"#a7f3d0":"#fecaca"}}>
+            <div style={{width:30,height:30,borderRadius:8,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:message.type==="success"?"#ecfdf5":"#fef2f2"}}>
               {message.type==="success"?<Check color="#059669" size={15}/>:<X color="#DC2626" size={15}/>}
             </div>
-            <span style={{fontSize:13,fontWeight:600,color:message.type==="success"?"#065F46":"#991B1B"}}>{message.text}</span>
+            <span style={{fontSize:13,fontWeight:600,color:message.type==="success"?"#065f46":"#991b1b"}}>{message.text}</span>
           </div>
         )}
 
         {/* Stats */}
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:12}}>
           {[
-            {label:"HR Docs",val:hrDocs.length,color:T.coral,bg:"rgba(255,107,53,.08)",icon:<FileText size={16}/>},
-            {label:"Pending Signature",val:pendingHr,color:"#f59e0b",bg:"rgba(245,158,11,.08)",icon:<PenTool size={16}/>},
-            {label:"My Uploads",val:uploadedCount,color:T.teal,bg:"rgba(0,194,168,.08)",icon:<Upload size={16}/>},
-            {label:"Completion",val:`${completionPct}%`,color:"#6366f1",bg:"rgba(99,102,241,.08)",icon:<CircleCheck size={16}/>},
+            {label:"HR Docs",val:hrDocs.length,color:T.coral,bg:"Rgba(255,107,53,.08)",icon:<FileText size={16}/>},
+            {label:"Pending Signature",val:pendingHr,color:"#F59E0B",bg:"Rgba(245,158,11,.08)",icon:<PenTool size={16}/>},
+            {label:"My Uploads",val:uploadedCount,color:T.teal,bg:"Rgba(0,194,168,.08)",icon:<Upload size={16}/>},
+            {label:"Completion",val:`${completionPct}%`,color:"#6366F1",bg:"Rgba(99,102,241,.08)",icon:<CircleCheck size={16}/>},
           ].map(s=>(
             <div key={s.label} className="doc-card" style={{padding:"14px 16px"}}>
               <div style={{display:"flex",alignItems:"center",gap:10}}>
                 <div style={{width:34,height:34,borderRadius:9,background:s.bg,color:s.color,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{s.icon}</div>
                 <div>
-                  <p style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".08em",marginBottom:2}}>{s.label}</p>
+                  <p style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".08Em",marginBottom:2}}>{s.label}</p>
                   <p className="fd" style={{fontSize:20,fontWeight:900,color:T.navy,margin:0}}>{s.val}</p>
                 </div>
               </div>
@@ -932,16 +968,16 @@ export default function Documents() {
           <div className="doc-animate">
             {hrDocs.length===0?(
               <div className="doc-card" style={{padding:"48px 24px",textAlign:"center"}}>
-                <FileText size={40} color="#d1d5db" style={{marginBottom:12}}/>
-                <p style={{fontSize:14,fontWeight:600,color:"#6b7280",margin:"0 0 6px"}}>No HR documents yet</p>
-                <p style={{fontSize:12,color:"#9ca3af",margin:0}}>Your HR team will send documents here.</p>
+                <FileText size={40} color="#D1D5Db" style={{marginBottom:12}}/>
+                <p style={{fontSize:14,fontWeight:600,color:"#6b7280",margin:"0 0 6px"}}>No HR Documents Yet</p>
+                <p style={{fontSize:12,color:"#9ca3af",margin:0}}>Your HR Team Will Send Documents Here.</p>
               </div>
             ):(
               <>
                 {pendingHr>0&&(
                   <div style={{background:"#fffbeb",border:"1px solid #fde68a",borderRadius:12,padding:"12px 16px",marginBottom:8,display:"flex",alignItems:"center",gap:10}}>
-                    <CircleAlert color="#d97706" size={18}/>
-                    <p style={{fontSize:13,fontWeight:600,color:"#92400e",margin:0}}>You have <strong>{pendingHr}</strong> document{pendingHr>1?"s":""} awaiting your signature.</p>
+                    <CircleAlert color="#D97706" size={18}/>
+                    <p style={{fontSize:13,fontWeight:600,color:"#92400e",margin:0}}>You Have <strong>{pendingHr}</strong> document{pendingHr>1?"s":""} awaiting your signature.</p>
                   </div>
                 )}
                 {hrDocs.map(doc=>(
@@ -964,36 +1000,36 @@ export default function Documents() {
                 <span style={{fontSize:12,fontWeight:700,color:T.coral}}>{uploadedCount} / {totalRequired} required docs</span>
               </div>
               <div style={{height:6,background:"#f1f5f9",borderRadius:99,overflow:"hidden"}}>
-                <div style={{height:"100%",borderRadius:99,background:`linear-gradient(90deg,${T.coral},${T.teal})`,width:`${completionPct}%`,transition:"width 0.4s ease"}}/>
+                <div style={{height:"100%",borderRadius:99,background:`linear-gradient(90deg,${T.coral},${T.teal})`,width:`${completionPct}%`,transition:"Width 0.4S Ease"}}/>
               </div>
             </div>
 
             {DOCUMENT_CATEGORIES.map((cat,ci)=>(
               <div key={cat.id} className="doc-card doc-animate" style={{overflow:"hidden",animationDelay:`${ci*.06}s`,marginBottom:14}}>
-                <div style={{padding:"14px 20px",background:"linear-gradient(90deg,#FAFBFF,#F5F7FB)",borderBottom:`1px solid ${T.border}`,display:"flex",alignItems:"center",gap:12}}>
+                <div style={{padding:"14px 20px",background:"Linear-Gradient(90Deg,#Fafbff,#F5F7Fb)",borderBottom:`1px solid ${T.border}`,display:"flex",alignItems:"center",gap:12}}>
                   <span style={{fontSize:20}}>{cat.icon}</span>
                   <div style={{flex:1}}>
                     <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:1}}>{cat.label}</p>
                     <p style={{fontSize:11,color:"#94a3b8"}}>{cat.description}</p>
                   </div>
-                  <div style={{padding:"4px 10px",borderRadius:999,background:"rgba(255,107,53,.08)",border:"1px solid rgba(255,107,53,.15)",fontSize:11,fontWeight:700,color:T.coral}}>
+                  <div style={{padding:"4px 10px",borderRadius:999,background:"Rgba(255,107,53,.08)",border:"1px solid rgba(255,107,53,.15)",fontSize:11,fontWeight:700,color:T.coral}}>
                     {cat.fields.filter(f=>getDocByType(f.key)).length}/{cat.fields.length}
                   </div>
                 </div>
                 <div style={{padding:"16px 20px"}}>
                   {cat.fields.map(field=>{
                     const doc=getDocByType(field.key); const isUpl=uploading[field.key];
-                    const hasSignedVersion=!!(doc?._signedCloudUrl||doc?.signedFileUrl);
+                    const hasSignedVersion=!!(doc?.hasSignedFile||doc?.signed||doc?._signedCloudUrl||doc?.signedFileUrl);
                     return (
                       <div key={field.key} className="doc-row">
-                        <div className="doc-icon-wrap" style={{background:doc?"rgba(0,194,168,.1)":"#F1F5F9",color:doc?T.teal:"#94a3b8"}}>
+                        <div className="doc-icon-wrap" style={{background:doc?"Rgba(0,194,168,.1)":"#f1f5f9",color:doc?T.teal:"#94a3b8"}}>
                           {doc?<Check size={16}/>:<FileText size={16}/>}
                         </div>
                         <div style={{flex:1,minWidth:0}}>
                           <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
                             <span style={{fontSize:13,fontWeight:600,color:T.navy}}>{field.label}</span>
-                            {field.required&&<span style={{fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:999,background:"#FEF2F2",color:"#DC2626",border:"1px solid #FECACA",textTransform:"uppercase"}}>Required</span>}
-                            {doc&&<span style={{fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:999,background:"rgba(0,194,168,.1)",color:T.teal,border:`1px solid rgba(0,194,168,.2)`,textTransform:"uppercase"}}>✓ Uploaded</span>}
+                            {field.required&&<span style={{fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:999,background:"#fef2f2",color:"#dc2626",border:"1px solid #fecaca",textTransform:"uppercase"}}>Required</span>}
+                            {doc&&<span style={{fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:999,background:"Rgba(0,194,168,.1)",color:T.teal,border:`1px solid rgba(0,194,168,.2)`,textTransform:"uppercase"}}>✓ Uploaded</span>}
                             {doc?.signed&&<span style={{fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:999,background:"#f0fdf4",color:"#16a34a",border:"1px solid #bbf7d0",textTransform:"uppercase"}}>✍ Signed</span>}
                           </div>
                           {doc
@@ -1001,7 +1037,7 @@ export default function Documents() {
                                 {doc.fileName} · {formatSize(doc.fileSize)} · {new Date(doc.uploadedAt).toLocaleDateString()}
                                 {doc.signerName&&<span style={{color:"#16a34a",fontWeight:600}}> · Signed by {doc.signerName}</span>}
                               </p>
-                            :<p style={{fontSize:11,color:"#C4C9D4",marginTop:2}}>No file uploaded yet</p>
+                            :<p style={{fontSize:11,color:"#c4c9d4",marginTop:2}}>No File Uploaded Yet</p>
                           }
                         </div>
                         <div style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
@@ -1016,26 +1052,26 @@ export default function Documents() {
                               {/* Download — downloads signed version if available */}
                               <button className="doc-action-btn"
                                 onClick={()=>downloadDocument(doc, true)}
-                                style={{borderColor:"rgba(0,194,168,.3)",color:T.teal,background:"rgba(0,194,168,.05)"}}>
+                                style={{borderColor:"Rgba(0,194,168,.3)",color:T.teal,background:"Rgba(0,194,168,.05)"}}>
                                 <Download size={13}/> {hasSignedVersion?"Signed":"Download"}
                               </button>
                               {/* Sign / Re-sign */}
                               {doc.signed?(
                                 <button className="doc-action-btn"
                                   onClick={()=>handleResignRequest(doc)}
-                                  style={{borderColor:"rgba(255,107,53,.3)",color:T.coral,background:"rgba(255,107,53,.05)"}}>
+                                  style={{borderColor:"Rgba(255,107,53,.3)",color:T.coral,background:"Rgba(255,107,53,.05)"}}>
                                   <RefreshCw size={13}/> Re-sign
                                 </button>
                               ):(
                                 <button className="doc-action-btn"
                                   onClick={()=>openSigning(doc)}
-                                  style={{borderColor:"rgba(255,107,53,.3)",color:T.coral,background:"rgba(255,107,53,.05)"}}>
+                                  style={{borderColor:"Rgba(255,107,53,.3)",color:T.coral,background:"Rgba(255,107,53,.05)"}}>
                                   <PenTool size={13}/> Sign
                                 </button>
                               )}
                               <button className="doc-action-btn"
                                 onClick={()=>handleDelete(field.key)}
-                                style={{borderColor:"#FECACA",color:"#DC2626",background:"#FEF2F2"}}>
+                                style={{borderColor:"#fecaca",color:"#dc2626",background:"#fef2f2"}}>
                                 <X size={13}/>
                               </button>
                             </>
@@ -1043,7 +1079,7 @@ export default function Documents() {
                             <label className="doc-upload-label"
                               style={{background:isUpl?"#94a3b8":`linear-gradient(135deg,${T.coral},#ff8c5a)`,color:"#fff",cursor:isUpl?"not-allowed":"pointer",opacity:isUpl?0.7:1}}>
                               {isUpl?<><span className="doc-spin-icon" style={{display:"inline-block"}}>⟳</span> Uploading…</>:<><Upload size={13}/> Upload</>}
-                              <input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={isUpl} onChange={e=>handleFileChange(e,field.key)} style={{display:"none"}}/>
+                              <input type="file" accept=".Pdf,.Jpg,.Jpeg,.Png" disabled={isUpl} onChange={e=>handleFileChange(e,field.key)} style={{display:"none"}}/>
                             </label>
                           )}
                         </div>

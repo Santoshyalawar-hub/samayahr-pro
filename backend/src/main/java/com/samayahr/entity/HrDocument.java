@@ -58,6 +58,12 @@ public class HrDocument {
     @Column(name = "original_file_public_id", length = 500)
     private String originalFilePublicId;
 
+    @Column(name = "original_file_resource_type", length = 20)
+    private String originalFileResourceType;
+
+    @Column(name = "original_file_access_type", length = 30)
+    private String originalFileAccessType;
+
     @Column(name = "original_file_name", length = 255)
     private String originalFileName;
 
@@ -69,6 +75,12 @@ public class HrDocument {
 
     @Column(name = "signed_file_public_id", length = 500)
     private String signedFilePublicId;
+
+    @Column(name = "signed_file_resource_type", length = 20)
+    private String signedFileResourceType;
+
+    @Column(name = "signed_file_access_type", length = 30)
+    private String signedFileAccessType;
 
     @Column(name = "signed_file_name", length = 255)
     private String signedFileName;
@@ -140,6 +152,10 @@ public class HrDocument {
 
     public String getOriginalFilePublicId() { return originalFilePublicId; }
     public void setOriginalFilePublicId(String originalFilePublicId) { this.originalFilePublicId = originalFilePublicId; }
+    public String getOriginalFileResourceType() { return originalFileResourceType; }
+    public void setOriginalFileResourceType(String value) { this.originalFileResourceType = value; }
+    public String getOriginalFileAccessType() { return originalFileAccessType; }
+    public void setOriginalFileAccessType(String value) { this.originalFileAccessType = value; }
 
     public String getOriginalFileName() { return originalFileName; }
     public void setOriginalFileName(String originalFileName) { this.originalFileName = originalFileName; }
@@ -152,6 +168,10 @@ public class HrDocument {
 
     public String getSignedFilePublicId() { return signedFilePublicId; }
     public void setSignedFilePublicId(String signedFilePublicId) { this.signedFilePublicId = signedFilePublicId; }
+    public String getSignedFileResourceType() { return signedFileResourceType; }
+    public void setSignedFileResourceType(String value) { this.signedFileResourceType = value; }
+    public String getSignedFileAccessType() { return signedFileAccessType; }
+    public void setSignedFileAccessType(String value) { this.signedFileAccessType = value; }
 
     public String getSignedFileName() { return signedFileName; }
     public void setSignedFileName(String signedFileName) { this.signedFileName = signedFileName; }

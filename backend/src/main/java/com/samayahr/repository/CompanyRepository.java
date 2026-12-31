@@ -17,6 +17,9 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     boolean existsByDisplayName(String displayName);
     boolean existsByAdminEmail(String adminEmail);
     boolean existsByTenantCode(String tenantCode);
+    boolean existsByDisplayNameIgnoreCase(String displayName);
+    boolean existsByAdminEmailIgnoreCase(String adminEmail);
+    boolean existsByTenantCodeIgnoreCase(String tenantCode);
     boolean existsByOfficialEmail(String officialEmail);
 
     // ── Find by fields ────────────────────────────────────────────────────────

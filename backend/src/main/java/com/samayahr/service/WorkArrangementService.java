@@ -1,19 +1,30 @@
 package com.samayahr.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.samayahr.dto.request.WorkArrangementRequests;
 import com.samayahr.entity.CompanyShift;
+import com.samayahr.entity.Company;
 import com.samayahr.entity.CompanyHoliday;
 import com.samayahr.entity.EmployeeWorkAssignment;
 import com.samayahr.entity.OfficeLocation;
 import com.samayahr.entity.TenantWorkPolicy;
 import com.samayahr.entity.WorkArrangementChangeRequest;
 import com.samayahr.entity.User;
+import com.samayahr.dto.response.WorkArrangementEmployeePage;
 import com.samayahr.repository.CompanyShiftRepository;
+import com.samayahr.repository.CompanyRepository;
 import com.samayahr.repository.CompanyHolidayRepository;
 import com.samayahr.repository.EmployeeWorkAssignmentRepository;
 import com.samayahr.repository.OfficeLocationRepository;
@@ -31,11 +42,13 @@ public class WorkArrangementService {
     private final EmployeeWorkAssignmentRepository assignmentRepository;
     private final WorkArrangementChangeRequestRepository changeRequestRepository;
     private final CompanyHolidayRepository holidayRepository;
+    private final CompanyRepository companyRepository;
 
     public WorkArrangementService(UserService userService, UserRepository userRepository,
             TenantWorkPolicyRepository policyRepository, OfficeLocationRepository officeRepository,
             CompanyShiftRepository shiftRepository, EmployeeWorkAssignmentRepository assignmentRepository,
-            WorkArrangementChangeRequestRepository changeRequestRepository, CompanyHolidayRepository holidayRepository) {
+            WorkArrangementChangeRequestRepository changeRequestRepository, CompanyHolidayRepository holidayRepository,
+            CompanyRepository companyRepository) {
         this.userService = userService;
         this.userRepository = userRepository;
         this.policyRepository = policyRepository;
@@ -44,6 +57,7 @@ public class WorkArrangementService {
         this.assignmentRepository = assignmentRepository;
         this.changeRequestRepository = changeRequestRepository;
         this.holidayRepository = holidayRepository;
+        this.companyRepository = companyRepository;
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +77,16 @@ public class WorkArrangementService {
         holiday.setRepeatsAnnually(Boolean.TRUE.equals(request.repeatsAnnually()));
         holiday.setActive(request.active() == null || request.active()); holiday.setCreatedBy(actor.getId());
         return holidayRepository.save(holiday);
+    }
+
+    @Transactional
+    public void deleteHoliday(Long id) {
+        User actor = requireTenantManager();
+        CompanyHoliday holiday = holidayRepository.findByIdAndTenantCodeAndCompanyId(
+                id, actor.getTenantCode(), actor.getCompanyId())
+                .orElseThrow(() -> new IllegalArgumentException("Holiday not found in your company"));
+        holiday.setActive(false);
+        holidayRepository.save(holiday);
     }
 
     @Transactional(readOnly = true)
@@ -94,10 +118,13 @@ public class WorkArrangementService {
         policy.setHybridEnabled(request.hybridEnabled());
         policy.setRotationalEnabled(request.rotationalEnabled());
         policy.setFlexibleEnabled(request.flexibleEnabled());
+        if (request.geofenceEnabled() != null) {
+            policy.setGeofenceEnabled(request.geofenceEnabled());
+        }
         policy.setDefaultGeofenceRadiusMeters(request.defaultGeofenceRadiusMeters());
         policy.setTimeZone(request.timeZone());
         policy.setVerifyCheckOutLocation(request.verifyCheckOutLocation());
-        policy.setContinuousLocationEnabled(request.continuousLocationEnabled());
+        policy.setContinuousLocationEnabled(false);
         policy.setLocationRetentionDays(request.locationRetentionDays() == null ? 30 : request.locationRetentionDays());
         policy.setLocationUpdateIntervalSeconds(request.locationUpdateIntervalSeconds() == null ? 30 : request.locationUpdateIntervalSeconds());
         return policyRepository.save(policy);
@@ -110,6 +137,54 @@ public class WorkArrangementService {
         return actor.getRole() == User.Role.EMPLOYEE ? items.stream().filter(OfficeLocation::isActive).toList() : items;
     }
 
+    @Transactional(readOnly = true)
+    public WorkArrangementEmployeePage employeeAssignmentPage(String query, String modeFilter, int requestedPage) {
+        User actor = requireTenantManager();
+        final int pageSize = 5;
+        int page = Math.max(1, requestedPage);
+        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        String filter = modeFilter == null || modeFilter.isBlank() ? "ALL" : modeFilter.trim().toUpperCase(Locale.ROOT);
+        Set<String> allowed = Set.of("ALL", "NOT_ASSIGNED", "WFO", "WFH", "HYBRID", "ROTATIONAL", "FLEXIBLE");
+        if (!allowed.contains(filter)) throw new IllegalArgumentException("Unknown work mode filter");
+
+        LocalDate today = LocalDate.now();
+        Map<String, Long> counts = new HashMap<>();
+        for (String countMode : List.of("ALL", "NOT_ASSIGNED", "WFO", "WFH", "HYBRID", "ROTATIONAL", "FLEXIBLE"))
+            counts.put(countMode, userRepository.countWorkArrangementEmployees(
+                    actor.getTenantCode(), actor.getCompanyId(), needle, countMode, today));
+        long total = counts.getOrDefault(filter, 0L);
+        int totalPages = Math.max(1, (int) Math.ceil(total / (double) pageSize));
+        page = Math.min(page, totalPages);
+        org.springframework.data.domain.Page<User> employeePage = userRepository.findWorkArrangementEmployees(
+                actor.getTenantCode(), actor.getCompanyId(), needle, filter, today,
+                PageRequest.of(page - 1, pageSize, Sort.by(Sort.Direction.ASC, "fullName")));
+        List<User> companyEmployees = employeePage.getContent();
+        Map<Long, EmployeeWorkAssignment> effectiveByEmployee = new HashMap<>();
+        List<Long> pageEmployeeIds = companyEmployees.stream().map(User::getId).toList();
+        if (!pageEmployeeIds.isEmpty()) assignmentRepository.findEffectiveForEmployees(
+                actor.getTenantCode(), actor.getCompanyId(), pageEmployeeIds, today)
+                .forEach(assignment -> effectiveByEmployee.putIfAbsent(assignment.getEmployeeId(), assignment));
+        Map<Long, CompanyShift> shiftsById = shiftRepository
+                .findByTenantCodeAndCompanyIdOrderByShiftNameAsc(actor.getTenantCode(), actor.getCompanyId())
+                .stream().collect(Collectors.toMap(CompanyShift::getId, shift -> shift, (first, ignored) -> first));
+        Map<Long, OfficeLocation> officesById = officeRepository
+                .findByTenantCodeAndCompanyIdOrderByOfficeNameAsc(actor.getTenantCode(), actor.getCompanyId())
+                .stream().collect(Collectors.toMap(OfficeLocation::getId, office -> office, (first, ignored) -> first));
+
+        List<WorkArrangementEmployeePage.EmployeeRow> rows = companyEmployees.stream().map(employee -> {
+                    EmployeeWorkAssignment assignment = effectiveByEmployee.get(employee.getId());
+                    CompanyShift shift = assignment == null ? null : shiftsById.get(assignment.getShiftId());
+                    OfficeLocation office = assignment == null ? null : officesById.get(assignment.getPrimaryOfficeId());
+                    return new WorkArrangementEmployeePage.EmployeeRow(employee.getId(), employee.getFullName(),
+                            employee.getEmployeeId(), employee.getDepartment(), assignment == null ? null : assignment.getWorkMode(),
+                            assignment == null ? null : assignment.getShiftId(), shift == null ? null : shift.getShiftName(),
+                            assignment == null ? null : assignment.getPrimaryOfficeId(), office == null ? null : office.getOfficeName(),
+                            assignment == null ? null : assignment.getEffectiveFrom(), assignment == null ? null : assignment.getEffectiveTo());
+                }).toList();
+        return new WorkArrangementEmployeePage(new ArrayList<>(rows), page, pageSize,
+                total, totalPages, counts);
+    }
+
     @Transactional
     public OfficeLocation saveOffice(Long id, WorkArrangementRequests.Office request) {
         User actor = requireTenantManager();
@@ -120,12 +195,148 @@ public class WorkArrangementService {
         office.setCompanyId(actor.getCompanyId());
         office.setOfficeName(request.officeName().trim());
         office.setAddress(request.address().trim());
+        validateOfficeCoordinates(request.latitude(), request.longitude());
         office.setLatitude(request.latitude());
         office.setLongitude(request.longitude());
+        office.setGeofenceEnabled(request.latitude() != null && request.longitude() != null
+                && (request.geofenceEnabled() == null || request.geofenceEnabled()));
         office.setGeofenceRadiusMeters(request.geofenceRadiusMeters() == null ? 100 : request.geofenceRadiusMeters());
         office.setGeofenceRadiusOverride(Boolean.TRUE.equals(request.geofenceRadiusOverride()));
         office.setActive(request.active() == null || request.active());
-        return officeRepository.save(office);
+        OfficeLocation saved = officeRepository.save(office);
+        return saved;
+    }
+
+    @Transactional
+    public void deleteOffice(Long id) {
+        User actor = requireTenantManager();
+        OfficeLocation office = officeRepository.findByIdAndTenantCodeAndCompanyId(
+                id, actor.getTenantCode(), actor.getCompanyId())
+                .orElseThrow(() -> new IllegalArgumentException("Office not found in your company"));
+        if (assignmentRepository.existsByPrimaryOfficeIdAndTenantCodeAndCompanyId(
+                id, actor.getTenantCode(), actor.getCompanyId()))
+            throw new IllegalStateException("This office is assigned to one or more employees. Reassign them before removing it.");
+        office.setActive(false);
+        officeRepository.save(office);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> geofenceForGlobalAdmin(Long companyId) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        TenantWorkPolicy policy = policyRepository.findByTenantCodeAndCompanyId(company.getTenantCode(), companyId).orElse(null);
+        return java.util.Map.of("enabled", policy != null && policy.isGeofenceEnabled(),
+                "defaultRadiusMeters", policy == null || policy.getDefaultGeofenceRadiusMeters() == null
+                        ? 100 : policy.getDefaultGeofenceRadiusMeters());
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> workModesForGlobalAdmin(Long companyId) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        TenantWorkPolicy policy = policyRepository.findByTenantCodeAndCompanyId(company.getTenantCode(), companyId).orElse(null);
+        return java.util.Map.of("wfhEnabled", policy != null && policy.isWfhEnabled(),
+                "hybridEnabled", policy != null && policy.isHybridEnabled());
+    }
+
+    @Transactional
+    public java.util.Map<String, Object> saveWorkModesForGlobalAdmin(Long companyId,
+            WorkArrangementRequests.CompanyWorkModes request) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        TenantWorkPolicy policy = policyRepository.findByTenantCodeAndCompanyId(company.getTenantCode(), companyId)
+                .orElseGet(() -> {
+                    TenantWorkPolicy created = new TenantWorkPolicy();
+                    created.setTenantCode(company.getTenantCode());
+                    created.setCompanyId(companyId);
+                    return created;
+                });
+        policy.setWfhEnabled(Boolean.TRUE.equals(request.wfhEnabled()));
+        policy.setHybridEnabled(Boolean.TRUE.equals(request.hybridEnabled()));
+        policyRepository.save(policy);
+        return java.util.Map.of("wfhEnabled", policy.isWfhEnabled(), "hybridEnabled", policy.isHybridEnabled());
+    }
+
+    @Transactional
+    public java.util.Map<String, Object> saveGeofenceForGlobalAdmin(Long companyId,
+            WorkArrangementRequests.CompanyGeofence request) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        TenantWorkPolicy policy = policyRepository.findByTenantCodeAndCompanyId(company.getTenantCode(), companyId)
+                .orElseGet(() -> {
+                    TenantWorkPolicy created = new TenantWorkPolicy();
+                    created.setTenantCode(company.getTenantCode());
+                    created.setCompanyId(companyId);
+                    return created;
+                });
+        if (request.enabled() != null) {
+            policy.setGeofenceEnabled(request.enabled());
+        }
+        if (request.defaultRadiusMeters() != null) policy.setDefaultGeofenceRadiusMeters(request.defaultRadiusMeters());
+        policyRepository.save(policy);
+        return java.util.Map.of("enabled", policy.isGeofenceEnabled(),
+                "defaultRadiusMeters", policy.getDefaultGeofenceRadiusMeters());
+    }
+
+    public List<OfficeLocation> officesForGlobalAdmin(Long companyId) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        return officeRepository.findByTenantCodeAndCompanyIdOrderByOfficeNameAsc(company.getTenantCode(), company.getId());
+    }
+
+    private User requireGlobalAdmin() {
+        User actor = userService.getCurrentUser();
+        if (actor.getRole() != User.Role.GLOBAL_ADMIN)
+            throw new AccessDeniedException("Global Admin access is required.");
+        return actor;
+    }
+
+    private void validateOfficeCoordinates(java.math.BigDecimal latitude, java.math.BigDecimal longitude) {
+        if ((latitude == null) != (longitude == null))
+            throw new IllegalArgumentException("Enter both office latitude and longitude, or leave both blank.");
+    }
+
+    @Transactional
+    public OfficeLocation saveOfficeForGlobalAdmin(Long companyId, Long id, WorkArrangementRequests.Office request) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        OfficeLocation office = id == null ? new OfficeLocation() : officeRepository
+                .findByIdAndTenantCodeAndCompanyId(id, company.getTenantCode(), company.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Office not found in this company"));
+        office.setTenantCode(company.getTenantCode());
+        office.setCompanyId(company.getId());
+        office.setOfficeName(request.officeName().trim());
+        office.setAddress(request.address().trim());
+        validateOfficeCoordinates(request.latitude(), request.longitude());
+        office.setLatitude(request.latitude());
+        office.setLongitude(request.longitude());
+        office.setGeofenceEnabled(request.latitude() != null && request.longitude() != null
+                && (request.geofenceEnabled() == null || request.geofenceEnabled()));
+        office.setGeofenceRadiusMeters(request.geofenceRadiusMeters() == null ? 100 : request.geofenceRadiusMeters());
+        office.setGeofenceRadiusOverride(Boolean.TRUE.equals(request.geofenceRadiusOverride()));
+        office.setActive(request.active() == null || request.active());
+        OfficeLocation saved = officeRepository.save(office);
+        return saved;
+    }
+
+    @Transactional
+    public void deleteOfficeForGlobalAdmin(Long companyId, Long id) {
+        requireGlobalAdmin();
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        OfficeLocation office = officeRepository.findByIdAndTenantCodeAndCompanyId(id, company.getTenantCode(), company.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Office not found in this company"));
+        if (assignmentRepository.existsByPrimaryOfficeIdAndTenantCodeAndCompanyId(
+                id, company.getTenantCode(), company.getId()))
+            throw new IllegalStateException("This office is assigned to one or more employees. Reassign them before removing it.");
+        office.setActive(false);
+        officeRepository.save(office);
     }
 
     @Transactional(readOnly = true)
@@ -164,6 +375,16 @@ public class WorkArrangementService {
         return shiftRepository.save(shift);
     }
 
+    @Transactional
+    public void deleteShift(Long id) {
+        User actor = requireTenantManager();
+        CompanyShift shift = shiftRepository.findByIdAndTenantCodeAndCompanyId(
+                id, actor.getTenantCode(), actor.getCompanyId())
+                .orElseThrow(() -> new IllegalArgumentException("Shift not found in your company"));
+        shift.setActive(false);
+        shiftRepository.save(shift);
+    }
+
     @Transactional(readOnly = true)
     public List<EmployeeWorkAssignment> assignments(Long employeeId) {
         User actor = requireTenantManager();
@@ -179,22 +400,31 @@ public class WorkArrangementService {
             throw new AccessDeniedException("Employee access is required");
         EmployeeWorkAssignment assignment = assignmentRepository.findEffective(actor.getId(), actor.getTenantCode(),
                 actor.getCompanyId(), LocalDate.now()).stream().findFirst().orElse(null);
-        if (assignment == null) return java.util.Map.of("assigned", false);
         java.util.Map<String, Object> result = new java.util.HashMap<>();
-        result.put("assigned", true);
+        result.put("assigned", assignment != null);
+        boolean geofenceEnabled = policyRepository.findByTenantCodeAndCompanyId(actor.getTenantCode(), actor.getCompanyId())
+                .map(TenantWorkPolicy::isGeofenceEnabled).orElse(false);
+        result.put("geofenceEnabled", geofenceEnabled);
+        result.put("geofenceRequired", false);
+        policyRepository.findByTenantCodeAndCompanyId(actor.getTenantCode(), actor.getCompanyId()).ifPresent(policy -> {
+            result.put("verifyCheckOutLocation", policy.isVerifyCheckOutLocation());
+            result.put("continuousLocationEnabled", false);
+            result.put("locationUpdateIntervalSeconds", policy.getLocationUpdateIntervalSeconds());
+        });
+        if (assignment == null) return result;
         result.put("workMode", assignment.getWorkMode());
-        result.put("effectiveWorkMode", resolveDailyMode(assignment, LocalDate.now()));
+        String effectiveWorkMode = resolveDailyMode(assignment, LocalDate.now());
+        Long effectiveShiftId = resolveDailyShiftId(assignment, LocalDate.now());
+        result.put("shiftId", assignment.getShiftId());
+        result.put("effectiveShiftId", effectiveShiftId);
+        result.put("effectiveWorkMode", effectiveWorkMode);
+        result.put("geofenceRequired", geofenceEnabled && !"WFH".equalsIgnoreCase(effectiveWorkMode)
+                && !"OFF".equalsIgnoreCase(effectiveWorkMode));
         result.put("effectiveFrom", assignment.getEffectiveFrom());
         result.put("effectiveTo", assignment.getEffectiveTo());
         result.put("schedule", assignment.getScheduleJson());
-        policyRepository.findByTenantCodeAndCompanyId(actor.getTenantCode(), actor.getCompanyId()).ifPresent(policy -> {
-            result.put("verifyCheckOutLocation", policy.isVerifyCheckOutLocation());
-            result.put("continuousLocationEnabled", policy.isContinuousLocationEnabled()
-                    && "WFO".equals(resolveDailyMode(assignment, LocalDate.now())));
-            result.put("locationUpdateIntervalSeconds", policy.getLocationUpdateIntervalSeconds());
-        });
-        if (assignment.getShiftId() != null) shiftRepository
-                .findByIdAndTenantCodeAndCompanyId(assignment.getShiftId(), actor.getTenantCode(), actor.getCompanyId())
+        if (effectiveShiftId != null) shiftRepository
+                .findByIdAndTenantCodeAndCompanyId(effectiveShiftId, actor.getTenantCode(), actor.getCompanyId())
                 .ifPresent(shift -> result.put("shiftName", shift.getShiftName()));
         if (assignment.getPrimaryOfficeId() != null) officeRepository
                 .findByIdAndTenantCodeAndCompanyId(assignment.getPrimaryOfficeId(), actor.getTenantCode(), actor.getCompanyId())
@@ -245,10 +475,10 @@ public class WorkArrangementService {
             throw new IllegalArgumentException("Work arrangement requests cannot change historical dates");
         if (!"FLEXIBLE".equals(mode) && request.shiftId() == null)
             throw new IllegalArgumentException("A shift is required for this work mode");
-        if (("WFO".equals(mode) || "HYBRID".equals(mode)) && request.primaryOfficeId() == null)
+        if (("WFO".equals(mode) || "HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) && request.primaryOfficeId() == null)
             throw new IllegalArgumentException("An office is required for this work mode");
         if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode) || "FLEXIBLE".equals(mode))
-            validateSchedule(mode, request.scheduleJson());
+            validateSchedule(mode, request.scheduleJson(), employee.getTenantCode(), employee.getCompanyId());
         if (request.shiftId() != null) shiftRepository
                 .findByIdAndTenantCodeAndCompanyId(request.shiftId(), employee.getTenantCode(), employee.getCompanyId())
                 .filter(CompanyShift::isActive)
@@ -317,11 +547,44 @@ public class WorkArrangementService {
         try {
             com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
                     .readTree(assignment.getScheduleJson());
-            String dailyMode = schedule.path(date.getDayOfWeek().name()).asText("");
+            com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+            if ("ROTATIONAL".equals(mode) && rotation.isArray() && !rotation.isEmpty()) {
+                LocalDate anchor = schedule.hasNonNull("anchorDate")
+                        ? LocalDate.parse(schedule.path("anchorDate").asText()) : assignment.getEffectiveFrom();
+                long weeks = java.time.temporal.ChronoUnit.WEEKS.between(anchor, date);
+                com.fasterxml.jackson.databind.JsonNode entry = rotation.get(weeklyRotationIndex(anchor, date, rotation.size()));
+                return entry.isObject() ? entry.path("workMode").asText(entry.path("mode").asText(mode))
+                        : entry.asText(mode);
+            }
+            com.fasterxml.jackson.databind.JsonNode day = schedule.path(date.getDayOfWeek().name());
+            String dailyMode = day.isObject() ? day.path("workMode").asText(day.path("mode").asText("")) : day.asText("");
             return dailyMode.isBlank() ? mode : dailyMode.toUpperCase(java.util.Locale.ROOT);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+        } catch (Exception ex) {
             return mode;
         }
+    }
+
+    private Long resolveDailyShiftId(EmployeeWorkAssignment assignment, LocalDate date) {
+        if (!"ROTATIONAL".equals(assignment.getWorkMode())) return assignment.getShiftId();
+        try {
+            com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(assignment.getScheduleJson());
+            com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+            if (!rotation.isArray() || rotation.isEmpty()) return assignment.getShiftId();
+            LocalDate anchor = schedule.hasNonNull("anchorDate")
+                    ? LocalDate.parse(schedule.path("anchorDate").asText()) : assignment.getEffectiveFrom();
+            long weeks = java.time.temporal.ChronoUnit.WEEKS.between(anchor, date);
+            com.fasterxml.jackson.databind.JsonNode entry = rotation.get(weeklyRotationIndex(anchor, date, rotation.size()));
+            return entry.hasNonNull("shiftId") ? entry.path("shiftId").asLong() : assignment.getShiftId();
+        } catch (Exception ex) {
+            return assignment.getShiftId();
+        }
+    }
+
+    static int weeklyRotationIndex(LocalDate anchor, LocalDate date, int cycleLength) {
+        if (cycleLength < 1) throw new IllegalArgumentException("Rotation cycle must contain a week.");
+        int elapsedWeeks = Math.toIntExact(java.time.temporal.ChronoUnit.WEEKS.between(anchor, date));
+        return Math.floorMod(elapsedWeeks, cycleLength);
     }
 
     @Transactional
@@ -337,10 +600,10 @@ public class WorkArrangementService {
         if (!isEnabled(policy, mode)) throw new IllegalArgumentException("Work mode is not enabled for this company");
         if (!"FLEXIBLE".equals(mode) && request.shiftId() == null)
             throw new IllegalArgumentException("A shift is required for this work mode");
-        if (("WFO".equals(mode) || "HYBRID".equals(mode)) && request.primaryOfficeId() == null)
+        if (("WFO".equals(mode) || "HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) && request.primaryOfficeId() == null)
             throw new IllegalArgumentException("An office is required for this work mode");
         if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode) || "FLEXIBLE".equals(mode))
-            validateSchedule(mode, request.scheduleJson());
+            validateSchedule(mode, request.scheduleJson(), actor.getTenantCode(), actor.getCompanyId());
         if (request.primaryOfficeId() != null) officeRepository
                 .findByIdAndTenantCodeAndCompanyId(request.primaryOfficeId(), actor.getTenantCode(), actor.getCompanyId())
                 .filter(OfficeLocation::isActive)
@@ -426,7 +689,7 @@ public class WorkArrangementService {
         };
     }
 
-    private void validateSchedule(String mode, String scheduleJson) {
+    private void validateSchedule(String mode, String scheduleJson, String tenantCode, Long companyId) {
         if (scheduleJson == null || scheduleJson.isBlank())
             throw new IllegalArgumentException("A schedule is required for this work mode");
         final com.fasterxml.jackson.databind.JsonNode schedule;
@@ -437,6 +700,27 @@ public class WorkArrangementService {
         }
         if (schedule == null || !schedule.isObject())
             throw new IllegalArgumentException("Schedule must be a JSON object");
+        com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+        if ("ROTATIONAL".equals(mode) && rotation.isArray()) {
+            if (rotation.isEmpty()) throw new IllegalArgumentException("Rotation must contain at least one weekly shift.");
+            if (schedule.hasNonNull("anchorDate")) {
+                try { LocalDate.parse(schedule.path("anchorDate").asText()); }
+                catch (java.time.DateTimeException ex) { throw new IllegalArgumentException("Rotation anchorDate must use YYYY-MM-DD."); }
+            }
+            for (com.fasterxml.jackson.databind.JsonNode entry : rotation) {
+                if (!entry.isObject()) throw new IllegalArgumentException("Each rotation week must define workMode and shiftId.");
+                String dailyMode = entry.path("workMode").asText(entry.path("mode").asText("")).toUpperCase(java.util.Locale.ROOT);
+                if (!java.util.Set.of("WFO", "WFH", "OFF").contains(dailyMode))
+                    throw new IllegalArgumentException("Each rotation week needs WFO, WFH, or OFF workMode.");
+                if (!entry.hasNonNull("shiftId") || !entry.path("shiftId").canConvertToLong())
+                    throw new IllegalArgumentException("Each rotation week needs a configured company shiftId.");
+                Long shiftId = entry.path("shiftId").asLong();
+                shiftRepository.findByIdAndTenantCodeAndCompanyId(shiftId, tenantCode, companyId)
+                        .filter(CompanyShift::isActive)
+                        .orElseThrow(() -> new IllegalArgumentException("Every rotation shift must be active and belong to this company."));
+            }
+            return;
+        }
         if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) {
             for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
                 String dayMode = schedule.path(day.name()).asText("").toUpperCase(java.util.Locale.ROOT);

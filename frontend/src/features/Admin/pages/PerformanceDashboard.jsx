@@ -577,7 +577,7 @@ export default function AdminPerformanceDashboard() {
       const companyId = localStorage.getItem("companyId");
 
       if (!tenantCode) {
-        setError("Tenant code not found. Please log in again.");
+        setError("Company Workspace Details Are Unavailable. Please Log In Again.");
         setLoading(false);
         return;
       }
@@ -589,7 +589,7 @@ export default function AdminPerformanceDashboard() {
       });
     } catch (err) {
       console.error("Error reading tenant info:", err);
-      setError("Failed to load company information.");
+      setError("Failed To Load Company Information.");
       setLoading(false);
     }
   }, []);
@@ -708,13 +708,13 @@ export default function AdminPerformanceDashboard() {
       const result = response.data;
       if (result.success) {
         await fetchEmployees();
-        alert("✅ Performance validated successfully!");
+        alert("✅ Performance Validated Successfully!");
       } else {
-        alert("❌ Failed to validate: " + result.message);
+        alert("❌ Failed To Validate: " + result.message);
       }
     } catch (err) {
       console.error("Error validating:", err);
-      alert("❌ Failed to validate employee");
+      alert("❌ Failed To Validate Employee");
     }
   };
 
@@ -725,13 +725,13 @@ export default function AdminPerformanceDashboard() {
       const result = response.data;
       if (result.success) {
         await fetchEmployees();
-        alert("✅ Validation revoked successfully!");
+        alert("✅ Validation Revoked Successfully!");
       } else {
-        alert("❌ Failed to revoke: " + result.message);
+        alert("❌ Failed To Revoke: " + result.message);
       }
     } catch (err) {
       console.error("Error revoking:", err);
-      alert("❌ Failed to revoke validation");
+      alert("❌ Failed To Revoke Validation");
     }
   };
 
@@ -749,13 +749,13 @@ export default function AdminPerformanceDashboard() {
         setEditingEmployee(null);
         setEditForm({});
         await fetchEmployees();
-        alert("✅ Performance updated successfully!");
+        alert("✅ Performance Updated Successfully!");
       } else {
-        alert("❌ Failed to update: " + result.message);
+        alert("❌ Failed To Update: " + result.message);
       }
     } catch (err) {
       console.error("Error updating:", err);
-      alert("❌ Failed to update employee performance");
+      alert("❌ Failed To Update Employee Performance");
     }
   };
 
@@ -774,12 +774,12 @@ export default function AdminPerformanceDashboard() {
 
   const handleCreatePerformance = async () => {
     if (!createForm.userId || !createForm.employeeId) {
-      alert("❌ Please select an employee");
+      alert("❌ Please Select An Employee");
       return;
     }
 
     if (!createForm.name || createForm.name.trim() === "") {
-      alert("❌ Employee name is required");
+      alert("❌ Employee Name Is Required");
       return;
     }
 
@@ -788,7 +788,7 @@ export default function AdminPerformanceDashboard() {
     );
 
     if (existingPerformance) {
-      alert("❌ Performance record already exists for this employee in the selected month. Please edit the existing record instead.");
+      alert("❌ Performance Record Already Exists For This Employee In The Selected Month. Please Edit The Existing Record Instead.");
       return;
     }
 
@@ -813,13 +813,13 @@ export default function AdminPerformanceDashboard() {
         setSelectedUserId("");
         await fetchEmployees();
         await fetchAvailableMonths();
-        alert("✅ Performance record created successfully!");
+        alert("✅ Performance Record Created Successfully!");
       } else {
-        alert("❌ Failed to create: " + result.message);
+        alert("❌ Failed To Create: " + result.message);
       }
     } catch (err) {
       console.error("Error creating:", err);
-      alert("❌ Failed to create performance record");
+      alert("❌ Failed To Create Performance Record");
     }
   };
 
@@ -891,7 +891,7 @@ export default function AdminPerformanceDashboard() {
 
   const handleExport = () => {
     if (sortedEmployees.length === 0) {
-      alert("No data to export");
+      alert("No Data To Export");
       return;
     }
 
@@ -957,7 +957,7 @@ export default function AdminPerformanceDashboard() {
         <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ textAlign: "center" }}>
             <RefreshCw size={44} color={T.coral} className="spin" style={{ animation: "apdSpin 1s linear infinite" }} />
-            <p style={{ color: T.navy, fontSize: 18, fontWeight: 800, marginTop: 14 }}>Loading performance data...</p>
+            <p style={{ color: T.navy, fontSize: 18, fontWeight: 800, marginTop: 14 }}>Loading Performance Data...</p>
             <p style={{ color: T.textSoft, fontSize: 13, marginTop: 6 }}>Company: {tenantInfo.companyName}</p>
           </div>
         </div>
@@ -1010,7 +1010,6 @@ export default function AdminPerformanceDashboard() {
             <div>
               <p className="apd-banner-title">{tenantInfo.companyName}</p>
               <p className="apd-banner-sub">
-                Tenant: {tenantInfo.tenantCode}
                 {tenantInfo.companyId && ` • ID: ${tenantInfo.companyId}`}
               </p>
             </div>
@@ -1023,7 +1022,7 @@ export default function AdminPerformanceDashboard() {
         </div>
 
         {availableMonths.length > 0 && (
-          <div className="apd-card apd-month apd-in" style={{ animationDelay: ".04s" }}>
+          <div className="apd-card apd-month apd-in" style={{ animationDelay: ".04S" }}>
             <div className="apd-card-head">
               <div className="apd-card-title-wrap">
                 <div className="apd-card-icon">
@@ -1031,7 +1030,7 @@ export default function AdminPerformanceDashboard() {
                 </div>
                 <div>
                   <p className="apd-card-title">Select Month</p>
-                  <p className="apd-card-sub">Filter performance records by month</p>
+                  <p className="apd-card-sub">Filter Performance Records By Month</p>
                 </div>
               </div>
             </div>
@@ -1079,7 +1078,7 @@ export default function AdminPerformanceDashboard() {
                 </div>
                 <div>
                   <p className="apd-card-title">Performance Distribution</p>
-                  <p className="apd-card-sub">Employee performance breakdown</p>
+                  <p className="apd-card-sub">Employee Performance Breakdown</p>
                 </div>
               </div>
             </div>
@@ -1101,7 +1100,7 @@ export default function AdminPerformanceDashboard() {
                 </div>
                 <div>
                   <p className="apd-card-title">Quick Stats</p>
-                  <p className="apd-card-sub">Key performance highlights</p>
+                  <p className="apd-card-sub">Key Performance Highlights</p>
                 </div>
               </div>
             </div>
@@ -1118,9 +1117,9 @@ export default function AdminPerformanceDashboard() {
                   <span className="apd-quick-val">{employees.filter((e) => (e.currentScore || 0) >= 90).length}</span>
                 </div>
                 <div className="apd-quick-row">
-                  <span className="apd-quick-key">Needs Attention (&lt;70)</span>
-                  <span className="apd-quick-val" style={{ color: "#EF4444" }}>
-                    {employees.filter((e) => (e.currentScore || 0) < 70).length}
+                  <span className="apd-quick-key">Needs Attention (&Lt;70)</span>
+                  <span className="apd-quick-val" style={{ color: "#ef4444" }}>
+                    {employees.filter((e) => (E.Currentscore || 0) < 70).length}
                   </span>
                 </div>
               </div>
@@ -1136,7 +1135,7 @@ export default function AdminPerformanceDashboard() {
               </div>
               <div>
                 <p className="apd-card-title">Filters & Search</p>
-                <p className="apd-card-sub">Find the exact employee record quickly</p>
+                <p className="apd-card-sub">Find The Exact Employee Record Quickly</p>
               </div>
             </div>
           </div>
@@ -1146,7 +1145,7 @@ export default function AdminPerformanceDashboard() {
                 <Search size={18} />
                 <input
                   type="text"
-                  placeholder="Search by name or ID..."
+                  placeholder="Search By Name Or ID..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="apd-input"
@@ -1170,12 +1169,12 @@ export default function AdminPerformanceDashboard() {
               </select>
 
               <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="apd-select">
-                <option value="score-desc">Score: High to Low</option>
-                <option value="score-asc">Score: Low to High</option>
-                <option value="name-asc">Name: A to Z</option>
-                <option value="name-desc">Name: Z to A</option>
-                <option value="attendance-desc">Attendance: High to Low</option>
-                <option value="attendance-asc">Attendance: Low to High</option>
+                <option value="score-desc">Score: High To Low</option>
+                <option value="score-asc">Score: Low To High</option>
+                <option value="name-asc">Name: A To Z</option>
+                <option value="name-desc">Name: Z To A</option>
+                <option value="attendance-desc">Attendance: High To Low</option>
+                <option value="attendance-asc">Attendance: Low To High</option>
               </select>
 
               <button onClick={handleExport} className="apd-btn-soft">
@@ -1194,7 +1193,7 @@ export default function AdminPerformanceDashboard() {
               </div>
               <div>
                 <p className="apd-card-title">Performance Records</p>
-                <p className="apd-card-sub">Employee ranking, status, and actions</p>
+                <p className="apd-card-sub">Employee Ranking, Status, And Actions</p>
               </div>
             </div>
           </div>
@@ -1241,13 +1240,13 @@ export default function AdminPerformanceDashboard() {
             {sortedEmployees.length === 0 && (
               <div className="apd-empty">
                 <Users size={60} color="#CBD5E1" />
-                <p>No performance records found</p>
+                <p>No Performance Records Found</p>
                 <p>
                   {searchTerm || filterDepartment !== "All" || filterStatus !== "All"
-                    ? "Try adjusting your filters"
+                    ? "Try Adjusting Your Filters"
                     : selectedMonth
                     ? `No records for ${formatMonthDisplay(selectedMonth)}`
-                    : "Click 'Add Performance' to create a new record"}
+                    : "Click 'Add Performance' To Create A New Record"}
                 </p>
               </div>
             )}
@@ -1362,7 +1361,7 @@ function EmployeeRow({
             value={editForm.employeeId || ""}
             disabled
             className="apd-input"
-            style={{ marginTop: 8, background: "#F1F5F9" }}
+            style={{ marginTop: 8, background: "#f1f5f9" }}
           />
         </td>
         <td>
@@ -1604,7 +1603,7 @@ function EmployeeModal({ employee, onClose, onValidate, onReject, getStatusClass
                   onClose();
                 }}
                 className="apd-btn-primary"
-                style={{ background: "linear-gradient(135deg,#EF4444,#F87171)", boxShadow: "0 10px 22px rgba(239,68,68,.20)" }}
+                style={{ background: "Linear-Gradient(135Deg,#Ef4444,#F87171)", boxShadow: "0 10px 22px rgba(239,68,68,.20)" }}
               >
                 <XCircle size={16} />
                 Revoke
@@ -1661,7 +1660,7 @@ function CreateModal({
                   onChange={(e) => onUserSelect(e.target.value)}
                   className="apd-select"
                 >
-                  <option value="">-- Select an Employee --</option>
+                  <option value="">-- Select An Employee --</option>
                   {allUsers.map((user) => (
                     <option key={user.id} value={user.id}>
                       {getUserEmployeeId(user)} - {getUserDisplayName(user)}
@@ -1669,10 +1668,10 @@ function CreateModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={18} style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", color: "#94A3B8", pointerEvents: "none" }} />
+                <ChevronDown size={18} style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }} />
               </div>
               {allUsers.length === 0 && (
-                <p style={{ color: "#D97706", fontSize: 12, marginTop: 8 }}>
+                <p style={{ color: "#d97706", fontSize: 12, marginTop: 8 }}>
                   No employees available. All employees already have performance records for the selected month.
                 </p>
               )}
@@ -1687,14 +1686,14 @@ function CreateModal({
                   <input
                     type="month"
                     value={createForm.performanceMonth || ""}
-                    onChange={(e) => updateCreateForm("performanceMonth", e.target.value)}
+                    onChange={(e) => updateCreateForm("Performancemonth", e.target.value)}
                     className="apd-input"
                   />
                 </div>
 
                 <div className="apd-field">
                   <label className="apd-label">Employee ID</label>
-                  <input type="text" value={createForm.employeeId || ""} disabled className="apd-input" style={{ background: "#F1F5F9" }} />
+                  <input type="text" value={createForm.employeeId || ""} disabled className="apd-input" style={{ background: "#f1f5f9" }} />
                 </div>
 
                 <div className="apd-field">
@@ -1704,7 +1703,7 @@ function CreateModal({
                     value={createForm.name || ""}
                     onChange={(e) => updateCreateForm("name", e.target.value)}
                     className="apd-input"
-                    placeholder="Enter employee name"
+                    placeholder="Enter Employee Name"
                   />
                 </div>
 
@@ -1739,7 +1738,7 @@ function CreateModal({
                   <input
                     type="number"
                     value={createForm.currentScore || 0}
-                    onChange={(e) => updateCreateForm("currentScore", parseInt(e.target.value) || 0)}
+                    onChange={(e) => updateCreateForm("Currentscore", parseInt(e.target.value) || 0)}
                     className="apd-input"
                     min="0"
                     max="100"
@@ -1763,7 +1762,7 @@ function CreateModal({
                   <input
                     type="number"
                     value={createForm.tasksCompleted || 0}
-                    onChange={(e) => updateCreateForm("tasksCompleted", parseInt(e.target.value) || 0)}
+                    onChange={(e) => updateCreateForm("Taskscompleted", parseInt(e.target.value) || 0)}
                     className="apd-input"
                     min="0"
                   />
@@ -1774,7 +1773,7 @@ function CreateModal({
                   <input
                     type="number"
                     value={createForm.totalTasks || 0}
-                    onChange={(e) => updateCreateForm("totalTasks", parseInt(e.target.value) || 0)}
+                    onChange={(e) => updateCreateForm("Totaltasks", parseInt(e.target.value) || 0)}
                     className="apd-input"
                     min="0"
                   />
@@ -1797,7 +1796,7 @@ function CreateModal({
                   <input
                     type="number"
                     value={createForm.qualityScore || 0}
-                    onChange={(e) => updateCreateForm("qualityScore", parseInt(e.target.value) || 0)}
+                    onChange={(e) => updateCreateForm("Qualityscore", parseInt(e.target.value) || 0)}
                     className="apd-input"
                     min="0"
                     max="100"

@@ -14,7 +14,7 @@ export function PageHeader({ title, description, actions, meta }) {
 }
 
 export function Button({ variant = "primary", size = "medium", className = "", type = "button", ...props }) {
-  return <button type={type} className={`ui-button ui-button-${variant} ui-button-${size} ${className}`.trim()} {...props} />;
+  return <button type={type} className={`ui-button ui-button-${variant} ui-button-${size}  ${className}`.trim()} {...props} />;
 }
 
 export function Input({ label, hint, error, className = "", ...props }) {
@@ -22,7 +22,7 @@ export function Input({ label, hint, error, className = "", ...props }) {
     <label className={`ui-field ${className}`.trim()}>
       {label && <span className="ui-field-label">{label}</span>}
       <input className={`ui-input${error ? " is-invalid" : ""}`} aria-invalid={Boolean(error)} {...props} />
-      {error ? <span className="ui-field-error">{error}</span> : hint && <span className="ui-field-hint">{hint}</span>}
+      {error ? <span className="ui-field-error">{error}</span> : Hint && <span className="ui-field-hint">{hint}</span>}
     </label>
   );
 }
@@ -43,7 +43,7 @@ export function Card({ title, description, action, children, className = "", ...
 
 export function StatCard({ label, value, helper, icon, tone = "primary", className = "", children }) {
   return (
-    <Card className={`ui-stat-card ui-stat-${tone} ${className}`.trim()}>
+    <Card className={`ui-stat-card ui-stat-${tone}  ${className}`.trim()}>
       <div className="ui-stat-top">
         {icon && <span className="ui-stat-icon" aria-hidden="true">{icon}</span>}
         {helper && <span className="ui-stat-helper">{helper}</span>}
@@ -71,7 +71,7 @@ export function Tabs({ items, value, onChange, label = "Sections" }) {
 }
 
 export function Stepper({ steps, activeStep }) {
-  return <ol className="ui-stepper">{steps.map((step, index) => <li className={`ui-step${index < activeStep ? " is-complete" : ""}${index === activeStep ? " is-active" : ""}`} key={step.label}><span className="ui-step-marker">{index + 1}</span><span>{step.label}</span></li>)}</ol>;
+  return <ol className="ui-stepper">{steps.map((step, index) => <li className={`ui-step${index < activeStep ? " is-complete" : ""}$}${index === activeStep ? " is-active" : ""}`} key={step.label}><span className="ui-step-marker">{index + 1}</span><span>{step.label}</span></li>)}</ol>;
 }
 
 export function Badge({ tone = "neutral", children }) {
@@ -86,11 +86,11 @@ export function Modal({ open, title, description, onClose, children, actions, la
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
   if (!open) return null;
-  return <div className="ui-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}><section className="ui-modal" role="dialog" aria-modal="true" aria-labelledby={labelledBy}><header className="ui-modal-header"><div><h2 id={labelledBy} className="ui-modal-title">{title}</h2>{description && <p className="ui-card-description">{description}</p>}</div><Button variant="ghost" size="small" aria-label="Close dialog" onClick={onClose}>×</Button></header><div className="ui-modal-content">{children}</div>{actions && <footer className="ui-modal-actions">{actions}</footer>}</section></div>;
+  return <div className="ui-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}><section className="ui-modal" role="dialog" aria-modal="true" aria-labelledby={labelledBy}><header className="ui-modal-header"><div><h2 id={labelledBy} className="ui-modal-title">{title}</h2>{description && <p className="ui-card-description">{description}</p>}</div><Button variant="ghost" size="small" aria-label="Close Dialog" onClick={onClose}>×</Button></header><div className="ui-modal-content">{children}</div>{actions && <footer className="ui-modal-actions">{actions}</footer>}</section></div>;
 }
 
 export function Toast({ tone = "neutral", children, onClose }) {
-  return <div className={`ui-toast ui-toast-${tone}`} role={tone === "error" ? "alert" : "status"}><span>{children}</span>{onClose && <Button variant="ghost" size="small" aria-label="Dismiss message" onClick={onClose}>×</Button>}</div>;
+  return <div className={`ui-toast ui-toast-${tone}`} role={tone === "error" ? "alert" : "status"}><span>{children}</span>{onClose && <Button variant="ghost" size="small" aria-label="Dismiss Message" onClick={onClose}>×</Button>}</div>;
 }
 
 export function FeedbackState({ kind = "empty", title, description, action }) {

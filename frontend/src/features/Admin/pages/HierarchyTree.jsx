@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import api from "@/lib/apiClient";
 import { Badge, Button, PageHeader } from "@/components/ui/DesignSystem";
 
@@ -87,7 +87,7 @@ const NodeCard = ({ node, pos, canEdit, onAdd, onEdit, onDelete, onToggle, expan
   const cfg = rc(node.role);
   return (
     <div style={{ position:"absolute", left:pos.x, top:pos.y, width:NW,
-      opacity:dimmed?0.22:1, transition:"opacity .2s", fontFamily:"'Inter',sans-serif" }}>
+      opacity:dimmed?0.22:1, transition:"opacity .2s", fontFamily:"'inter',sans-serif" }}>
       <div style={{
         background:T.card, borderRadius:18,
         border:`1.5px solid ${T.border}`,
@@ -107,7 +107,7 @@ const NodeCard = ({ node, pos, canEdit, onAdd, onEdit, onDelete, onToggle, expan
             background:cfg.grad, margin:"0 auto 11px",
             display:"flex", alignItems:"center", justifyContent:"center",
             fontSize:17, fontWeight:800, color:"#fff",
-            fontFamily:"'Sora',sans-serif",
+            fontFamily:"'sora',sans-serif",
             boxShadow:`0 3px 12px ${cfg.dot}55`,
             overflow:"hidden", flexShrink:0,
           }}>
@@ -123,14 +123,14 @@ const NodeCard = ({ node, pos, canEdit, onAdd, onEdit, onDelete, onToggle, expan
             border:`1px solid ${cfg.dot}30`,
             borderRadius:999, padding:"2px 10px",
             fontSize:9, fontWeight:800, letterSpacing:".1em",
-            fontFamily:"'Sora',sans-serif", marginBottom:7,
+            fontFamily:"'sora',sans-serif", marginBottom:7,
             textTransform:"uppercase",
           }}>{node.role}</div>
 
           {/* name */}
           <div style={{
             fontSize:13, fontWeight:700, color:T.text,
-            fontFamily:"'Sora',sans-serif", lineHeight:1.35, marginBottom:2,
+            fontFamily:"'sora',sans-serif", lineHeight:1.35, marginBottom:2,
             overflow:"hidden", textOverflow:"ellipsis",
             display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical",
           }}>{node.name}</div>
@@ -148,7 +148,7 @@ const NodeCard = ({ node, pos, canEdit, onAdd, onEdit, onDelete, onToggle, expan
           {/* department */}
           {node.department && (
             <div style={{
-              display:"inline-flex", background:"#F1F5F9", borderRadius:6,
+              display:"inline-flex", background:"#f1f5f9", borderRadius:6,
               padding:"2px 8px", fontSize:9, fontWeight:600, color:"#475569",
               marginBottom:7, letterSpacing:".04em",
             }}>{node.department}</div>
@@ -163,20 +163,20 @@ const NodeCard = ({ node, pos, canEdit, onAdd, onEdit, onDelete, onToggle, expan
           {node.childCount > 0 && (
             <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onToggle(node)} style={{
               border:0,background:"transparent",color:T.teal,fontSize:10,fontWeight:700,cursor:"pointer",padding:"3px 6px",
-            }}>{expanded ? "Collapse team" : `Show team (${node.childCount})`}</button>
+            }}>{expanded ? "Collapse Team" : `Show team (${node.childCount})`}</button>
           )}
 
           {/* actions */}
           {canEdit && !node.employeeRecord && (
             <div style={{ display:"flex", gap:5, justifyContent:"center", marginTop:9, flexWrap:"wrap" }}>
-              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onAdd(node)} style={btnStyle("#0D9488","rgba(13,148,136,.08)")}>ï¼‹ Add</button>
-              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onEdit(node)} style={btnStyle("#FF6B35","rgba(255,107,53,.08)")}>✎ Edit</button>
-              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onDelete(node)} style={btnStyle("#EF4444","rgba(239,68,68,.07)")}>✕ Del</button>
+              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onAdd(node)} style={btnStyle("#0d9488","rgba(13,148,136,.08)")}>＋ Add</button>
+              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onEdit(node)} style={btnStyle("#ff6b35","rgba(255,107,53,.08)")}>✎ Edit</button>
+              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onDelete(node)} style={btnStyle("#ef4444","rgba(239,68,68,.07)")}>✕ Del</button>
             </div>
           )}
           {canEdit && node.employeeRecord && (
             <div style={{ display:"flex", justifyContent:"center", marginTop:9 }}>
-              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onEdit(node)} style={btnStyle("#FF6B35","rgba(255,107,53,.08)")}>✎ Reporting line</button>
+              <button onMouseDown={e=>e.stopPropagation()} onClick={()=>onEdit(node)} style={btnStyle("#ff6b35","rgba(255,107,53,.08)")}>✎ Reporting Line</button>
             </div>
           )}
         </div>
@@ -207,7 +207,7 @@ const Modal = ({ title, subtitle, onClose, children }) => (
       <div style={{ background:`linear-gradient(135deg,${T.navy},${T.mid})`, padding:"20px 24px" }}>
         <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
           <div>
-            <div style={{ fontFamily:"'Sora',sans-serif", fontSize:15, fontWeight:900, color:"#fff", marginBottom:2 }}>{title}</div>
+            <div style={{ fontFamily:"'sora',sans-serif", fontSize:15, fontWeight:900, color:"#fff", marginBottom:2 }}>{title}</div>
             {subtitle && <div style={{ fontSize:11, color:"rgba(255,255,255,.5)" }}>{subtitle}</div>}
           </div>
           <button onClick={onClose} style={{ background:"rgba(255,255,255,.12)", border:"none", color:"#fff", width:30, height:30, borderRadius:9, cursor:"pointer", fontSize:14, flexShrink:0 }}>✕</button>
@@ -228,14 +228,14 @@ const Inp = ({value, onChange, placeholder, style={}}) => (
   <input value={value} onChange={onChange} placeholder={placeholder} style={{
     width:"100%", border:`1.5px solid ${T.border}`, borderRadius:10, padding:"10px 13px",
     fontSize:13, color:T.text, outline:"none", boxSizing:"border-box",
-    fontFamily:"'DM Sans',sans-serif", background:"#fff", ...style,
+    fontFamily:"'dm sans',sans-serif", background:"#fff", ...style,
   }}/>
 );
 const Sel = ({value, onChange, children, style={}}) => (
   <select value={value} onChange={onChange} style={{
     width:"100%", border:`1.5px solid ${T.border}`, borderRadius:10, padding:"10px 13px",
     fontSize:13, color:value?"#1e293b":"#94a3b8", outline:"none", boxSizing:"border-box",
-    fontFamily:"'DM Sans',sans-serif", background:"#fff", cursor:"pointer", ...style,
+    fontFamily:"'dm sans',sans-serif", background:"#fff", cursor:"pointer", ...style,
   }}>{children}</select>
 );
 const PrimaryBtn = ({onClick, label, disabled}) => (
@@ -243,7 +243,7 @@ const PrimaryBtn = ({onClick, label, disabled}) => (
     width:"100%", padding:"12px", borderRadius:11,
     background:disabled?"#e2e8f0":`linear-gradient(135deg,${T.coral},#ff8c5a)`,
     color:disabled?T.faint:"#fff", border:"none", fontSize:13, fontWeight:800,
-    cursor:disabled?"not-allowed":"pointer", fontFamily:"'Sora',sans-serif",
+    cursor:disabled?"not-allowed":"pointer", fontFamily:"'sora',sans-serif",
     boxShadow:disabled?"none":"0 4px 16px rgba(255,107,53,.3)",
     transition:"all .2s",
   }}>{label}</button>
@@ -257,7 +257,7 @@ const FPill = ({label, active, onClick}) => (
     background:active?"rgba(255,107,53,.08)":"#fff",
     color:active?T.coral:T.muted,
     fontSize:11, fontWeight:active?700:500, cursor:"pointer",
-    fontFamily:"'DM Sans',sans-serif", transition:"all .15s",
+    fontFamily:"'dm sans',sans-serif", transition:"all .15s",
     whiteSpace:"nowrap",
   }}>{label}</button>
 );
@@ -473,20 +473,20 @@ export default function HierarchyTree({ canEdit = true }) {
   if(loading) return (
     <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:T.bg,flexDirection:"column",gap:12}}>
       <div style={{width:38,height:38,borderRadius:"50%",border:`3px solid ${T.border}`,borderTopColor:T.coral,animation:"spin .7s linear infinite"}}/>
-      <p style={{color:T.faint,fontSize:13,fontFamily:"'DM Sans',sans-serif"}}>Loading org chart…</p>
+      <p style={{color:T.faint,fontSize:13,fontFamily:"'dm sans',sans-serif"}}>Loading Org Chart…</p>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 
   if(error) return (
     <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:T.bg,flexDirection:"column",gap:12}}>
-      <p style={{color:"#ef4444",fontSize:13,fontFamily:"'DM Sans',sans-serif"}}>{error}</p>
+      <p style={{color:"#ef4444",fontSize:13,fontFamily:"'dm sans',sans-serif"}}>{error}</p>
       <button onClick={load} style={{padding:"8px 18px",borderRadius:9,border:`1.5px solid ${T.coral}`,background:"rgba(255,107,53,.08)",color:T.coral,fontSize:12,fontWeight:700,cursor:"pointer"}}>Retry</button>
     </div>
   );
 
   return (
-    <div style={{height:"100vh",display:"flex",flexDirection:"column",background:T.bg,fontFamily:"'DM Sans',sans-serif",overflow:"hidden"}}>
+    <div style={{height:"100vh",display:"flex",flexDirection:"column",background:T.bg,fontFamily:"'dm sans',sans-serif",overflow:"hidden"}}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
         * { box-sizing:border-box; }
@@ -507,11 +507,11 @@ export default function HierarchyTree({ canEdit = true }) {
         {/* search */}
         <div style={{position:"relative",minWidth:220}}>
           <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth={2.5}
-            style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",pointerEvents:"none"}}>
+            style={{position:"absolute",left:11,top:"50%",transform:"translatey(-50%)",pointerEvents:"none"}}>
             <circle cx={11} cy={11} r={8}/><path d="M21 21l-4.35-4.35"/>
           </svg>
-          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, ID, department, role, or manager…"
-            style={{paddingLeft:32,paddingRight:12,paddingTop:8,paddingBottom:8,border:`1.5px solid ${T.border}`,borderRadius:10,fontSize:12,color:T.text,outline:"none",width:"100%",fontFamily:"'DM Sans',sans-serif"}}/>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Name, ID, Department, Role, Or Manager…"
+            style={{paddingLeft:32,paddingRight:12,paddingTop:8,paddingBottom:8,border:`1.5px solid ${T.border}`,borderRadius:10,fontSize:12,color:T.text,outline:"none",width:"100%",fontFamily:"'dm sans',sans-serif"}}/>
         </div>
 
         {/* level filter pills */}
@@ -529,7 +529,7 @@ export default function HierarchyTree({ canEdit = true }) {
             <select value={deptFilt} onChange={e=>setDeptFilt(e.target.value)} style={{
               padding:"6px 10px",borderRadius:9,border:`1.5px solid ${T.border}`,
               background:"#fff",color:deptFilt?T.text:T.faint,fontSize:12,outline:"none",
-              fontFamily:"'DM Sans',sans-serif",cursor:"pointer",
+              fontFamily:"'dm sans',sans-serif",cursor:"pointer",
             }}>
               <option value="">All Departments</option>
               {uniqueDepts.map(d=><option key={d} value={d}>{d}</option>)}
@@ -542,7 +542,7 @@ export default function HierarchyTree({ canEdit = true }) {
           {Object.entries(roleCounts).map(([role,cnt])=>{
             const cfg=rc(role);
             return (
-              <div key={role} style={{display:"flex",alignItems:"center",gap:5,background:"#F8FAFC",border:`1px solid ${T.border}`,borderRadius:8,padding:"4px 10px"}}>
+              <div key={role} style={{display:"flex",alignItems:"center",gap:5,background:"#f8fafc",border:`1px solid ${T.border}`,borderRadius:8,padding:"4px 10px"}}>
                 <div style={{width:7,height:7,borderRadius:"50%",background:cfg.dot,flexShrink:0}}/>
                 <span style={{fontSize:10,color:T.muted,fontWeight:600}}>{role}</span>
                 <span style={{fontSize:10,fontWeight:800,color:T.text}}>{cnt}</span>
@@ -554,9 +554,9 @@ export default function HierarchyTree({ canEdit = true }) {
         {filterActive && (
           <button onClick={()=>{setSearch("");setLevelFilt("");setDeptFilt("");}} style={{
             padding:"6px 12px",borderRadius:8,border:`1.5px solid rgba(239,68,68,.3)`,
-            background:"rgba(239,68,68,.07)",color:"#EF4444",fontSize:11,fontWeight:700,cursor:"pointer",
-            fontFamily:"'DM Sans',sans-serif",
-          }}>✕ Clear filters</button>
+            background:"rgba(239,68,68,.07)",color:"#ef4444",fontSize:11,fontWeight:700,cursor:"pointer",
+            fontFamily:"'dm sans',sans-serif",
+          }}>✕ Clear Filters</button>
         )}
       </div>
 
@@ -567,11 +567,11 @@ export default function HierarchyTree({ canEdit = true }) {
           <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100%",flexDirection:"column",gap:16}}>
             <div style={{fontSize:52,filter:"grayscale(.3)"}}>🏢</div>
             <div style={{textAlign:"center"}}>
-              <p style={{fontSize:18,fontWeight:800,color:T.text,margin:"0 0 6px",fontFamily:"'Sora',sans-serif"}}>
-                {filterActive ? "No results match your filters" : "No org chart yet"}
+              <p style={{fontSize:18,fontWeight:800,color:T.text,margin:"0 0 6px",fontFamily:"'sora',sans-serif"}}>
+                {filterActive ? "No Results Match Your Filters" : "No Org Chart Yet"}
               </p>
               <p style={{fontSize:13,color:T.muted,margin:0}}>
-                {filterActive ? "Try clearing your filters" : canEdit ? "Create the root node to get started" : "The org chart hasn't been set up yet"}
+                {filterActive ? "Try Clearing Your Filters" : canEdit ? "Create The Root Node To Get Started" : "The Org Chart Hasn't Been Set Up Yet"}
               </p>
             </div>
             {filterActive && (
@@ -586,11 +586,11 @@ export default function HierarchyTree({ canEdit = true }) {
             {/* subtle dot grid background */}
             <svg style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none",opacity:.4}}>
               <defs>
-                <pattern id="dots" width={28} height={28} patternUnits="userSpaceOnUse">
+                <pattern id="dots" width={28} height={28} patternUnits="Userspaceonuse">
                   <circle cx={2} cy={2} r={1} fill="#CBD5E1"/>
                 </pattern>
               </defs>
-              <rect width="100%" height="100%" fill="url(#dots)"/>
+              <rect width="100%" height="100%" fill="Url(#Dots)"/>
             </svg>
 
             <div style={{
@@ -603,7 +603,7 @@ export default function HierarchyTree({ canEdit = true }) {
               <svg style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none"}}>
                 <defs>
                   <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L6,3 z" fill={T.border}/>
+                    <path d="M0,0 L0,6 L6,3 Z" fill={T.border}/>
                   </marker>
                 </defs>
                 {dispConn.map((c,i)=>{
@@ -644,18 +644,18 @@ export default function HierarchyTree({ canEdit = true }) {
             display:"flex",flexDirection:"column",alignItems:"center",gap:2,
           }}>
             <ZBtn onClick={zoomIn} title="Zoom In">
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 5v14M5 12h14"/></svg>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="Currentcolor" strokeWidth={2.5}><path d="M12 5V14M5 12H14"/></svg>
             </ZBtn>
             <div style={{fontSize:10,fontWeight:700,color:T.muted,padding:"4px 2px",minWidth:38,textAlign:"center"}}>
               {Math.round(scale*100)}%
             </div>
             <ZBtn onClick={zoomOut} title="Zoom Out">
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M5 12h14"/></svg>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="Currentcolor" strokeWidth={2.5}><path d="M5 12H14"/></svg>
             </ZBtn>
             <div style={{height:1,background:T.border,width:"100%",margin:"2px 0"}}/>
-            <ZBtn onClick={fitAll} title="Fit to screen">
-              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
-                <path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M8 21H5a2 2 0 01-2-2v-3M16 3h3a2 2 0 012 2v3M16 21h3a2 2 0 002-2v-3"/>
+            <ZBtn onClick={fitAll} title="Fit To Screen">
+              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="Currentcolor" strokeWidth={2.2}>
+                <path d="M8 3H5A2 2 0 00-2 2V3M21 8V5A2 2 0 00-2-2H-3M8 21H5A2 2 0 01-2-2V-3M16 3H3A2 2 0 012 2V3M16 21H3A2 2 0 002-2V-3"/>
               </svg>
             </ZBtn>
           </div>
@@ -664,22 +664,22 @@ export default function HierarchyTree({ canEdit = true }) {
         {/* ─── HELP TIP ─── */}
         {displayTree && (
           <div style={{position:"absolute",bottom:24,left:24,background:"rgba(255,255,255,.9)",backdropFilter:"blur(8px)",borderRadius:10,padding:"8px 14px",border:`1px solid ${T.border}`,boxShadow:"0 2px 12px rgba(0,0,0,.08)"}}>
-            <p style={{fontSize:10,color:T.faint,margin:0,fontWeight:500}}>🖱 Scroll to zoom · Drag to pan</p>
+            <p style={{fontSize:10,color:T.faint,margin:0,fontWeight:500}}>🖱 Scroll To Zoom · Drag To Pan</p>
           </div>
         )}
       </div>
 
       {/* ─── CREATE ROOT MODAL ─── */}
       {rootModal && (
-        <Modal title="Create Root Node" subtitle="This will be the top of your org chart" onClose={()=>setRootModal(false)}>
-          <Fld label="Full Name"><Inp value={form.name||""} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="e.g. John Smith"/></Fld>
+        <Modal title="Create Root Node" subtitle="This Will Be The Top Of Your Org Chart" onClose={()=>setRootModal(false)}>
+          <Fld label="Full Name"><Inp value={form.name||""} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="E.G. John Smith"/></Fld>
           <Fld label="Role">
             <Sel value={form.role||""} onChange={e=>setForm(f=>({...f,role:e.target.value}))}>
               {["CEO","Co-Founder","CTO","CFO","COO","VP","Director"].map(r=><option key={r} value={r}>{r}</option>)}
             </Sel>
           </Fld>
-          <Fld label="Title / Designation"><Inp value={form.designation||""} onChange={e=>setForm(f=>({...f,designation:e.target.value}))} placeholder="e.g. Chief Executive Officer"/></Fld>
-          <Fld label="Department"><Inp value={form.department||""} onChange={e=>setForm(f=>({...f,department:e.target.value}))} placeholder="e.g. Executive"/></Fld>
+          <Fld label="Title / Designation"><Inp value={form.designation||""} onChange={e=>setForm(f=>({...f,designation:e.target.value}))} placeholder="E.G. Chief Executive Officer"/></Fld>
+          <Fld label="Department"><Inp value={form.department||""} onChange={e=>setForm(f=>({...f,department:e.target.value}))} placeholder="E.G. Executive"/></Fld>
           <div style={{marginTop:4}}><PrimaryBtn onClick={createRoot} disabled={saving||!form.name||!form.role} label={saving?"Creating…":"Create Root Node"}/></div>
         </Modal>
       )}
@@ -688,7 +688,7 @@ export default function HierarchyTree({ canEdit = true }) {
       {addModal && (
         <Modal title="Add Team Member" subtitle={`Reporting to ${addModal.parentNode.name}`} onClose={()=>setAddModal(null)}>
           <div style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",background:T.bg,borderRadius:10,marginBottom:16}}>
-            <div style={{width:38,height:38,borderRadius:"50%",background:rc(addModal.parentNode.role).grad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,color:"#fff",fontFamily:"'Sora',sans-serif",flexShrink:0}}>
+            <div style={{width:38,height:38,borderRadius:"50%",background:rc(addModal.parentNode.role).grad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,color:"#fff",fontFamily:"'sora',sans-serif",flexShrink:0}}>
               {initials(addModal.parentNode.name)}
             </div>
             <div>
@@ -696,15 +696,15 @@ export default function HierarchyTree({ canEdit = true }) {
               <div style={{fontSize:10,color:T.faint}}>{addModal.parentNode.role}{addModal.parentNode.designation?` · ${addModal.parentNode.designation}`:""}</div>
             </div>
           </div>
-          <Fld label="Full Name"><Inp value={form.name||""} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Full name"/></Fld>
+          <Fld label="Full Name"><Inp value={form.name||""} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Full Name"/></Fld>
           <Fld label="Role / Level">
             <Sel value={form.role||""} onChange={e=>setForm(f=>({...f,role:e.target.value}))}>
-              <option value="">Select role…</option>
+              <option value="">Select Role…</option>
               {dynamicRoles.map(r=><option key={r} value={r}>{r}</option>)}
             </Sel>
           </Fld>
-          <Fld label="Title / Designation"><Inp value={form.designation||""} onChange={e=>setForm(f=>({...f,designation:e.target.value}))} placeholder="e.g. Senior Engineer"/></Fld>
-          <Fld label="Department"><Inp value={form.department||""} onChange={e=>setForm(f=>({...f,department:e.target.value}))} placeholder="e.g. Engineering"/></Fld>
+          <Fld label="Title / Designation"><Inp value={form.designation||""} onChange={e=>setForm(f=>({...f,designation:e.target.value}))} placeholder="E.G. Senior Engineer"/></Fld>
+          <Fld label="Department"><Inp value={form.department||""} onChange={e=>setForm(f=>({...f,department:e.target.value}))} placeholder="E.G. Engineering"/></Fld>
           <div style={{marginTop:4}}><PrimaryBtn onClick={submitAdd} disabled={saving||!form.name||!form.role} label={saving?"Adding…":"Add Member"}/></div>
         </Modal>
       )}
@@ -716,7 +716,7 @@ export default function HierarchyTree({ canEdit = true }) {
             <>
               <Fld label="Reporting Manager">
                 <Sel value={form.reportingManagerId||""} onChange={e=>setForm(f=>({...f,reportingManagerId:e.target.value}))}>
-                  <option value="">No manager assigned</option>
+                  <option value="">No Manager Assigned</option>
                   {allNodes.filter(n=>n.userId && n.userId!==editModal.userId).map(n=>(
                     <option key={n.userId} value={n.userId}>{n.name}{n.designation?` · ${n.designation}`:""}</option>
                   ))}
@@ -725,15 +725,15 @@ export default function HierarchyTree({ canEdit = true }) {
               <div style={{marginTop:4}}><PrimaryBtn onClick={submitEdit} disabled={saving} label={saving?"Saving…":"Save Reporting Line"}/></div>
             </>
           ) : <>
-          <Fld label="Full Name"><Inp value={form.name||""} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Full name"/></Fld>
+          <Fld label="Full Name"><Inp value={form.name||""} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Full Name"/></Fld>
           <Fld label="Role / Level">
             <Sel value={form.role||""} onChange={e=>setForm(f=>({...f,role:e.target.value}))}>
               {dynamicRoles.map(r=><option key={r} value={r}>{r}</option>)}
             </Sel>
           </Fld>
-          <Fld label="Title / Designation"><Inp value={form.designation||""} onChange={e=>setForm(f=>({...f,designation:e.target.value}))} placeholder="e.g. VP of Engineering"/></Fld>
-          <Fld label="Department"><Inp value={form.department||""} onChange={e=>setForm(f=>({...f,department:e.target.value}))} placeholder="e.g. Engineering"/></Fld>
-          <Fld label="Photo URL (optional)"><Inp value={form.photo||""} onChange={e=>setForm(f=>({...f,photo:e.target.value}))} placeholder="https://…"/></Fld>
+          <Fld label="Title / Designation"><Inp value={form.designation||""} onChange={e=>setForm(f=>({...f,designation:e.target.value}))} placeholder="E.G. Vp Of Engineering"/></Fld>
+          <Fld label="Department"><Inp value={form.department||""} onChange={e=>setForm(f=>({...f,department:e.target.value}))} placeholder="E.G. Engineering"/></Fld>
+          <Fld label="Photo URL (Optional)"><Inp value={form.photo||""} onChange={e=>setForm(f=>({...f,photo:e.target.value}))} placeholder="Https://…"/></Fld>
           <div style={{marginTop:4}}><PrimaryBtn onClick={submitEdit} disabled={saving||!form.name} label={saving?"Saving…":"Save Changes"}/></div>
           </>}
         </Modal>
@@ -741,18 +741,18 @@ export default function HierarchyTree({ canEdit = true }) {
 
       {/* ─── DELETE CONFIRM MODAL ─── */}
       {delModal && (
-        <Modal title="Delete Node" subtitle="This will also remove all child nodes" onClose={()=>setDelModal(null)}>
+        <Modal title="Delete Node" subtitle="This Will Also Remove All Child Nodes" onClose={()=>setDelModal(null)}>
           <div style={{padding:"16px",background:"rgba(239,68,68,.06)",border:"1.5px solid rgba(239,68,68,.2)",borderRadius:12,marginBottom:18}}>
             <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <div style={{width:42,height:42,borderRadius:"50%",background:rc(delModal.role).grad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:"#fff",fontFamily:"'Sora',sans-serif",flexShrink:0}}>
+              <div style={{width:42,height:42,borderRadius:"50%",background:rc(delModal.role).grad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:"#fff",fontFamily:"'sora',sans-serif",flexShrink:0}}>
                 {initials(delModal.name)}
               </div>
               <div>
                 <div style={{fontSize:13,fontWeight:700,color:T.text}}>{delModal.name}</div>
                 <div style={{fontSize:11,color:T.muted}}>{delModal.role}{delModal.designation?` · ${delModal.designation}`:""}</div>
                 {delModal.children?.length>0 && (
-                  <div style={{fontSize:10,color:"#EF4444",marginTop:3,fontWeight:600}}>
-                    �  {delModal.children.length} child node{delModal.children.length!==1?"s":""} will also be deleted
+                  <div style={{fontSize:10,color:"#ef4444",marginTop:3,fontWeight:600}}>
+                      {delModal.children.length} child node{delModal.children.length!==1?"s":""} will also be deleted
                   </div>
                 )}
               </div>
@@ -760,15 +760,15 @@ export default function HierarchyTree({ canEdit = true }) {
           </div>
           <button onClick={submitDelete} disabled={saving} style={{
             width:"100%",padding:"12px",borderRadius:11,
-            background:saving?"#e2e8f0":"linear-gradient(135deg,#EF4444,#F87171)",
+            background:saving?"#e2e8f0":"linear-gradient(135deg,#ef4444,#f87171)",
             color:saving?T.faint:"#fff",border:"none",fontSize:13,fontWeight:800,
-            cursor:saving?"not-allowed":"pointer",fontFamily:"'Sora',sans-serif",
+            cursor:saving?"not-allowed":"pointer",fontFamily:"'sora',sans-serif",
             boxShadow:saving?"none":"0 4px 16px rgba(239,68,68,.3)",
           }}>{saving?"Deleting…":"Delete Node"}</button>
           <button onClick={()=>setDelModal(null)} style={{
             width:"100%",marginTop:8,padding:"10px",borderRadius:11,
             background:"#fff",border:`1.5px solid ${T.border}`,color:T.muted,
-            fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",
+            fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"'dm sans',sans-serif",
           }}>Cancel</button>
         </Modal>
       )}

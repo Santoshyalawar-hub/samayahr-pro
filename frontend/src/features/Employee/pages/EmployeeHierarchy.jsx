@@ -77,7 +77,7 @@ const OrgNode = ({ node, level = 0 }) => {
         {node.employeeId && <p style={{fontSize:9,color:"#94a3b8",marginTop:3}}>{node.employeeId}</p>}
         {node.department && <p style={{fontSize:9,color:T.teal,fontWeight:700,marginTop:3}}>{node.department}</p>}
         {hasChildren && <button type="button" onClick={()=>setExpanded(value=>!value)} style={{marginTop:8,border:0,background:"transparent",color:T.teal,fontSize:10,fontWeight:700,cursor:"pointer"}}>
-          {expanded ? "Collapse team" : `View team (${node.children.length})`}
+          {expanded ? "Collapse Team" : `View team (${node.children.length})`}
         </button>}
       </div>
 
@@ -130,7 +130,7 @@ export default function EmployeeHierarchy() {
       })
       .catch(err => {
         if (err.response?.status === 404) setTree(null);
-        else setError("Failed to load organisation chart.");
+        else setError("Failed To Load Organisation Chart.");
       })
       .finally(() => setLoading(false));
   }, [tenantCode]);
@@ -155,23 +155,23 @@ export default function EmployeeHierarchy() {
         <div style={{position:"absolute",bottom:-30,right:260,width:100,height:100,borderRadius:"50%",background:"rgba(0,194,168,.07)",pointerEvents:"none"}}/>
         <div style={{position:"relative",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
           <div>
-            <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:4}}>SamayaHR · Organisation</p>
+            <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:4}}>Organisation</p>
             <h1 className="fd" style={{fontSize:23,fontWeight:900,color:"#fff",margin:0}}>Org Chart</h1>
             <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:4}}>{companyName}</p>
           </div>
-          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, ID, department, role…" aria-label="Search company hierarchy"
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Name, ID, Department, Role…" aria-label="Search Company Hierarchy"
             style={{width:"min(360px,100%)",padding:"11px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.2)",background:"rgba(255,255,255,.1)",color:"#fff",outline:"none"}} />
           {tree && (
             <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
               {[
-                {label:"CEO",        val:roleCounts.CEO,           accent:T.coral,   bg:"rgba(255,107,53,.15)"},
-                {label:"Managers",   val:roleCounts.Manager,       accent:T.teal,    bg:"rgba(0,194,168,.15)"},
-                {label:"Team Leads", val:roleCounts["Team Lead"],  accent:"#6366F1", bg:"rgba(99,102,241,.15)"},
-                {label:"Members",    val:roleCounts["Team Member"], accent:"#94a3b8", bg:"rgba(148,163,184,.15)"},
+                {label:"CEO",        val:roleCounts.CEO,           accent:T.coral,   bg:"Rgba(255,107,53,.15)"},
+                {label:"Managers",   val:roleCounts.Manager,       accent:T.teal,    bg:"Rgba(0,194,168,.15)"},
+                {label:"Team Leads", val:roleCounts["Team Lead"],  accent:"#6366F1", bg:"Rgba(99,102,241,.15)"},
+                {label:"Members",    val:roleCounts["Team Member"], accent:"#94A3B8", bg:"Rgba(148,163,184,.15)"},
               ].map(r => (
                 <div key={r.label} style={{padding:"6px 12px",borderRadius:10,background:r.bg,border:"1px solid rgba(255,255,255,.12)",textAlign:"center",minWidth:52}}>
                   <p className="fd" style={{fontSize:16,fontWeight:900,color:r.accent,lineHeight:1}}>{r.val}</p>
-                  <p style={{fontSize:9,color:"rgba(255,255,255,.55)",marginTop:2,fontWeight:600}}>{r.label}</p>
+                  <p style={{fontSize:9,color:"Rgba(255,255,255,.55)",marginTop:2,fontWeight:600}}>{r.label}</p>
                 </div>
               ))}
             </div>
@@ -182,13 +182,13 @@ export default function EmployeeHierarchy() {
       <div style={{padding:"0 26px"}}>
         {loading && (
           <div style={{textAlign:"center",padding:"60px 20px"}}>
-            <p style={{fontSize:13,color:"#94a3b8",fontWeight:600}}>Loading organisation chart…</p>
+            <p style={{fontSize:13,color:"#94a3b8",fontWeight:600}}>Loading Organisation Chart…</p>
           </div>
         )}
 
         {!loading && error && (
-          <div style={{padding:"14px 18px",borderRadius:12,background:"#FEF2F2",border:"1.5px solid #FECACA",marginBottom:16}}>
-            <p style={{fontSize:13,color:"#991B1B"}}>{error}</p>
+          <div style={{padding:"14px 18px",borderRadius:12,background:"#fef2f2",border:"1.5px solid #fecaca",marginBottom:16}}>
+            <p style={{fontSize:13,color:"#991b1b"}}>{error}</p>
           </div>
         )}
 
@@ -196,7 +196,7 @@ export default function EmployeeHierarchy() {
           <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"80px 20px",textAlign:"center"}}>
             <span style={{fontSize:52,marginBottom:16,display:"block"}}>🏢</span>
             <p className="fd" style={{fontSize:16,fontWeight:900,color:T.navy,marginBottom:6}}>No Hierarchy Set Up Yet</p>
-            <p style={{fontSize:13,color:"#64748b"}}>Your admin hasn't configured the organisation chart yet. Check back later.</p>
+            <p style={{fontSize:13,color:"#64748b"}}>Your Admin Hasn't Configured The Organisation Chart Yet. Check Back Later.</p>
           </div>
         )}
 

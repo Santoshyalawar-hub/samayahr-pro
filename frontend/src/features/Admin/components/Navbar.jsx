@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api, { API_BASE_URL } from "@/lib/apiClient";
+import NotificationBell from "@/features/shared/NotificationBell";
+import RolePageSearch from "@/features/shared/RolePageSearch";
 
 /* ─────────────────────────────────────────────────────────────
    Company Logo Component
@@ -48,15 +50,15 @@ function CompanyLogo({ logoUrl, companyName, size = 36, radius = 9 }) {
    GET /api/global-admin/companies/by-tenant/{tenantCode}
    → Company.logoUrl (Cloudinary CDN URL)
 ───────────────────────────────────────────────────────────── */
-const TopNav = ({ onLogout }) => {
+const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
   const [time,    setTime]    = useState(new Date());
   const [scrolled,setScrolled]= useState(false);
+  const tenantCode  = (localStorage.getItem("tenantCode")  || "").trim();
   const [logoUrl, setLogoUrl] = useState(
-    () => localStorage.getItem("companyLogoUrl") || ""
+    () => localStorage.getItem("companyBrandTenantCode") === tenantCode ? (localStorage.getItem("companyLogoUrl") || "") : ""
   );
 
-  const companyName = (localStorage.getItem("companyName") || "Workspace").trim();
-  const tenantCode  = (localStorage.getItem("tenantCode")  || "").trim();
+  const [companyName, setCompanyName] = useState(() => localStorage.getItem("companyBrandTenantCode") === tenantCode ? (localStorage.getItem("companyName") || "Your company").trim() : "Your company");
   const role        = (localStorage.getItem("role")        || "Admin").trim();
 
   /* ── Clock + scroll listener ── */
@@ -76,19 +78,22 @@ const TopNav = ({ onLogout }) => {
 
     /* If sidebar already cached it, use instantly */
     const cached = localStorage.getItem("companyLogoUrl");
-    if (cached) { setLogoUrl(cached); return; }
+    if (cached) setLogoUrl(cached);
 
     const fetchLogo = async () => {
       try {
         const res  = await api.get(
-          `/api/global-admin/companies/by-tenant/${tenantCode}`
+          `/api/tenant/branding`
         );
         const json = res.data;
-        const url  = (json?.data ?? json)?.logoUrl || "";
-        if (url) {
-          setLogoUrl(url);
-          localStorage.setItem("companyLogoUrl", url);
-        }
+        const branding = json?.data ?? json;
+        const url  = branding?.logoUrl || "";
+        const name = branding?.name || branding?.displayName;
+        if (name) { setCompanyName(name); localStorage.setItem("companyName", name); }
+        localStorage.setItem("companyBrandTenantCode", tenantCode);
+        setLogoUrl(url);
+        if (url) localStorage.setItem("companyLogoUrl", url);
+        else localStorage.removeItem("companyLogoUrl");
       } catch { /* silently fall back to initials */ }
     };
 
@@ -117,7 +122,7 @@ const TopNav = ({ onLogout }) => {
         .tn-fd   { font-family: 'Sora', sans-serif; }
 
         .tn-nav {
-          height: 64px;
+          height: 72px;
           background: #fff;
           border-bottom: 1px solid #f0f0f0;
           display: flex;
@@ -137,16 +142,13 @@ const TopNav = ({ onLogout }) => {
 
         /* ── Logo + company name pill ── */
         .tn-brand {
-          display: flex; align-items: center; gap: 10px;
-          padding: 5px 14px 5px 6px;
-          background: #f7f8fa;
-          border: 1.5px solid #e5e7eb;
-          border-radius: 13px;
+          display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px;
+          padding: 0; background: transparent; border: 0; border-radius: 0;
         }
-        .tn-brand-info { line-height: 1.25; }
+        .tn-brand-info { line-height: 1.15; min-width: 0; max-width: 180px; }
         .tn-brand-name {
-          font-size: 13px; font-weight: 700; color: #0D1F2D;
-          white-space: nowrap; max-width: 160px;
+          font-size: 12px; font-weight: 700; color: #0D1F2D;
+          white-space: nowrap; max-width: 180px; text-align:left;
           overflow: hidden; text-overflow: ellipsis;
           font-family: 'Sora', sans-serif;
         }
@@ -227,6 +229,23 @@ const TopNav = ({ onLogout }) => {
           background: #FF6B35; transform: translateY(-1px);
           box-shadow: 0 4px 14px rgba(255,107,53,.3);
         }
+        .tn-nav { width:100%; min-width:0; box-sizing:border-box; gap:12px; }
+        .tn-left, .tn-right { min-width:0; }
+        @media (max-width: 1100px) {
+          .tn-nav { padding-inline:12px; gap:8px; }
+          .tn-center { display:none; }
+          .tn-brand-name { max-width:110px; }
+          .tn-right { gap:6px; }
+        }
+        @media (max-width: 720px) {
+          .tn-nav { padding-inline:8px; gap:6px; }
+          .tn-left { gap:6px; }
+          .tn-divider, .tn-breadcrumb, .tn-user > div:last-child { display:none; }
+          .tn-brand { padding-right:6px; }
+          .tn-brand-name { max-width:76px; font-size:10px; }
+          .tn-brand > img, .tn-brand > div[style*="width: 42px"] { width:34px !important; height:34px !important; }
+          .tn-logout { width:38px; height:38px; padding:0; justify-content:center; font-size:0; }
+        }
       `}</style>
 
       <nav className={`tn-root tn-nav${scrolled ? " scrolled" : ""}`}>
@@ -240,13 +259,10 @@ const TopNav = ({ onLogout }) => {
               logoUrl={logoUrl}
               companyName={companyName}
               size={36}
-              radius={9}
+              radius={10}
             />
             <div className="tn-brand-info">
               <div className="tn-brand-name">{companyName}</div>
-              {tenantCode && (
-                <div className="tn-tenant-pill">{tenantCode}</div>
-              )}
             </div>
           </div>
 
@@ -271,24 +287,19 @@ const TopNav = ({ onLogout }) => {
           </div>
         </div>
 
+        <RolePageSearch pages={pageOptions} navigateTo={navigateTo} />
+
         {/* ── Right: Notif + User + Logout ── */}
         <div className="tn-right">
 
           {/* Notification bell */}
-          <button className="tn-notif-btn">
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-            </svg>
-            <div className="tn-badge" />
-          </button>
+          <NotificationBell roleGroup="ADMIN" navigateTo={navigateTo} className="tn-notif-btn" />
 
           {/* User pill */}
           <div className="tn-user">
             <div className="tn-user-avatar">A</div>
             <div>
-              <div className="tn-user-name">Admin</div>
-              <div className="tn-user-role">{role}</div>
+              <div className="tn-user-name">{localStorage.getItem("name") || "Admin"}</div>
             </div>
           </div>
 

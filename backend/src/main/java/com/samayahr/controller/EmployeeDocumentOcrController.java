@@ -32,13 +32,13 @@ public class EmployeeDocumentOcrController {
             @RequestPart("documentType") String documentType) {
         try {
             Map<String, String> fields = ocrService.extract(file, documentType);
-            return ResponseEntity.ok(ApiResponse.success("Document scanned. Review the suggested fields before applying them.", fields));
+            return ResponseEntity.ok(ApiResponse.success("Document Scanned. Review The Suggested Fields Before Applying Them.", fields));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ApiResponse.error(e.getMessage()));
         } catch (IOException e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("The document could not be processed. Please try another file."));
+            return ResponseEntity.badRequest().body(ApiResponse.error("The Document Could Not Be Processed. Please Try Another File."));
         }
     }
 }

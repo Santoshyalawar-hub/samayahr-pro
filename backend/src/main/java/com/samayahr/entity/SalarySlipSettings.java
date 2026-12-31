@@ -15,11 +15,21 @@ public class SalarySlipSettings {
     private String tenantCode;
 
     // ── Company branding ──────────────────────────────────────────────────────
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "company_logo_base64", columnDefinition = "TEXT")
-    private String companyLogoBase64;   // base64 encoded image, stored in DB
+    private String companyLogoBase64;   // Legacy input retained only for one-time Cloudinary migration.
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "logo_media_type", length = 50)
     private String logoMediaType;       // e.g. "image/png"
+
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    @Column(name = "company_logo_url", length = 1000)
+    private String companyLogoUrl;
+
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    @Column(name = "company_logo_public_id", length = 500)
+    private String companyLogoPublicId;
 
     // ── Slip header / footer ──────────────────────────────────────────────────
     @Column(name = "slip_title", length = 200)
@@ -123,6 +133,11 @@ public class SalarySlipSettings {
 
     public String getLogoMediaType() { return logoMediaType; }
     public void setLogoMediaType(String logoMediaType) { this.logoMediaType = logoMediaType; }
+
+    public String getCompanyLogoUrl() { return companyLogoUrl; }
+    public void setCompanyLogoUrl(String companyLogoUrl) { this.companyLogoUrl = companyLogoUrl; }
+    public String getCompanyLogoPublicId() { return companyLogoPublicId; }
+    public void setCompanyLogoPublicId(String companyLogoPublicId) { this.companyLogoPublicId = companyLogoPublicId; }
 
     public String getSlipTitle() { return slipTitle; }
     public void setSlipTitle(String slipTitle) { this.slipTitle = slipTitle; }

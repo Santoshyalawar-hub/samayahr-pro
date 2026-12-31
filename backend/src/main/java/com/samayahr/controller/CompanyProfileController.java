@@ -23,7 +23,7 @@ public class CompanyProfileController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<Company>> getMyCompany() {
-        return ResponseEntity.ok(ApiResponse.success("Company profile fetched", scopedCompany()));
+        return ResponseEntity.ok(ApiResponse.success("Company Profile Fetched", scopedCompany()));
     }
 
     @PutMapping
@@ -42,14 +42,14 @@ public class CompanyProfileController {
         if (body.containsKey("country")) changes.setCountry(value(body, "country"));
         if (body.containsKey("pincode")) changes.setPincode(value(body, "pincode"));
         Company updated = companyService.update(current.getId(), changes);
-        return ResponseEntity.ok(ApiResponse.success("Company profile updated", updated));
+        return ResponseEntity.ok(ApiResponse.success("Company Profile Updated", updated));
     }
 
     @PutMapping(value = "/logo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Company>> uploadLogo(@RequestParam("file") MultipartFile file) throws Exception {
         Company current = scopedCompany();
         Company updated = companyService.uploadLogo(current.getId(), file);
-        return ResponseEntity.ok(ApiResponse.success("Company logo updated", updated));
+        return ResponseEntity.ok(ApiResponse.success("Company Logo Updated", updated));
     }
 
     private Company scopedCompany() {

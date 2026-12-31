@@ -23,7 +23,7 @@ public class DashboardController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getEmployeeDashboard(@PathVariable Long id) {
         try {
             Map<String, Object> dashboard = dashboardService.getEmployeeDashboard(id);
-            return ResponseEntity.ok(ApiResponse.success("Dashboard data fetched", dashboard));
+            return ResponseEntity.ok(ApiResponse.success("Dashboard Data Fetched", dashboard));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -33,7 +33,7 @@ public class DashboardController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getAdminDashboard() {
         try {
             Map<String, Object> dashboard = dashboardService.getAdminDashboard();
-            return ResponseEntity.ok(ApiResponse.success("Admin dashboard fetched", dashboard));
+            return ResponseEntity.ok(ApiResponse.success("Admin Dashboard Fetched", dashboard));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -43,7 +43,7 @@ public class DashboardController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboardStats() {
         try {
             Map<String, Object> stats = dashboardService.getDashboardStats();
-            return ResponseEntity.ok(ApiResponse.success("Stats fetched", stats));
+            return ResponseEntity.ok(ApiResponse.success("Stats Fetched", stats));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

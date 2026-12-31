@@ -946,8 +946,11 @@ public List<Map<String, Object>> getAllAdmins() {
             Map<String, Object> employeeData = new HashMap<>();
             employeeData.put("employeeId", employee.getId());
             employeeData.put("employeeName", employee.getFullName());
+            employeeData.put("employeeCode", employee.getEmployeeId());
             employeeData.put("email", employee.getEmail());
             employeeData.put("department", employee.getDepartment());
+            employeeData.put("designation", employee.getPosition());
+            employeeData.put("profilePhotoUrl", employee.getProfilePhotoUrl());
             employeeData.put("companyId", employee.getCompanyId());
             employeeData.put("tenantCode", employee.getTenantCode());
 
@@ -960,6 +963,16 @@ public List<Map<String, Object>> getAllAdmins() {
                 employeeData.put("status", session.getStatus().name());
                 employeeData.put("startTime", session.getStartTime());
                 employeeData.put("endTime", session.getEndTime());
+                employeeData.put("workMode", session.getWorkMode());
+                employeeData.put("shiftId", session.getShiftId());
+                employeeData.put("scheduledShiftStart", session.getScheduledShiftStart());
+                employeeData.put("scheduledShiftEnd", session.getScheduledShiftEnd());
+                employeeData.put("checkInLatitude", session.getCheckInLatitude());
+                employeeData.put("checkInLongitude", session.getCheckInLongitude());
+                employeeData.put("checkInAccuracyMeters", session.getCheckInAccuracyMeters());
+                employeeData.put("checkInDistanceMeters", session.getCheckInDistanceMeters());
+                employeeData.put("checkOutLatitude", session.getCheckOutLatitude());
+                employeeData.put("checkOutLongitude", session.getCheckOutLongitude());
 
                 int seconds = session.getTotalSeconds() != null
                         ? session.getTotalSeconds()

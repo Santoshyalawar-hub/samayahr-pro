@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Upload, FileText, Download, Eye, Trash2, Check, X, Clock3, PenTool, Users,
   Search, Filter, RefreshCw, Plus, CircleAlert, CircleCheck, ChevronDown, Bell,
@@ -51,31 +51,16 @@ function fixUrl(url) {
 }
 
 // ── View — Google Docs viewer for PDFs (avoids Cloudinary forced download) ───
-function viewFile(url, fileName) {
-  const fixed = fixUrl(url);
-  if (!fixed) return;
-  const isPdf = fixed.toLowerCase().endsWith(".pdf") || (fileName||"").toLowerCase().endsWith(".pdf");
-  if (isPdf) {
-    window.open(`https://docs.google.com/viewer?url=${encodeURIComponent(fixed)}&embedded=false`, "_blank");
-  } else {
-    window.open(fixed, "_blank");
-  }
-}
-
-async function downloadFile(url, fileName) {
-  const fixed = fixUrl(url);
-  if (!fixed) return;
+async function openHrFile(doc, kind, download = false) {
+  const tab = download ? null : window.open("about:blank", "_blank");
   try {
-    const res  = await fetch(fixed);
-    const blob = await res.blob();
-    const mime = blob.type || "application/octet-stream";
-    const ext  = {"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png"}[mime] || "pdf";
-    const name = (fileName||"document").includes(".") ? (fileName||"document") : `${fileName||"document"}.${ext}`;
-    const obj  = URL.createObjectURL(blob);
-    const a    = document.createElement("a"); a.href=obj; a.download=name;
-    document.body.appendChild(a); a.click();
-    setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(obj); },300);
-  } catch { window.open(fixed,"_blank"); }
+    const response = await api.get(`/api/hr-documents/${doc.id}/file`, { params: { kind, download }, responseType: "blob" });
+    const objectUrl = URL.createObjectURL(response.data);
+    if (download) { const link = document.createElement("a"); link.href = objectUrl; link.download = kind === "signed" ? `signed_${doc.originalFileName || doc.title}` : (doc.originalFileName || doc.title || "hr-document"); link.click(); }
+    else if (tab) tab.location.href = objectUrl;
+    else { const link = document.createElement("a"); link.href = objectUrl; link.target = "_blank"; link.rel = "noreferrer"; link.click(); }
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+  } catch { if (tab) tab.close(); window.alert("The HR Document Could Not Be Retrieved. Check Your Access And Try Again."); }
 }
 
 const CSS = `
@@ -130,9 +115,9 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
   };
 
   const handleSend = async () => {
-    if (targets.length===0) { setError("No employees selected for this notification"); return; }
-    if (scope==="one" && !selectedEmp) { setError("Please select an employee"); return; }
-    if (scope==="dept" && !department) { setError("Please select a department"); return; }
+    if (targets.length===0) { setError("No Employees Selected For This Notification"); return; }
+    if (scope==="one" && !selectedEmp) { setError("Please Select An Employee"); return; }
+    if (scope==="dept" && !department) { setError("Please Select A Department"); return; }
     setError(""); setSending(true);
 
     const message = customMsg.trim() || defaultMessages[action];
@@ -171,7 +156,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
             </div>
             <div>
               <h2 className="fd" style={{ fontSize:17,fontWeight:800,color:T.navy,margin:0 }}>Send Notification</h2>
-              <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>Remind employees to sign or re-upload documents</p>
+              <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>Remind Employees To Sign Or Re-Upload Documents</p>
             </div>
           </div>
           <button onClick={onClose} style={{ background:"none",border:"none",cursor:"pointer",color:"#94a3b8" }}>
@@ -189,15 +174,15 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
             </label>
             <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10 }}>
               {[
-                { s:"one",  icon:"👤", label:"One Employee", desc:"Specific employee" },
-                { s:"dept", icon:"🏢", label:"Department",   desc:"All in a department" },
+                { s:"one",  icon:"👤", label:"One Employee", desc:"Specific Employee" },
+                { s:"dept", icon:"🏢", label:"Department",   desc:"All In A Department" },
                 { s:"all",  icon:"📢", label:"All Employees",desc:`All ${employees.length} employees` },
               ].map(opt=>(
                 <button key={opt.s} onClick={()=>setScope(opt.s)}
                   style={{ padding:"12px 8px",borderRadius:12,cursor:"pointer",
                     border:`2px solid ${scope===opt.s?T.teal:"#e2e8f0"}`,
-                    background:scope===opt.s?"rgba(0,194,168,.08)":"#fff",
-                    textAlign:"center",transition:"all .15s" }}>
+                    background:scope===opt.s?"Rgba(0,194,168,.08)":"#fff",
+                    textAlign:"center",transition:"All .15S" }}>
                   <div style={{ fontSize:20,marginBottom:3 }}>{opt.icon}</div>
                   <div style={{ fontSize:12,fontWeight:700,color:scope===opt.s?T.teal:T.navy }}>{opt.label}</div>
                   <div style={{ fontSize:10,color:"#94a3b8",marginTop:2 }}>{opt.desc}</div>
@@ -210,11 +195,11 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
           {scope==="one" && (
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",
-                textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>
+                textTransform:"uppercase",letterSpacing:"0.07Em",marginBottom:6 }}>
                 Select Employee <span style={{ color:"#ef4444" }}>*</span>
               </label>
               <select className="adm-inp" value={selectedEmp} onChange={e=>setSelectedEmp(e.target.value)}>
-                <option value="">— Choose employee —</option>
+                <option value="">— Choose Employee —</option>
                 {employees.map(e=>(
                   <option key={e.id} value={String(e.id)}>
                     {e.fullName||e.name} ({e.email})
@@ -228,7 +213,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
           {scope==="dept" && (
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",
-                textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>
+                textTransform:"uppercase",letterSpacing:"0.07Em",marginBottom:6 }}>
                 Select Department <span style={{ color:"#ef4444" }}>*</span>
               </label>
               {departments.length>0 ? (
@@ -248,7 +233,7 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
 
           {/* All employees info */}
           {scope==="all" && (
-            <div style={{ background:"rgba(0,194,168,.06)",border:"1px solid rgba(0,194,168,.2)",
+            <div style={{ background:"Rgba(0,194,168,.06)",border:"1px solid rgba(0,194,168,.2)",
               borderRadius:10,padding:"10px 14px" }}>
               <p style={{ fontSize:12,fontWeight:600,color:"#0d7377",margin:0 }}>
                 📢 Notification will be sent to all <strong>{employees.length}</strong> employees.
@@ -264,14 +249,14 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
             </label>
             <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10 }}>
               {[
-                { a:"sign",     icon:<PenTool size={18}/>,  label:"Please Sign",    desc:"Remind to sign pending documents", color:T.coral },
-                { a:"reupload", icon:<Repeat2 size={18}/>,   label:"Please Re-upload",desc:"Ask to re-submit a document",     color:"#7c3aed" },
+                { a:"sign",     icon:<PenTool size={18}/>,  label:"Please Sign",    desc:"Remind To Sign Pending Documents", color:T.coral },
+                { a:"reupload", icon:<Repeat2 size={18}/>,   label:"Please Re-Upload",desc:"Ask To Re-Submit A Document",     color:"#7C3Aed" },
               ].map(opt=>(
                 <button key={opt.a} onClick={()=>setAction(opt.a)}
                   style={{ padding:"14px",borderRadius:12,cursor:"pointer",
                     border:`2px solid ${action===opt.a?opt.color:"#e2e8f0"}`,
                     background:action===opt.a?`${opt.color}10`:"#fff",
-                    textAlign:"left",transition:"all .15s",display:"flex",alignItems:"flex-start",gap:10 }}>
+                    textAlign:"left",transition:"All .15S",display:"flex",alignItems:"flex-start",gap:10 }}>
                   <div style={{ color:action===opt.a?opt.color:"#9ca3af",marginTop:1 }}>{opt.icon}</div>
                   <div>
                     <div style={{ fontSize:12,fontWeight:700,color:action===opt.a?opt.color:T.navy }}>{opt.label}</div>
@@ -310,14 +295,14 @@ function NotifyModal({ employees, preselectedEmployee, onClose, onSent }) {
                 {targets.length>3?` and ${targets.length-3} more`:""}
               </p>
               <p style={{ fontSize:11,color:"#64748b",margin:"4px 0 0" }}>
-                <strong>Action:</strong> {action==="sign"?"Sign pending documents":"Re-upload document"}
+                <strong>Action:</strong> {action==="sign"?"Sign Pending Documents":"Re-Upload Document"}
               </p>
             </div>
           )}
 
           {error&&(
             <div style={{ background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,
-              padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600 }}>�  {error}</div>
+              padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600 }}>  {error}</div>
           )}
 
           <div style={{ display:"flex",gap:10 }}>
@@ -358,7 +343,7 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
 
   const handleFile = (e) => {
     const f=e.target.files[0]; if(!f) return;
-    if(f.size>15*1024*1024){setError("Max 15 MB");return;}
+    if(f.size>15*1024*1024){setError("Max 15 Mb");return;}
     setFile(f);
     if(f.type.startsWith("image/")){const r=new FileReader();r.onload=()=>setPreview(r.result);r.readAsDataURL(f);}
     else setPreview(null);
@@ -380,9 +365,9 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
   };
 
   const handleSubmit = async () => {
-    if(targetEmployees.length===0){setError("Select at least one employee");return;}
-    if(!form.title.trim()){setError("Title is required");return;}
-    if(!file){setError("Select a file");return;}
+    if(targetEmployees.length===0){setError("Select At Least One Employee");return;}
+    if(!form.title.trim()){setError("Title Is Required");return;}
+    if(!file){setError("Select A File");return;}
     setError(""); setSaving(true);
     let ok=0,fail=0;
     for(const emp of targetEmployees){
@@ -412,7 +397,7 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
             </div>
             <div>
               <h2 className="fd" style={{ fontSize:17,fontWeight:800,color:T.navy,margin:0 }}>Upload HR Document</h2>
-              <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>Send a document to one, selected, or all employees</p>
+              <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>Send A Document To One, Selected, Or All Employees</p>
             </div>
           </div>
           <button onClick={onClose} style={{ background:"none",border:"none",cursor:"pointer",color:"#94a3b8" }}><X size={22}/></button>
@@ -421,11 +406,11 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
         <div style={{ padding:24,display:"flex",flexDirection:"column",gap:16 }}>
           {/* Target mode */}
           <div>
-            <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:8 }}>Who should receive this document? <span style={{ color:"#ef4444" }}>*</span></label>
+            <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:8 }}>Who Should Receive This Document? <span style={{ color:"#ef4444" }}>*</span></label>
             <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10 }}>
-              {[{mode:"one",label:"One Employee",icon:"👤",desc:"Select one employee"},{mode:"selected",label:"Multiple",icon:"👥",desc:"Choose several"},{mode:"all",label:"All Employees",icon:"🏢",desc:`All ${employees.length}`}].map(opt=>(
+              {[{mode:"one",label:"One Employee",icon:"👤",desc:"Select One Employee"},{mode:"selected",label:"Multiple",icon:"👥",desc:"Choose Several"},{mode:"all",label:"All Employees",icon:"🏢",desc:`All ${employees.length}`}].map(opt=>(
                 <button key={opt.mode} onClick={()=>{setTargetMode(opt.mode);setSelectedIds([]);}}
-                  style={{ padding:"12px 10px",borderRadius:12,cursor:"pointer",border:`2px solid ${targetMode===opt.mode?T.coral:"#e2e8f0"}`,background:targetMode===opt.mode?"rgba(255,107,53,.08)":"#fff",textAlign:"center",transition:"all .15s" }}>
+                  style={{ padding:"12px 10px",borderRadius:12,cursor:"pointer",border:`2px solid ${targetMode===opt.mode?T.coral:"#e2e8f0"}`,background:targetMode===opt.mode?"Rgba(255,107,53,.08)":"#fff",textAlign:"center",transition:"All .15S" }}>
                   <div style={{ fontSize:22,marginBottom:4 }}>{opt.icon}</div>
                   <div style={{ fontSize:12,fontWeight:700,color:targetMode===opt.mode?T.coral:T.navy }}>{opt.label}</div>
                   <div style={{ fontSize:10,color:"#94a3b8",marginTop:2 }}>{opt.desc}</div>
@@ -436,12 +421,12 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
 
           {(targetMode==="one"||targetMode==="selected")&&(
             <div>
-              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>
+              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07Em",marginBottom:6 }}>
                 {targetMode==="one"?"Select Employee":"Select Employees"}<span style={{ color:"#ef4444" }}> *</span>
                 {targetMode==="selected"&&selectedIds.length>0&&<span style={{ marginLeft:8,background:T.coral,color:"#fff",fontSize:10,padding:"2px 7px",borderRadius:99 }}>{selectedIds.length} selected</span>}
               </label>
               <div style={{ position:"relative",marginBottom:8 }}>
-                <Search size={14} color="#9ca3af" style={{ position:"absolute",left:12,top:"50%",transform:"translateY(-50%)" }}/>
+                <Search size={14} color="#9Ca3Af" style={{ position:"absolute",left:12,top:"50%",transform:"Translatey(-50%)" }}/>
                 <input className="adm-inp" value={empSearch} onChange={e=>setEmpSearch(e.target.value)} placeholder="Search…" style={{ paddingLeft:36 }}/>
               </div>
               <div style={{ maxHeight:200,overflowY:"auto",border:`1px solid ${T.border}`,borderRadius:12,padding:8 }}>
@@ -455,7 +440,7 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
                         <p style={{ fontSize:11,color:"#94a3b8",margin:0 }}>{emp.email}{emp.department?` · ${emp.department}`:""}</p>
                       </div>
                       <div style={{ width:20,height:20,borderRadius:6,flexShrink:0,border:`2px solid ${isSel?T.coral:"#e2e8f0"}`,background:isSel?T.coral:"#fff",display:"flex",alignItems:"center",justifyContent:"center" }}>
-                        {isSel&&<Check size={11} color="#fff"/>}
+                        {isSel&&<Check size={11} color="#Fff"/>}
                       </div>
                     </div>
                   );
@@ -465,8 +450,8 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
           )}
 
           {targetMode==="all"&&employees.length>0&&(
-            <div style={{ background:"rgba(99,102,241,.06)",border:"1px solid rgba(99,102,241,.2)",borderRadius:10,padding:"10px 14px" }}>
-              <p style={{ fontSize:12,fontWeight:600,color:"#4f46e5",margin:0 }}>🏢 Will send to all <strong>{employees.length}</strong> employees.</p>
+            <div style={{ background:"Rgba(99,102,241,.06)",border:"1px solid rgba(99,102,241,.2)",borderRadius:10,padding:"10px 14px" }}>
+              <p style={{ fontSize:12,fontWeight:600,color:"#4f46e5",margin:0 }}>🏢 Will Send To All <strong>{employees.length}</strong> Employees.</p>
             </div>
           )}
 
@@ -479,18 +464,18 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
             </div>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>Title <span style={{ color:"#ef4444" }}>*</span></label>
-              <input className="adm-inp" value={form.title} onChange={e=>set("title",e.target.value)} placeholder="Document title"/>
+              <input className="adm-inp" value={form.title} onChange={e=>set("title",e.target.value)} placeholder="Document Title"/>
             </div>
           </div>
 
           <div>
-            <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>Notes (optional)</label>
-            <textarea className="adm-inp" value={form.notes} onChange={e=>set("notes",e.target.value)} placeholder="Instructions for the employee…" style={{ minHeight:64,resize:"vertical" }}/>
+            <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>Notes (Optional)</label>
+            <textarea className="adm-inp" value={form.notes} onChange={e=>set("notes",e.target.value)} placeholder="Instructions For The Employee…" style={{ minHeight:64,resize:"vertical" }}/>
           </div>
 
           <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:12 }}>
             <div>
-              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>Sign By Date (optional)</label>
+              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6 }}>Sign By Date (Optional)</label>
               <input className="adm-inp" type="date" value={form.signByDate} onChange={e=>set("signByDate",e.target.value)}/>
             </div>
             <div>
@@ -498,7 +483,7 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
               <div style={{ display:"flex",gap:12,padding:"9px 14px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff" }}>
                 {[{v:true,l:"Yes — Sign"},{v:false,l:"Acknowledge Only"}].map(opt=>(
                   <label key={String(opt.v)} style={{ display:"flex",alignItems:"center",gap:5,cursor:"pointer",fontSize:12,fontWeight:600 }}>
-                    <input type="radio" checked={form.requiresSignature===opt.v} onChange={()=>set("requiresSignature",opt.v)} style={{ accentColor:T.coral }}/>{opt.l}
+                    <input type="radio" checked={form.requiresSignature===opt.v} onChange={()=>set("Requiressignature",opt.v)} style={{ accentColor:T.coral }}/>{opt.l}
                   </label>
                 ))}
               </div>
@@ -520,25 +505,25 @@ function UploadModal({ employees, onClose, onUploaded, preselectedEmployee }) {
                 </div>
               ):(
                 <>
-                  <div style={{ width:44,height:44,borderRadius:12,background:"rgba(255,107,53,0.1)",display:"flex",alignItems:"center",justifyContent:"center" }}><Upload size={20} color={T.coral}/></div>
+                  <div style={{ width:44,height:44,borderRadius:12,background:"Rgba(255,107,53,0.1)",display:"flex",alignItems:"center",justifyContent:"center" }}><Upload size={20} color={T.coral}/></div>
                   <div style={{ textAlign:"center" }}>
-                    <p style={{ fontSize:13,fontWeight:700,color:T.navy,margin:0 }}>Drop file or click to browse</p>
-                    <p style={{ fontSize:11,color:"#94a3b8",margin:"4px 0 0" }}>PDF, JPG, PNG · Max 15 MB</p>
+                    <p style={{ fontSize:13,fontWeight:700,color:T.navy,margin:0 }}>Drop File Or Click To Browse</p>
+                    <p style={{ fontSize:11,color:"#94a3b8",margin:"4px 0 0" }}>PDF, JPG, PNG · Max 15 Mb</p>
                   </div>
                 </>
               )}
               <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFile} style={{ display:"none" }}/>
             </label>
-            {file&&<button onClick={()=>{setFile(null);setPreview(null);if(fileRef.current)fileRef.current.value="";}} style={{ marginTop:6,background:"none",border:"none",fontSize:11,color:"#94a3b8",cursor:"pointer",fontWeight:600 }}>✕ Remove file</button>}
+            {file&&<button onClick={()=>{setFile(null);setPreview(null);if(fileRef.current)fileRef.current.value="";}} style={{ marginTop:6,background:"none",border:"none",fontSize:11,color:"#94a3b8",cursor:"pointer",fontWeight:600 }}>✕ Remove File</button>}
           </div>
 
           {targetEmployees.length>0&&file&&(
-            <div style={{ background:"rgba(0,194,168,.06)",border:"1px solid rgba(0,194,168,.2)",borderRadius:10,padding:"10px 14px" }}>
-              <p style={{ fontSize:12,fontWeight:600,color:"#0d7377",margin:0 }}>✅ Ready to send <strong>"{form.title}"</strong> to <strong>{targetEmployees.length}</strong> employee{targetEmployees.length>1?"s":""}</p>
+            <div style={{ background:"Rgba(0,194,168,.06)",border:"1px solid rgba(0,194,168,.2)",borderRadius:10,padding:"10px 14px" }}>
+              <p style={{ fontSize:12,fontWeight:600,color:"#0d7377",margin:0 }}>✅ Ready To Send <strong>"{form.title}"</strong> To <strong>{targetEmployees.length}</strong> employee{targetEmployees.length>1?"s":""}</p>
             </div>
           )}
 
-          {error&&<div style={{ background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600 }}>�  {error}</div>}
+          {error&&<div style={{ background:"#fef2f2",border:"1px solid #fecaca",borderRadius:8,padding:"10px 14px",fontSize:12,color:"#b91c1c",fontWeight:600 }}>  {error}</div>}
 
           <div style={{ display:"flex",gap:10 }}>
             <button onClick={onClose} style={{ flex:1,padding:11,borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:13,fontWeight:600,cursor:"pointer" }}>Cancel</button>
@@ -601,7 +586,7 @@ export default function AdminHrDocuments() {
   const handleNotifySent=(msg)=>{ setShowNotify(false); setPreselected(null); showMsg("success",msg); };
 
   const handleDelete=async(docId,empId)=>{
-    if(!window.confirm("Delete this HR document?")) return;
+    if(!window.confirm("Delete This HR Document?")) return;
     try {
       await api.delete(`/api/hr-documents/admin/${docId}`);
       setHrDocs(prev=>prev.map(emp=>String(emp.id)===String(empId)?{...emp,hrDocuments:(emp.hrDocuments||[]).filter(d=>d.id!==docId)}:emp));
@@ -641,7 +626,7 @@ export default function AdminHrDocuments() {
         <PageHeader
           title="HR Documents"
           description="Upload, track, view signed copies. Send notifications to employees to sign or re-upload."
-          meta={<><Badge tone="primary">Admin</Badge>{tenantCode && <Badge>{tenantCode}</Badge>}</>}
+          meta={<Badge tone="primary">Admin</Badge>}
           actions={
             <>
               <Button variant="secondary" onClick={() => fetchHrDocs(true)} disabled={refreshing || loading}>
@@ -657,8 +642,8 @@ export default function AdminHrDocuments() {
         {/* Toast */}
         {message.text&&(
           <div style={{ display:"flex",alignItems:"center",gap:10,padding:"12px 16px",borderRadius:12,marginBottom:18,fontSize:13,fontWeight:600,
-            background:message.type==="success"?"#f0fdf4":message.type==="info"?"rgba(0,194,168,.08)":"#fef2f2",
-            border:`1px solid ${message.type==="success"?"#86efac":message.type==="info"?"rgba(0,194,168,.3)":"#fca5a5"}`,
+            background:message.type==="success"?"#f0fdf4":message.type==="info"?"Rgba(0,194,168,.08)":"#fef2f2",
+            border:`1px solid ${message.type==="success"?"#86efac":message.type==="info"?"Rgba(0,194,168,.3)":"#fca5a5"}`,
             color:message.type==="success"?"#16a34a":message.type==="info"?T.teal:"#b91c1c" }}>
             {message.type==="success"?<CircleCheck size={16}/>:<CircleAlert size={16}/>}
             <span style={{ flex:1 }}>{message.text}</span>
@@ -668,10 +653,10 @@ export default function AdminHrDocuments() {
         {/* Stats */}
         <div style={{ display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:22 }}>
           {[
-            { label:"Total Documents",   val:stats.total,   color:T.coral,   bg:"rgba(255,107,53,.08)",  icon:<FileText size={20}/> },
-            { label:"Pending Signature", val:stats.pending, color:"#f59e0b", bg:"rgba(245,158,11,.08)",  icon:<PenTool size={20}/> },
-            { label:"Signed",            val:stats.signed,  color:"#16a34a", bg:"rgba(22,163,74,.08)",   icon:<Check size={20}/> },
-            { label:"Employees",         val:empLoading?"…":stats.emps, color:T.teal, bg:"rgba(0,194,168,.08)", icon:<Users size={20}/> },
+            { label:"Total Documents",   val:stats.total,   color:T.coral,   bg:"Rgba(255,107,53,.08)",  icon:<FileText size={20}/> },
+            { label:"Pending Signature", val:stats.pending, color:"#F59E0B", bg:"Rgba(245,158,11,.08)",  icon:<PenTool size={20}/> },
+            { label:"Signed",            val:stats.signed,  color:"#16A34A", bg:"Rgba(22,163,74,.08)",   icon:<Check size={20}/> },
+            { label:"Employees",         val:empLoading?"…":stats.emps, color:T.teal, bg:"Rgba(0,194,168,.08)", icon:<Users size={20}/> },
           ].map(s=>(
             <div key={s.label} className="adm-card" style={{ padding:"18px 20px" }}>
               <div style={{ display:"flex",alignItems:"center",gap:12 }}>
@@ -690,7 +675,7 @@ export default function AdminHrDocuments() {
           <div style={{ display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:14 }}>
             <div style={{ position:"relative",flex:1,maxWidth:420,minWidth:200 }}>
               <Search size={16} color="#9ca3af" style={{ position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",pointerEvents:"none" }}/>
-              <input className="adm-inp" type="text" placeholder="Search by employee name or email" value={search} onChange={e=>setSearch(e.target.value)} style={{ paddingLeft:40,borderRadius:999,background:T.bg }}/>
+              <input className="adm-inp" type="text" placeholder="Search By Employee Name Or Email" value={search} onChange={e=>setSearch(e.target.value)} style={{ paddingLeft:40,borderRadius:999,background:T.bg }}/>
             </div>
             <div style={{ display:"flex",alignItems:"center",gap:8 }}>
               <Filter size={16} color="#9ca3af"/>
@@ -708,7 +693,7 @@ export default function AdminHrDocuments() {
         {/* Section title */}
         <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14 }}>
           <h2 className="fd" style={{ fontSize:17,fontWeight:900,color:T.navy,margin:0 }}>
-            Employees ({filtered.length}){empLoading&&<span style={{ fontSize:12,fontWeight:500,color:"#94a3b8",marginLeft:8 }}>loading…</span>}
+            Employees ({filtered.length}){empLoading&&<span style={{ fontSize:12,fontWeight:500,color:"#94a3b8",marginLeft:8 }}>Loading…</span>}
           </h2>
           <span style={{ fontSize:12,color:"#9ca3af",fontWeight:600 }}>{filtered.reduce((s,e)=>s+(e.hrDocuments||[]).length,0)} total HR documents</span>
         </div>
@@ -717,14 +702,14 @@ export default function AdminHrDocuments() {
         <div style={{ display:"flex",flexDirection:"column",gap:14 }}>
           {loading||empLoading ? (
             <div className="adm-card" style={{ padding:"64px",textAlign:"center" }}>
-              <div style={{ width:48,height:48,borderRadius:"50%",border:"3px solid rgba(255,107,53,.2)",borderTopColor:T.coral,margin:"0 auto 16px",animation:"adm-spin 1s linear infinite" }}/>
-              <p style={{ fontSize:14,color:"#6b7280",fontWeight:600,margin:0 }}>{empLoading?"Loading employees…":"Loading HR documents…"}</p>
+              <div style={{ width:48,height:48,borderRadius:"50%",border:"3px solid rgba(255,107,53,.2)",borderTopColor:T.coral,margin:"0 auto 16px",animation:"Adm-Spin 1S Linear Infinite" }}/>
+              <p style={{ fontSize:14,color:"#6b7280",fontWeight:600,margin:0 }}>{empLoading?"Loading Employees…":"Loading HR Documents…"}</p>
             </div>
           ) : filtered.length===0 ? (
             <div className="adm-card" style={{ padding:"56px 24px",textAlign:"center" }}>
-              <Users size={48} color="#d1d5db" style={{ marginBottom:12 }}/>
-              <p style={{ fontSize:15,fontWeight:700,color:"#6b7280",margin:"0 0 6px" }}>{employees.length===0?"No employees found":"No results match your filter"}</p>
-              <p style={{ fontSize:13,color:"#9ca3af",margin:"0 0 16px" }}>{employees.length===0?`No employees found for "${tenantCode}"`:""}</p>
+              <Users size={48} color="#D1D5Db" style={{ marginBottom:12 }}/>
+              <p style={{ fontSize:15,fontWeight:700,color:"#6b7280",margin:"0 0 6px" }}>{employees.length===0?"No Employees Found":"No Results Match Your Filter"}</p>
+              <p style={{ fontSize:13,color:"#9ca3af",margin:"0 0 16px" }}>{employees.length===0?"No Employees Found For This Company.":""}</p>
               {employees.length===0&&<button className="adm-btn" onClick={fetchEmployees} style={{ background:`linear-gradient(135deg,${T.coral},#f97316)`,color:"#fff",margin:"0 auto" }}><RefreshCw size={14}/> Retry</button>}
             </div>
           ) : filtered.map(emp=>{
@@ -733,9 +718,9 @@ export default function AdminHrDocuments() {
             const pending = (emp.hrDocuments||[]).filter(d=>d.status==="PENDING_SIGNATURE").length;
 
             return (
-              <div key={emp.id} className="adm-card adm-emp adm-up" style={{ overflow:"hidden",transition:"box-shadow .2s" }}>
+              <div key={emp.id} className="adm-card adm-emp adm-up" style={{ overflow:"hidden",transition:"Box-Shadow .2S" }}>
                 <div className="adm-hdr" onClick={()=>setExpanded(isOpen?null:emp.id)}
-                  style={{ display:"flex",alignItems:"center",justifyContent:"space-between",padding:"18px 22px",cursor:"pointer",gap:16,transition:"background .15s" }}>
+                  style={{ display:"flex",alignItems:"center",justifyContent:"space-between",padding:"18px 22px",cursor:"pointer",gap:16,transition:"Background .15S" }}>
                   <div style={{ display:"flex",alignItems:"center",gap:14,flex:1,minWidth:0 }}>
                     <div style={{ width:48,height:48,background:`linear-gradient(135deg,${T.coral},#FF5722)`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,color:"#fff",flexShrink:0 }}>
                       {initials(emp.fullName||emp.name)}
@@ -744,16 +729,16 @@ export default function AdminHrDocuments() {
                       <h3 className="fd" style={{ fontSize:15,fontWeight:800,color:"#111827",margin:"0 0 3px",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" }}>{emp.fullName||emp.name||"Unknown"}</h3>
                       <div style={{ display:"flex",flexWrap:"wrap",gap:10 }}>
                         <span style={{ fontSize:12,color:"#9ca3af" }}>{emp.email}</span>
-                        {(emp.department||emp.departmentName)&&<span style={{ fontSize:11,fontWeight:600,color:T.teal,background:"rgba(0,194,168,.08)",padding:"1px 7px",borderRadius:99 }}>{emp.department||emp.departmentName}</span>}
+                        {(emp.department||emp.departmentName)&&<span style={{ fontSize:11,fontWeight:600,color:T.teal,background:"Rgba(0,194,168,.08)",padding:"1px 7px",borderRadius:99 }}>{emp.department||emp.departmentName}</span>}
                       </div>
                     </div>
                     <div style={{ display:"flex",gap:6,flexShrink:0 }}>
-                      <div style={{ background:"rgba(255,107,53,.08)",borderRadius:999,padding:"5px 12px",display:"flex",alignItems:"center",gap:5 }}>
+                      <div style={{ background:"Rgba(255,107,53,.08)",borderRadius:999,padding:"5px 12px",display:"flex",alignItems:"center",gap:5 }}>
                         <FileText size={13} color={T.coral}/>
                         <span className="fd" style={{ fontSize:13,fontWeight:800,color:T.coral }}>{(emp.hrDocuments||[]).length}</span>
                       </div>
                       {pending>0&&<div style={{ background:"#fffbeb",borderRadius:999,padding:"5px 12px",border:"1px solid #fde68a",display:"flex",alignItems:"center",gap:5 }}>
-                        <PenTool size={12} color="#d97706"/>
+                        <PenTool size={12} color="#D97706"/>
                         <span style={{ fontSize:12,fontWeight:700,color:"#d97706" }}>{pending} pending</span>
                       </div>}
                     </div>
@@ -762,14 +747,14 @@ export default function AdminHrDocuments() {
                   <div style={{ display:"flex",alignItems:"center",gap:8,flexShrink:0 }}>
                     {/* Notify this employee */}
                     <button onClick={e=>{e.stopPropagation();setPreselected(emp);setShowNotify(true);}} className="adm-btn"
-                      style={{ background:"rgba(0,194,168,.1)",border:"1px solid rgba(0,194,168,.25)",color:T.teal,padding:"7px 12px" }}>
+                      style={{ background:"Rgba(0,194,168,.1)",border:"1px solid rgba(0,194,168,.25)",color:T.teal,padding:"7px 12px" }}>
                       <Bell size={13}/> Notify
                     </button>
                     <button onClick={e=>{e.stopPropagation();setPreselected(emp);setShowUpload(true);}} className="adm-btn"
                       style={{ background:`linear-gradient(135deg,${T.coral},#f97316)`,color:"#fff",padding:"8px 14px" }}>
                       <Plus size={13}/> Upload
                     </button>
-                    <div style={{ color:"#9ca3af",transition:"transform .2s",transform:isOpen?"rotate(180deg)":"rotate(0deg)" }}>
+                    <div style={{ color:"#9ca3af",transition:"Transform .2S",transform:isOpen?"Rotate(180Deg)":"Rotate(0Deg)" }}>
                       <ChevronDown size={20}/>
                     </div>
                   </div>
@@ -779,16 +764,16 @@ export default function AdminHrDocuments() {
                   <div style={{ borderTop:"1px solid #f0f0f0" }}>
                     {docs.length===0?(
                       <div style={{ padding:"40px 24px",textAlign:"center" }}>
-                        <FileText size={36} color="#d1d5db" style={{ marginBottom:10 }}/>
-                        <p style={{ fontSize:14,fontWeight:600,color:"#6b7280",margin:"0 0 6px" }}>No HR documents sent yet</p>
-                        <p style={{ fontSize:12,color:"#9ca3af",margin:"0 0 14px" }}>{statusFilter!=="ALL"?`No ${statusFilter.toLowerCase().replace("_"," ")} documents`:"Upload a document using the button above"}</p>
+                        <FileText size={36} color="#D1D5Db" style={{ marginBottom:10 }}/>
+                        <p style={{ fontSize:14,fontWeight:600,color:"#6b7280",margin:"0 0 6px" }}>No HR Documents Sent Yet</p>
+                        <p style={{ fontSize:12,color:"#9ca3af",margin:"0 0 14px" }}>{statusFilter!=="ALL"?`No ${statusFilter.toLowerCase().replace("_"," ")} documents`:"Upload A Document Using The Button Above"}</p>
                         <div style={{ display:"flex",gap:10,justifyContent:"center" }}>
                           <button className="adm-btn" onClick={()=>{setPreselected(emp);setShowUpload(true);}}
                             style={{ background:`linear-gradient(135deg,${T.coral},#f97316)`,color:"#fff" }}>
                             <Plus size={13}/> Upload Document
                           </button>
                           <button className="adm-btn" onClick={()=>{setPreselected(emp);setShowNotify(true);}}
-                            style={{ background:"rgba(0,194,168,.1)",border:"1px solid rgba(0,194,168,.25)",color:T.teal }}>
+                            style={{ background:"Rgba(0,194,168,.1)",border:"1px solid rgba(0,194,168,.25)",color:T.teal }}>
                             <Bell size={13}/> Send Reminder
                           </button>
                         </div>
@@ -799,7 +784,7 @@ export default function AdminHrDocuments() {
                           <thead>
                             <tr style={{ background:T.bg }}>
                               {["Document","Type","Status","Signed At","Actions"].map((h,i)=>(
-                                <th key={h} style={{ padding:"10px 20px",textAlign:i===4?"right":"left",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".07em",color:"#9ca3af" }}>{h}</th>
+                                <th key={h} style={{ padding:"10px 20px",textAlign:i===4?"right":"left",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",color:"#9ca3af" }}>{h}</th>
                               ))}
                             </tr>
                           </thead>
@@ -807,7 +792,7 @@ export default function AdminHrDocuments() {
                             {docs.map((doc,idx)=>{
                               const sm=sMeta(doc.status);
                               return (
-                                <tr key={doc.id||idx} className="adm-tr" style={{ borderTop:"1px solid #f5f5f5",transition:"background .15s" }}>
+                                <tr key={doc.id||idx} className="adm-tr" style={{ borderTop:"1px solid #f5f5f5",transition:"Background .15S" }}>
                                   <td style={{ padding:"14px 20px" }}>
                                     <div style={{ fontSize:13,fontWeight:600,color:T.navy,marginBottom:2 }}>{doc.title}</div>
                                     <div style={{ fontSize:11,color:"#9ca3af" }}>{doc.originalFileName} · {doc.originalFileSize}</div>
@@ -817,7 +802,7 @@ export default function AdminHrDocuments() {
                                     <span style={{ fontSize:11,fontWeight:700,color:"#64748b",background:"#f8fafc",padding:"3px 8px",borderRadius:6 }}>{(doc.docType||"").replace(/_/g," ")}</span>
                                   </td>
                                   <td style={{ padding:"14px 20px" }}>
-                                    <span style={{ display:"inline-flex",alignItems:"center",gap:4,fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:".06em",color:sm.fg,background:sm.bg,padding:"3px 9px",borderRadius:999,border:`1px solid ${sm.fg}22` }}>
+                                    <span style={{ display:"inline-flex",alignItems:"center",gap:4,fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:".06Em",color:sm.fg,background:sm.bg,padding:"3px 9px",borderRadius:999,border:`1px solid ${sm.fg}22` }}>
                                       {sm.icon} {sm.label}
                                     </span>
                                     {doc.signByDate&&doc.status==="PENDING_SIGNATURE"&&<div style={{ fontSize:10,color:"#d97706",marginTop:3,fontWeight:600 }}>Due: {doc.signByDate}</div>}
@@ -833,40 +818,40 @@ export default function AdminHrDocuments() {
                                   <td style={{ padding:"14px 20px" }}>
                                     <div style={{ display:"flex",justifyContent:"flex-end",gap:5 }}>
                                       {/* View original */}
-                                      <button title="View original" onClick={()=>viewFile(doc.originalFileUrl, doc.originalFileName)}
+                                      <button title="View Original" onClick={()=>openHrFile(doc, "original")}
                                         style={{ width:30,height:30,borderRadius:7,border:`1.5px solid ${T.border}`,background:"#f8fafc",cursor:"pointer",color:"#6b7280",display:"flex",alignItems:"center",justifyContent:"center" }}>
                                         <Eye size={13}/>
                                       </button>
                                       {/* Download original */}
-                                      <button title="Download original" onClick={()=>downloadFile(doc.originalFileUrl,doc.originalFileName||doc.title)}
-                                        style={{ width:30,height:30,borderRadius:7,border:"1.5px solid rgba(0,194,168,.3)",background:"rgba(0,194,168,.06)",cursor:"pointer",color:T.teal,display:"flex",alignItems:"center",justifyContent:"center" }}>
+                                      <button title="Download Original" onClick={()=>openHrFile(doc, "original", true)}
+                                        style={{ width:30,height:30,borderRadius:7,border:"1.5px solid rgba(0,194,168,.3)",background:"Rgba(0,194,168,.06)",cursor:"pointer",color:T.teal,display:"flex",alignItems:"center",justifyContent:"center" }}>
                                         <Download size={13}/>
                                       </button>
                                       {/* View signed copy */}
-                                      {doc.signedFileUrl&&(
-                                        <button title="View signed copy" onClick={()=>viewFile(doc.signedFileUrl, `signed_${doc.originalFileName||doc.title}`)}
+                                      {doc.hasSignedFile&&(
+                                        <button title="View Signed Copy" onClick={()=>openHrFile(doc, "signed")}
                                           style={{ width:30,height:30,borderRadius:7,border:"1.5px solid #bbf7d0",background:"#f0fdf4",cursor:"pointer",color:"#16a34a",display:"flex",alignItems:"center",justifyContent:"center" }}>
                                           <Check size={13}/>
                                         </button>
                                       )}
                                       {/* Download signed copy */}
-                                      {doc.signedFileUrl&&(
-                                        <button title="Download signed copy" onClick={()=>downloadFile(doc.signedFileUrl,`signed_${doc.originalFileName||doc.title}`)}
+                                      {doc.hasSignedFile&&(
+                                        <button title="Download Signed Copy" onClick={()=>openHrFile(doc, "signed", true)}
                                           style={{ width:30,height:30,borderRadius:7,border:"1.5px solid #bbf7d0",background:"#f0fdf4",cursor:"pointer",color:"#16a34a",display:"flex",alignItems:"center",justifyContent:"center" }}>
                                           <Download size={13}/>
                                         </button>
                                       )}
                                       {/* Mark received */}
                                       {doc.status==="SIGNED"&&(
-                                        <button title="Mark as received" onClick={()=>handleMarkReceived(doc.id,emp.id)}
-                                          style={{ width:30,height:30,borderRadius:7,border:"1.5px solid rgba(99,102,241,.3)",background:"rgba(99,102,241,.06)",cursor:"pointer",color:"#7c3aed",display:"flex",alignItems:"center",justifyContent:"center" }}>
+                                        <button title="Mark As Received" onClick={()=>handleMarkReceived(doc.id,emp.id)}
+                                          style={{ width:30,height:30,borderRadius:7,border:"1.5px solid rgba(99,102,241,.3)",background:"Rgba(99,102,241,.06)",cursor:"pointer",color:"#7c3aed",display:"flex",alignItems:"center",justifyContent:"center" }}>
                                           <CircleCheck size={13}/>
                                         </button>
                                       )}
                                       {/* Notify individual for this doc */}
                                       {doc.status==="PENDING_SIGNATURE"&&(
-                                        <button title="Send reminder to sign" onClick={()=>{setPreselected(emp);setShowNotify(true);}}
-                                          style={{ width:30,height:30,borderRadius:7,border:"1.5px solid rgba(0,194,168,.3)",background:"rgba(0,194,168,.06)",cursor:"pointer",color:T.teal,display:"flex",alignItems:"center",justifyContent:"center" }}>
+                                        <button title="Send Reminder To Sign" onClick={()=>{setPreselected(emp);setShowNotify(true);}}
+                                          style={{ width:30,height:30,borderRadius:7,border:"1.5px solid rgba(0,194,168,.3)",background:"Rgba(0,194,168,.06)",cursor:"pointer",color:T.teal,display:"flex",alignItems:"center",justifyContent:"center" }}>
                                           <Bell size={13}/>
                                         </button>
                                       )}

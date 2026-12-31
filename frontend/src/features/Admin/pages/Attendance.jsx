@@ -145,7 +145,7 @@ const Donut = ({ segments, size=88, stroke=14, label, sublabel }) => {
             stroke={seg.color} strokeWidth={stroke}
             strokeDasharray={`${dash} ${circ - dash}`}
             strokeDashoffset={-offset} strokeLinecap="round"
-            style={{ transform:"rotate(-90deg)", transformOrigin:"50% 50%", transition:"stroke-dasharray .6s ease" }}/>
+            style={{ transform:"Rotate(-90Deg)", transformOrigin:"50% 50%", transition:"Stroke-Dasharray .6S Ease" }}/>
         );
         offset += dash;
         return el;
@@ -483,15 +483,15 @@ export default function AdminAttendance() {
   const handleAssign = async () => {
     if (!assignModal) return;
     if (!assignModal.id) {
-      alert("Could not identify this employee. Refresh the attendance list and try again.");
+      alert("Could Not Identify This Employee. Refresh The Attendance List And Try Again.");
       return;
     }
     if (!assignForm.startDate || !assignForm.endDate) {
-      alert("Please select both a start date and an end date.");
+      alert("Please Select Both A Start Date And An End Date.");
       return;
     }
     if (assignForm.startDate > assignForm.endDate) {
-      alert("Start date cannot be after end date.");
+      alert("Start Date Cannot Be After End Date.");
       return;
     }
     setSaving(true);
@@ -505,7 +505,7 @@ export default function AdminAttendance() {
           reason:    assignForm.reason || "Marked manually by admin",
         }
       );
-      alert("Attendance assigned successfully!");
+      alert("Attendance Assigned Successfully!");
       setAssignModal(null); fetchEmployees(); fetchStats();
     } catch (error) {
       const message = error?.response?.data?.message || error?.message || "Failed to assign attendance. Please try again.";
@@ -523,7 +523,7 @@ export default function AdminAttendance() {
         `/api/admin/attendance/apply-manual-attendance/${leaveModal.id}`,
         { leaveType:"LEAVE", startDate:leaveForm.startDate, endDate:leaveForm.endDate||leaveForm.startDate, reason:"Leave assigned by admin" }
       );
-      alert("Leave assigned!");
+      alert("Leave Assigned!");
       setLeaveModal(null); fetchEmployees(); fetchStats();
     } catch { alert("Failed"); }
     setSaving(false);
@@ -660,7 +660,7 @@ export default function AdminAttendance() {
                 </div>
                 {s.trend && <Sparkline data={s.trend} color={s.color} height={30}/>}
               </div>
-              <div style={{ fontFamily:"Sora,sans-serif", fontSize:30, fontWeight:900, color:s.color, lineHeight:1 }}>
+              <div style={{ fontFamily:"Sora,Sans-Serif", fontSize:30, fontWeight:900, color:s.color, lineHeight:1 }}>
                 {loading.stats ? "—" : s.val}
               </div>
               <div style={{ fontSize:11, fontWeight:600, color:C.muted, marginTop:5 }}>{s.label}</div>
@@ -687,7 +687,7 @@ export default function AdminAttendance() {
                   <div style={{ width:10, height:10, borderRadius:3, background:s.color }}/>
                   <span style={{ fontSize:12, color:C.muted, fontWeight:600 }}>{s.label}</span>
                 </div>
-                <span style={{ fontFamily:"Sora,sans-serif", fontWeight:800, color:C.navy, fontSize:12 }}>{s.value}</span>
+                <span style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800, color:C.navy, fontSize:12 }}>{s.value}</span>
               </div>
             ))}
           </div>
@@ -696,17 +696,17 @@ export default function AdminAttendance() {
           <div className="main-card fade-up2" style={{ padding:22 }}>
             <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Department Headcount</div>
             {deptData.length === 0 ? (
-              <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No data</div>
+              <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No Data</div>
             ) : deptData.map((d,i) => {
               const maxVal = Math.max(...deptData.map(x => x.value), 1);
               return (
                 <div key={i} style={{ marginBottom:12 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, fontWeight:700, color:C.navy, marginBottom:5 }}>
                     <span>{d.fullLabel}</span>
-                    <span style={{ color:d.color, fontFamily:"Sora,sans-serif" }}>{d.value}</span>
+                    <span style={{ color:d.color, fontFamily:"Sora,Sans-Serif" }}>{d.value}</span>
                   </div>
                   <div style={{ height:10, background:C.border, borderRadius:999, overflow:"hidden" }}>
-                    <div style={{ height:"100%", width:`${(d.value/maxVal)*100}%`, background:d.color, borderRadius:999, transition:"width .8s ease" }}/>
+                    <div style={{ height:"100%", width:`${(d.value/maxVal)*100}%`, background:d.color, borderRadius:999, transition:"Width .8S Ease" }}/>
                   </div>
                 </div>
               );
@@ -724,7 +724,7 @@ export default function AdminAttendance() {
                   strokeDashoffset="62.8" strokeLinecap="round"
                   style={{ transform:"rotate(-90deg)", transformOrigin:"50% 50%", transition:"stroke-dasharray .8s ease" }}/>
                 <text x={50} y={46} textAnchor="middle" fontSize={18} fontWeight={900} fill={C.coral} fontFamily="Sora,sans-serif">{presentPct}%</text>
-                <text x={50} y={60} textAnchor="middle" fontSize={7} fill={C.muted} fontFamily="DM Sans,sans-serif">present</text>
+                <text x={50} y={60} textAnchor="middle" fontSize={7} fill={C.muted} fontFamily="DM Sans,sans-serif">Present</text>
               </svg>
             </div>
             {[
@@ -748,7 +748,7 @@ export default function AdminAttendance() {
           <div className="main-card fade-up3" style={{ padding:22 }}>
             <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Top Workers Today</div>
             {topPerformers.length === 0 ? (
-              <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No work hour data yet</div>
+              <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No Work Hour Data Yet</div>
             ) : topPerformers.map((emp,i) => {
               const hrs = parseFloat(String(emp.hours))||0;
               const maxHrs = parseFloat(String(topPerformers[0]?.hours))||1;
@@ -769,10 +769,10 @@ export default function AdminAttendance() {
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:12, fontWeight:700, color:C.navy, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{emp.name}</div>
                     <div style={{ height:5, background:C.border, borderRadius:999, marginTop:4, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:`${(hrs/maxHrs)*100}%`, background: i===0?C.amber:C.teal, borderRadius:999, transition:"width .8s ease" }}/>
+                      <div style={{ height:"100%", width:`${(hrs/maxHrs)*100}%`, background: i===0?C.amber:C.teal, borderRadius:999, transition:"Width .8S Ease" }}/>
                     </div>
                   </div>
-                  <span style={{ fontFamily:"Sora,sans-serif", fontSize:12, fontWeight:900, color: i===0?C.amber:C.teal, flexShrink:0 }}>
+                  <span style={{ fontFamily:"Sora,Sans-Serif", fontSize:12, fontWeight:900, color: i===0?C.amber:C.teal, flexShrink:0 }}>
                     {fmtDuration(emp.hours)}
                   </span>
                 </div>
@@ -817,7 +817,7 @@ export default function AdminAttendance() {
                       <td style={{ fontSize:12, color: e.punchOut ? C.teal : C.muted, fontWeight: e.punchOut ? 700 : 400 }}>
                         {fmtTime(e.punchOut)}
                       </td>
-                      <td style={{ fontFamily:"Sora,sans-serif", fontWeight:800, color:C.navy, fontSize:13 }}>
+                      <td style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800, color:C.navy, fontSize:13 }}>
                         {fmtDuration(e.hours)}
                       </td>
                       <td>
@@ -879,7 +879,7 @@ export default function AdminAttendance() {
             border:`1.5px solid ${C.border}`, borderRadius:10, padding:"8px 12px", flex:1, minWidth:160 }}>
             <Ic d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" size={13}/>
             <input value={searchQ} onChange={e => setSearchQ(e.target.value)}
-              placeholder="Search name, ID, email…"
+              placeholder="Search Name, ID, Email…"
               style={{ border:"none", background:"transparent", outline:"none", fontSize:12, color:C.navy, width:"100%" }}/>
           </div>
           <select value={deptFilter} onChange={e => setDeptFilter(e.target.value)} className="adm-select">
@@ -909,7 +909,7 @@ export default function AdminAttendance() {
             {loading.emp ? (
               <tr><td colSpan={8} style={{ padding:56, textAlign:"center", color:C.muted }}>
                 <div style={{ width:28, height:28, borderRadius:"50%", border:`3px solid ${C.coral}`,
-                  borderTopColor:"transparent", animation:"spin .8s linear infinite", margin:"0 auto" }}/>
+                  borderTopColor:"transparent", animation:"Spin .8S Linear Infinite", margin:"0 auto" }}/>
               </td></tr>
             ) : filteredEmps.length === 0 ? (
               <tr><td colSpan={8} style={{ padding:40, textAlign:"center", color:C.muted, fontSize:13 }}>
@@ -944,7 +944,7 @@ export default function AdminAttendance() {
                 <td>
                   {emp.punchOut ? (
                     <span style={{ fontSize:12, fontWeight:700, color:C.teal,
-                      background:"rgba(0,194,168,.08)", padding:"3px 9px", borderRadius:8 }}>
+                      background:"Rgba(0,194,168,.08)", padding:"3px 9px", borderRadius:8 }}>
                       {fmtTime(emp.punchOut)}
                     </span>
                   ) : (
@@ -954,7 +954,7 @@ export default function AdminAttendance() {
 
                 {/* ── Duration ── */}
                 <td>
-                  <span style={{ fontFamily:"Sora,sans-serif", fontWeight:800, color:C.navy, fontSize:13 }}>
+                  <span style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800, color:C.navy, fontSize:13 }}>
                     {fmtDuration(emp.hours)}
                   </span>
                 </td>
@@ -1047,7 +1047,7 @@ export default function AdminAttendance() {
             </div>
 
             {monthlyView === "all" && <div style={{ display:"flex", gap:5 }}>
-              {["calendar","table"].map(view => <button key={view} className={`tab-pill ${monthlyPresentation===view?"active":""}`} onClick={() => setMonthlyPresentation(view)}>{view === "calendar" ? "Calendar" : "Summary table"}</button>)}
+              {["calendar","table"].map(view => <button key={view} className={`tab-pill ${monthlyPresentation===view?"active":""}`} onClick={() => setMonthlyPresentation(view)}>{view === "calendar" ? "Calendar" : "Summary Table"}</button>)}
             </div>}
             <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
               <button className="btn-ghost" onClick={exportMonthlyCSV}>
@@ -1064,13 +1064,13 @@ export default function AdminAttendance() {
             <div style={{ marginTop:12, display:"flex", gap:10, alignItems:"center", flexWrap:"wrap" }}>
 
               {/* Name / ID toggle */}
-              <div style={{ display:"flex", background:"#F1F5F9", borderRadius:9, padding:3, gap:2, flexShrink:0 }}>
+              <div style={{ display:"flex", background:"#f1f5f9", borderRadius:9, padding:3, gap:2, flexShrink:0 }}>
                 {[["name","By Name"],["id","By ID"]].map(([val,lbl]) => (
                   <button key={val} onClick={() => { setEmpSearchMode(val); setEmpSearch(""); setSelEmpId(""); setPayrollData(null); }}
                     style={{ padding:"5px 12px", borderRadius:7, border:"none", fontSize:11, fontWeight:700, cursor:"pointer",
-                      fontFamily:"'DM Sans',sans-serif",
+                      fontFamily:"'Dm Sans',Sans-Serif",
                       background: empSearchMode===val ? `linear-gradient(135deg,${C.coral},#ff8c5a)` : "transparent",
-                      color: empSearchMode===val ? "#fff" : "#64748b", transition:"all .15s" }}>
+                      color: empSearchMode===val ? "#fff" : "#64748b", transition:"All .15S" }}>
                     {lbl}
                   </button>
                 ))}
@@ -1080,9 +1080,9 @@ export default function AdminAttendance() {
               <div ref={empInputRef} style={{ position:"relative", minWidth:280, flexShrink:0 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:7,
                   background:"#fff", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"8px 12px" }}>
-                  <Ic d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" size={13} color={C.muted}/>
+                  <Ic d="M21 21L-5.197-5.197M0 0A7.5 7.5 0 105.196 5.196A7.5 7.5 0 0010.607 10.607Z" size={13} color={C.muted}/>
                   <input className="adm-input"
-                    placeholder={empSearchMode === "name" ? "Type employee name…" : "Type employee ID…"}
+                    placeholder={empSearchMode === "Name" ? "Type Employee Name…" : "Type Employee ID…"}
                     value={empSearch}
                     style={{ border:"none", outline:"none", padding:0, flex:1, fontSize:12 }}
                     onChange={e => {
@@ -1136,7 +1136,7 @@ export default function AdminAttendance() {
                       boxShadow:"0 12px 36px rgba(13,31,45,.22)",
                     }}>
                       {matchedEmps.length === 0 ? (
-                        <div style={{ padding:"14px 16px", fontSize:12, color:C.muted, textAlign:"center" }}>No employees found</div>
+                        <div style={{ padding:"14px 16px", fontSize:12, color:C.muted, textAlign:"center" }}>No Employees Found</div>
                       ) : matchedEmps.map(emp => (
                         <div key={emp.id}
                           onMouseDown={() => {
@@ -1145,9 +1145,9 @@ export default function AdminAttendance() {
                             setShowEmpDrop(false);
                           }}
                           style={{ padding:"10px 16px", cursor:"pointer", display:"flex", alignItems:"center", gap:10,
-                            borderBottom:`1px solid ${C.border}`, transition:"background .12s" }}
+                            borderBottom:`1px solid ${C.border}`, transition:"Background .12S" }}
                           onMouseEnter={e => e.currentTarget.style.background = C.bg}
-                          onMouseLeave={e => e.currentTarget.style.background = "#fff"}>
+                          onMouseLeave={e => e.currentTarget.style.background = "#Fff"}>
                           <div style={{ width:32, height:32, borderRadius:8, flexShrink:0,
                             background:`linear-gradient(135deg,${C.coral},#FF5722)`,
                             display:"flex", alignItems:"center", justifyContent:"center",
@@ -1173,7 +1173,7 @@ export default function AdminAttendance() {
               </button>
               {payrollData && (
                 <button className="btn-ghost" onClick={exportPayrollCSV}>
-                  <Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={12}/> Payroll CSV
+                  <Ic d="M12 10V6M0 0L-3-3M3 3L3-3" size={12}/> Payroll CSV
                 </button>
               )}
             </div>
@@ -1184,18 +1184,18 @@ export default function AdminAttendance() {
         {monthlyView === "all" && monthlyPresentation === "calendar" && (
           <div className="main-card fade-up2" style={{ overflow:"hidden" }}>
             <div style={{ padding:"16px 20px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
-              <div><div style={{ color:C.navy, fontFamily:"Sora,sans-serif", fontWeight:900, fontSize:17 }}>Attendance Calendar</div><div style={{ color:C.muted, fontSize:12, marginTop:3 }}>Attendance from the selected month</div></div>
+              <div><div style={{ color:C.navy, fontFamily:"Sora,Sans-Serif", fontWeight:900, fontSize:17 }}>Attendance Calendar</div><div style={{ color:C.muted, fontSize:12, marginTop:3 }}>Attendance From The Selected Month</div></div>
               <div style={{ display:"flex", gap:5 }}>{["month","week","day"].map(mode => <button key={mode} className={`tab-pill ${calendarMode===mode?"active":""}`} onClick={() => setCalendarMode(mode)}>{mode[0].toUpperCase()+mode.slice(1)}</button>)}</div>
             </div>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))", gap:10, padding:"14px 20px", background:"#f8fafc" }}>
-              {summaryCards.map(([label,value,color]) => <div key={label} style={{ padding:"11px 13px", border:`1px solid ${C.border}`, borderRadius:11, background:"#fff" }}><div style={{ fontSize:10, color:C.muted, fontWeight:700 }}>{label}</div><div style={{ marginTop:5, fontFamily:"Sora,sans-serif", fontSize:19, fontWeight:900, color }}>{value}</div></div>)}
+              {summaryCards.map(([label,value,color]) => <div key={label} style={{ padding:"11px 13px", border:`1px solid ${C.border}`, borderRadius:11, background:"#fff" }}><div style={{ fontSize:10, color:C.muted, fontWeight:700 }}>{label}</div><div style={{ marginTop:5, fontFamily:"Sora,Sans-Serif", fontSize:19, fontWeight:900, color }}>{value}</div></div>)}
             </div>
             <div style={{ padding:"12px 20px", display:"flex", gap:8, flexWrap:"wrap", borderBottom:`1px solid ${C.border}` }}>
-              <input className="adm-input" value={calendarSearch} onChange={e=>setCalendarSearch(e.target.value)} placeholder="Search employee or ID" style={{ minWidth:190, flex:1 }}/>
+              <input className="adm-input" value={calendarSearch} onChange={e=>setCalendarSearch(e.target.value)} placeholder="Search Employee Or ID" style={{ minWidth:190, flex:1 }}/>
               <select className="adm-select" value={calendarDepartment} onChange={e=>setCalendarDepartment(e.target.value)}>{calendarDepartments.map(d=><option key={d}>{d}</option>)}</select>
               <select className="adm-select" value={calendarStatus} onChange={e=>setCalendarStatus(e.target.value)}>{["All","Present","Absent","Late","Leave","Holiday","Weekend","Upcoming"].map(s=><option key={s}>{s}</option>)}</select>
             </div>
-            {loading.monthly ? <div style={{ padding:50, textAlign:"center", color:C.muted }}>Loading attendance calendar…</div> : monthlyAll.length === 0 ? <div style={{ padding:50, textAlign:"center", color:C.muted }}>No attendance records were returned for this month.</div> : <>
+            {loading.monthly ? <div style={{ padding:50, textAlign:"center", color:C.muted }}>Loading Attendance Calendar…</div> : monthlyAll.length === 0 ? <div style={{ padding:50, textAlign:"center", color:C.muted }}>No Attendance Records Were Returned For This Month.</div> : <>
               <div style={{ padding:"16px 20px 20px", overflowX:"auto" }}>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(7,minmax(110px,1fr))", minWidth:770, gap:1, background:C.border, border:`1px solid ${C.border}`, borderRadius:12, overflow:"hidden" }}>
                   {["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(day=><div key={day} style={{ padding:"10px 9px", background:"#f1f5f9", color:C.muted, fontSize:10, fontWeight:800, textTransform:"uppercase" }}>{day}</div>)}
@@ -1213,14 +1213,14 @@ export default function AdminAttendance() {
                     </button>;
                   })}
                 </div>
-                <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginTop:12, fontSize:10, color:C.muted }}>{[["Present","#16a34a"],["Absent","#dc2626"],["Late","#f97316"],["On Leave","#8b5cf6"],["Holiday","#94a3b8"],["Weekly Off","#cbd5e1"],["Half Day","#eab308"]].map(([label,color])=><span key={label} style={{ display:"inline-flex", alignItems:"center", gap:5 }}><i style={{ width:8,height:8,borderRadius:3,background:color }}/>{label}</span>)}</div>
+                <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginTop:12, fontSize:10, color:C.muted }}>{[["Present","#16A34A"],["Absent","#Dc2626"],["Late","#F97316"],["On Leave","#8B5Cf6"],["Holiday","#94A3B8"],["Weekly Off","#Cbd5E1"],["Half Day","#Eab308"]].map(([label,color])=><span key={label} style={{ display:"inline-flex", alignItems:"center", gap:5 }}><i style={{ width:8,height:8,borderRadius:3,background:color }}/>{label}</span>)}</div>
               </div>
               <div style={{ borderTop:`1px solid ${C.border}`, padding:"15px 20px" }}>
-                <div style={{ fontFamily:"Sora,sans-serif", fontWeight:900, color:C.navy, marginBottom:12 }}>Attendance details · {selectedCalendarDate}</div>
-                {visibleDateRows.length===0 ? <div style={{ color:C.muted, padding:"16px 0", fontSize:12 }}>No matching attendance records for this date.</div> : <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))", gap:9 }}>
+                <div style={{ fontFamily:"Sora,Sans-Serif", fontWeight:900, color:C.navy, marginBottom:12 }}>Attendance details · {selectedCalendarDate}</div>
+                {visibleDateRows.length===0 ? <div style={{ color:C.muted, padding:"16px 0", fontSize:12 }}>No Matching Attendance Records For This Date.</div> : <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))", gap:9 }}>
                   {visibleDateRows.map((row,i)=>{const e=row.employee,[label,color]=toneFor(row.type); return <div key={`${e.employeeId||e.employeeName}-${i}`} style={{ border:`1px solid ${C.border}`, borderRadius:10, padding:12, display:"flex", gap:10, alignItems:"flex-start" }}>
                     {e.profilePhotoUrl?<img src={e.profilePhotoUrl} alt="" style={{ width:36,height:36,borderRadius:10,objectFit:"cover" }}/>:<div style={{ width:36,height:36,borderRadius:10,background:C.navy,color:"white",display:"grid",placeItems:"center",fontWeight:900 }}>{String(e.employeeName||"?")[0].toUpperCase()}</div>}
-                    <div style={{ minWidth:0, flex:1 }}><div style={{ display:"flex", justifyContent:"space-between", gap:6 }}><strong style={{ color:C.navy,fontSize:12 }}>{e.employeeName||"Employee"}</strong><span style={{ color, fontSize:10,fontWeight:900 }}>{label}</span></div><div style={{ color:C.muted,fontSize:10,marginTop:2 }}>{e.employeeCode||e.employeeId||""} · {e.department||"Department not assigned"}</div><div style={{ color:C.muted,fontSize:10,marginTop:7 }}>In {row.startTime?fmtTime(row.startTime):"—"} · Out {row.endTime?fmtTime(row.endTime):"—"}</div><div style={{ color:C.muted,fontSize:10,marginTop:3 }}>Work {row.workHours!=null?`${Number(row.workHours).toFixed(2)}h`:"—"} · Break {row.breakSeconds!=null?fmtDuration(row.breakSeconds):"—"}{row.startTime&&!row.endTime?" · Missing punch-out":""}</div></div>
+                    <div style={{ minWidth:0, flex:1 }}><div style={{ display:"flex", justifyContent:"space-between", gap:6 }}><strong style={{ color:C.navy,fontSize:12 }}>{e.employeeName||"Employee"}</strong><span style={{ color, fontSize:10,fontWeight:900 }}>{label}</span></div><div style={{ color:C.muted,fontSize:10,marginTop:2 }}>{e.employeeCode||e.employeeId||""} · {e.department||"Department Not Assigned"}</div><div style={{ color:C.muted,fontSize:10,marginTop:7 }}>In {row.startTime?fmtTime(row.startTime):"—"} · Out {row.endTime?fmtTime(row.endTime):"—"}</div><div style={{ color:C.muted,fontSize:10,marginTop:3 }}>Work {row.workHours!=null?`${Number(row.workHours).toFixed(2)}h`:"—"} · Break {row.breakSeconds!=null?fmtDuration(row.breakSeconds):"—"}{row.startTime&&!row.endTime?" · Missing Punch-Out":""}</div></div>
                   </div>;})}
                 </div>}
               </div>
@@ -1261,11 +1261,11 @@ export default function AdminAttendance() {
                         <td><b style={{ color:C.purple}}>{e.partialDays ?? 0}</b></td>
                         <td><b style={{ color:C.red   }}>{e.absentDays  ?? 0}</b></td>
                         <td><b style={{ color:C.indigo}}>{e.leaveDays   ?? 0}</b></td>
-                        <td style={{ fontFamily:"Sora,sans-serif", fontWeight:800 }}>
+                        <td style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800 }}>
                           {typeof e.totalWorkHours === "number" ? e.totalWorkHours.toFixed(1) : (e.totalWorkHours ?? 0)}h
                         </td>
                         <td>
-                          <span style={{ background:"rgba(0,194,168,.1)", color:C.teal, fontWeight:900, fontSize:12, padding:"3px 10px", borderRadius:8 }}>
+                          <span style={{ background:"Rgba(0,194,168,.1)", color:C.teal, fontWeight:900, fontSize:12, padding:"3px 10px", borderRadius:8 }}>
                             {typeof e.effectiveDays === "number" ? e.effectiveDays.toFixed(2) : (e.effectiveDays ?? 0)}
                           </span>
                         </td>
@@ -1287,7 +1287,7 @@ export default function AdminAttendance() {
               <div key={i} className="main-card fade-up">
                 <div style={{ padding:"14px 22px", borderBottom:`1.5px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:10 }}>
                   <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                    <span style={{ fontSize:14, fontWeight:800, color:C.navy, fontFamily:"Sora,sans-serif" }}>{dept.department}</span>
+                    <span style={{ fontSize:14, fontWeight:800, color:C.navy, fontFamily:"Sora,Sans-Serif" }}>{dept.department}</span>
                     <span className="dept-chip">{dept.totalEmployees} employees</span>
                   </div>
                   <div style={{ display:"flex", alignItems:"center", gap:14, flexWrap:"wrap" }}>
@@ -1305,7 +1305,7 @@ export default function AdminAttendance() {
                           }));
                           downloadCSV(rows, `attendance-${dept.department.replace(/\s+/g,"-")}-${monthYear.year}-${pad(monthYear.month)}.csv`);
                         }}>
-                        <Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={11}/> CSV
+                        <Ic d="M12 10V6M0 0L-3-3M3 3L3-3" size={11}/> CSV
                       </button>
                       <button className="btn-ghost" style={{ padding:"5px 11px", fontSize:11 }}
                         onClick={() => {
@@ -1318,7 +1318,7 @@ export default function AdminAttendance() {
                           downloadPDF(`${dept.department} — Monthly Attendance`, rows,
                             `attendance-${dept.department.replace(/\s+/g,"-")}-${monthYear.year}-${pad(monthYear.month)}.html`);
                         }}>
-                        <Ic d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" size={11}/> PDF
+                        <Ic d="M7 21H10A2 2 0 002-2V9.414A1 1 0 00-.293-.707L-5.414-5.414A1 1 0 0012.586 3H7A2 2 0 00-2 2V14A2 2 0 002 2Z" size={11}/> PDF
                       </button>
                     </div>
                   </div>
@@ -1340,7 +1340,7 @@ export default function AdminAttendance() {
                           <td><b style={{ color:C.red    }}>{e.absentDays ??0}</b></td>
                           <td><b style={{ color:C.indigo }}>{e.leaveDays  ??0}</b></td>
                           <td style={{ fontWeight:800 }}>{e.totalWorkHours??0}h</td>
-                          <td><span style={{ background:"rgba(0,194,168,.1)", color:C.teal, fontWeight:900, fontSize:12, padding:"2px 8px", borderRadius:6 }}>{e.effectiveDays??0}</span></td>
+                          <td><span style={{ background:"Rgba(0,194,168,.1)", color:C.teal, fontWeight:900, fontSize:12, padding:"2px 8px", borderRadius:6 }}>{e.effectiveDays??0}</span></td>
                         </tr>
                       ))}
                     </tbody>
@@ -1356,20 +1356,20 @@ export default function AdminAttendance() {
           loading.monthly ? (
             <div className="main-card" style={{ padding:56, textAlign:"center", color:C.muted }}>
               <div style={{ width:32, height:32, borderRadius:"50%", border:`3px solid ${C.coral}`,
-                borderTopColor:"transparent", animation:"spin .8s linear infinite", margin:"0 auto 12px" }}/>
+                borderTopColor:"transparent", animation:"Spin .8S Linear Infinite", margin:"0 auto 12px" }}/>
               <div style={{ fontSize:13 }}>Fetching…</div>
             </div>
           ) : !selEmpId ? (
             <div className="main-card" style={{ padding:48, textAlign:"center" }}>
               <div style={{ fontSize:32, marginBottom:12 }}>🔍</div>
-              <div style={{ fontSize:14, fontWeight:700, color:C.navy }}>Search for an employee</div>
-              <div style={{ fontSize:12, color:C.muted, marginTop:4 }}>Type a name or ID above to fetch their monthly attendance</div>
+              <div style={{ fontSize:14, fontWeight:700, color:C.navy }}>Search For An Employee</div>
+              <div style={{ fontSize:12, color:C.muted, marginTop:4 }}>Type A Name Or ID Above To Fetch Their Monthly Attendance</div>
             </div>
           ) : !payrollData ? (
             <div className="main-card" style={{ padding:48, textAlign:"center" }}>
               <div style={{ fontSize:32, marginBottom:12 }}>📭</div>
-              <div style={{ fontSize:14, fontWeight:700, color:C.navy }}>No data found</div>
-              <div style={{ fontSize:12, color:C.muted, marginTop:4 }}>No attendance records for this employee in the selected month</div>
+              <div style={{ fontSize:14, fontWeight:700, color:C.navy }}>No Data Found</div>
+              <div style={{ fontSize:12, color:C.muted, marginTop:4 }}>No Attendance Records For This Employee In The Selected Month</div>
             </div>
           ) : (
             <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
@@ -1383,17 +1383,17 @@ export default function AdminAttendance() {
                     {String(payrollData.employeeName||empSearch||"?")[0].toUpperCase()}
                   </div>
                   <div>
-                    <div style={{ fontFamily:"Sora,sans-serif", fontSize:16, fontWeight:900, color:"#fff" }}>
+                    <div style={{ fontFamily:"Sora,Sans-Serif", fontSize:16, fontWeight:900, color:"#fff" }}>
                       {payrollData.employeeName || `Employee #${selEmpId}`}
                     </div>
-                    <div style={{ fontSize:12, color:"rgba(255,255,255,.5)", marginTop:2 }}>
+                    <div style={{ fontSize:12, color:"Rgba(255,255,255,.5)", marginTop:2 }}>
                       {payrollData.monthName} {payrollData.year} · {payrollData.workingDays||0} working days
                     </div>
                   </div>
                   <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
                     <button className="btn-ghost" onClick={exportPayrollCSV}
-                      style={{ background:"rgba(255,255,255,.1)", borderColor:"rgba(255,255,255,.2)", color:"#fff" }}>
-                      <Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={12} color="#fff"/> CSV
+                      style={{ background:"Rgba(255,255,255,.1)", borderColor:"Rgba(255,255,255,.2)", color:"#fff" }}>
+                      <Ic d="M12 10V6M0 0L-3-3M3 3L3-3" size={12} color="#Fff"/> CSV
                     </button>
                   </div>
                 </div>
@@ -1411,8 +1411,8 @@ export default function AdminAttendance() {
                   { label:"Eff. Days",    val:(payrollData.effectiveDays ?? payrollData.summary?.effectiveDays ?? 0).toFixed?.(2) ?? 0, color:C.teal },
                 ].map((s,i) => (
                   <div key={i} className="stat-card fade-up" style={{ padding:"14px 16px", animationDelay:`${i*.04}s` }}>
-                    <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:C.muted, marginBottom:4 }}>{s.label}</div>
-                    <div style={{ fontFamily:"Sora,sans-serif", fontSize:26, fontWeight:900, color:s.color }}>{s.val}</div>
+                    <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:".07Em", color:C.muted, marginBottom:4 }}>{s.label}</div>
+                    <div style={{ fontFamily:"Sora,Sans-Serif", fontSize:26, fontWeight:900, color:s.color }}>{s.val}</div>
                   </div>
                 ))}
               </div>
@@ -1420,7 +1420,7 @@ export default function AdminAttendance() {
               {/* Day-by-day table — includes Clock In / Clock Out */}
               <div className="main-card fade-up3">
                 <div style={{ padding:"14px 22px", borderBottom:`1.5px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                  <span style={{ fontSize:13, fontWeight:800, color:C.navy }}>Day-by-Day Breakdown</span>
+                  <span style={{ fontSize:13, fontWeight:800, color:C.navy }}>Day-By-Day Breakdown</span>
                   <span style={{ fontSize:11, color:C.muted }}>
                     {(payrollData.dailyRecords ?? payrollData.summary?.dailyRecords ?? []).length} records
                   </span>
@@ -1444,16 +1444,16 @@ export default function AdminAttendance() {
                           <td>
                             {r.endTime ? (
                               <span style={{ fontSize:12, fontWeight:700, color:C.teal,
-                                background:"rgba(0,194,168,.08)", padding:"2px 8px", borderRadius:6 }}>
+                                background:"Rgba(0,194,168,.08)", padding:"2px 8px", borderRadius:6 }}>
                                 {fmtTime(r.endTime)}
                               </span>
                             ) : <span style={{ fontSize:11, color:C.muted }}>—</span>}
                           </td>
-                          <td style={{ fontFamily:"Sora,sans-serif", fontWeight:700 }}>
+                          <td style={{ fontFamily:"Sora,Sans-Serif", fontWeight:700 }}>
                             {r.type === "WEEKEND" || r.type === "UPCOMING" ? "—" : `${r.workHours ?? 0}h`}
                           </td>
                           <td>
-                            <span style={{ fontFamily:"Sora,sans-serif", fontWeight:900,
+                            <span style={{ fontFamily:"Sora,Sans-Serif", fontWeight:900,
                               color: r.effectiveValue >= 1 ? C.teal : r.effectiveValue >= 0.5 ? C.amber : r.effectiveValue > 0 ? C.purple : C.muted }}>
                               {r.type === "WEEKEND" || r.type === "UPCOMING" ? "—" : (r.effectiveValue ?? 0)}
                             </span>
@@ -1509,7 +1509,7 @@ export default function AdminAttendance() {
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
             <div>
               <div style={{ fontSize:14, fontWeight:800, color:C.navy }}>Weekly Attendance Overview</div>
-              <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>Present vs Absent — this week</div>
+              <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>Present Vs Absent — This Week</div>
             </div>
             <div style={{ display:"flex", gap:14 }}>
               {[["Present",C.teal],["Absent",C.red]].map(([l,c]) => (
@@ -1539,7 +1539,7 @@ export default function AdminAttendance() {
                     <text x={x+33} y={70} textAnchor="middle" fontSize={8} fill={C.border} fontWeight={600}>—</text>
                   )}
                   <text x={x+33} y={115} textAnchor="middle" fontSize={9}
-                    fill={d.isToday?C.coral:C.muted} fontWeight={d.isToday?800:600} fontFamily="DM Sans,sans-serif">{d.day}</text>
+                    fill={d.isToday?C.coral:C.muted} fontWeight={d.isToday?800:600} fontFamily="Dm Sans,Sans-Serif">{d.day}</text>
                   {d.isToday && <rect x={x+10} y={108} width={46} height={3} rx={2} fill={C.coral}/>}
                 </g>
               );
@@ -1550,18 +1550,18 @@ export default function AdminAttendance() {
         {/* Dept avg hours + status breakdown */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
           <div className="main-card fade-up2" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Avg Work Hours by Department</div>
+            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Avg Work Hours By Department</div>
             {deptEff.length === 0 ? (
-              <div style={{ padding:20, textAlign:"center", color:C.muted, fontSize:12 }}>No data</div>
+              <div style={{ padding:20, textAlign:"center", color:C.muted, fontSize:12 }}>No Data</div>
             ) : deptEff.map((d,i) => (
               <div key={i} style={{ marginBottom:14 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:5 }}>
                   <span style={{ fontSize:12, fontWeight:700, color:C.navy }}>{d.dept}</span>
-                  <span style={{ fontSize:12, fontWeight:900, color:d.color, fontFamily:"Sora,sans-serif" }}>{d.avgHrs}h</span>
+                  <span style={{ fontSize:12, fontWeight:900, color:d.color, fontFamily:"Sora,Sans-Serif" }}>{d.avgHrs}h</span>
                 </div>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
                   <div style={{ flex:1, height:8, background:C.border, borderRadius:999, overflow:"hidden" }}>
-                    <div style={{ height:"100%", width:`${(d.avgHrs/maxHrs)*100}%`, background:d.color, borderRadius:999, transition:"width .8s ease" }}/>
+                    <div style={{ height:"100%", width:`${(d.avgHrs/maxHrs)*100}%`, background:d.color, borderRadius:999, transition:"Width .8S Ease" }}/>
                   </div>
                   <span style={{ fontSize:10, color:C.muted, fontWeight:600, minWidth:50, textAlign:"right" }}>{d.headcount} emp</span>
                 </div>
@@ -1589,9 +1589,9 @@ export default function AdminAttendance() {
                 <div style={{ width:10, height:10, borderRadius:3, background:r.color, flexShrink:0 }}/>
                 <span style={{ fontSize:12, fontWeight:600, color:C.muted, flex:1 }}>{r.label}</span>
                 <div style={{ width:80, height:6, background:C.border, borderRadius:999, overflow:"hidden" }}>
-                  <div style={{ height:"100%", width:`${r.pct}%`, background:r.color, borderRadius:999, transition:"width .8s ease" }}/>
+                  <div style={{ height:"100%", width:`${r.pct}%`, background:r.color, borderRadius:999, transition:"Width .8S Ease" }}/>
                 </div>
-                <span style={{ fontSize:12, fontWeight:900, color:r.color, fontFamily:"Sora,sans-serif", minWidth:24, textAlign:"right" }}>{r.val}</span>
+                <span style={{ fontSize:12, fontWeight:900, color:r.color, fontFamily:"Sora,Sans-Serif", minWidth:24, textAlign:"right" }}>{r.val}</span>
               </div>
             ))}
           </div>
@@ -1631,17 +1631,17 @@ export default function AdminAttendance() {
             {loading.ts ? (
               <tr><td colSpan={5} style={{ padding:56, textAlign:"center", color:C.muted }}>Loading…</td></tr>
             ) : timesheets.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding:40, textAlign:"center", color:C.muted }}>No timesheets found.</td></tr>
+              <tr><td colSpan={5} style={{ padding:40, textAlign:"center", color:C.muted }}>No Timesheets Found.</td></tr>
             ) : timesheets.map(t => (
               <tr key={t.id}>
-                <td><span style={{ fontSize:12, fontWeight:800, color:C.coral, fontFamily:"Sora,sans-serif" }}>#{t.id}</span></td>
+                <td><span style={{ fontSize:12, fontWeight:800, color:C.coral, fontFamily:"Sora,Sans-Serif" }}>#{t.id}</span></td>
                 <td>
                   <div style={{ fontWeight:700, color:C.navy }}>{t.employeeName || `Emp #${t.employeeId}`}</div>
                   <div style={{ fontSize:10, color:C.muted }}>Session #{t.sessionId}</div>
                 </td>
                 <td style={{ maxWidth:220, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontSize:12 }}>{t.tasks||"—"}</td>
                 <td style={{ maxWidth:180, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontSize:12, color:C.muted }}>{t.remarks||"—"}</td>
-                <td style={{ fontWeight:700, color:C.navy, fontFamily:"Sora,sans-serif", fontSize:12 }}>{fmtDate(t.submittedAt)}</td>
+                <td style={{ fontWeight:700, color:C.navy, fontFamily:"Sora,Sans-Serif", fontSize:12 }}>{fmtDate(t.submittedAt)}</td>
               </tr>
             ))}
           </tbody>
@@ -1657,19 +1657,19 @@ export default function AdminAttendance() {
     <div className="main-card fade-up" style={{ padding:22 }}>
       <div style={{ marginBottom:18 }}>
         <h2 style={{ fontSize:15, fontWeight:800, color:C.navy, fontFamily:"Sora,sans-serif", margin:"0 0 4px" }}>Assign Attendance / Leave</h2>
-        <p style={{ fontSize:12, color:C.muted, margin:0 }}>Manually assign attendance or leave to any employee</p>
+        <p style={{ fontSize:12, color:C.muted, margin:0 }}>Manually Assign Attendance Or Leave To Any Employee</p>
       </div>
       <div style={{ marginBottom:12, display:"flex", alignItems:"center", gap:7,
         background:C.bg, border:`1.5px solid ${C.border}`, borderRadius:10, padding:"8px 12px" }}>
         <Ic d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" size={13}/>
-        <input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Filter employees…"
+        <input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Filter Employees…"
           style={{ border:"none", background:"transparent", outline:"none", fontSize:12, color:C.navy, width:"100%" }}/>
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:10, maxHeight:460, overflowY:"auto" }}>
         {employees.filter(e => !searchQ || e.name.toLowerCase().includes(searchQ.toLowerCase())).map(emp => (
           <div key={emp.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
-            padding:"14px 18px", background:C.bg, borderRadius:12, border:`1px solid ${C.border}`, transition:"background .15s" }}
-            onMouseEnter={e => e.currentTarget.style.background = "#eef2f8"}
+            padding:"14px 18px", background:C.bg, borderRadius:12, border:`1px solid ${C.border}`, transition:"Background .15S" }}
+            onMouseEnter={e => e.currentTarget.style.background = "#Eef2F8"}
             onMouseLeave={e => e.currentTarget.style.background = C.bg}>
             <div style={{ display:"flex", alignItems:"center", gap:12 }}>
               <div style={{ width:36, height:36, borderRadius:10,
@@ -1738,19 +1738,19 @@ export default function AdminAttendance() {
             {[
               {
                 title:"Live Attendance",
-                desc:"Current day — includes Clock In & Clock Out times",
+                desc:"Current Day — Includes Clock In & Clock Out Times",
                 onCSV: exportLiveCSV,
                 onPDF: exportLivePDF,
               },
               {
                 title:"Monthly Summary",
-                desc:"Full month attendance summary for all employees",
+                desc:"Full Month Attendance Summary For All Employees",
                 onCSV: exportMonthlyCSV,
                 onPDF: exportMonthlyPDF,
               },
               {
                 title:"Timesheets",
-                desc:"All employee timesheets",
+                desc:"All Employee Timesheets",
                 onCSV: () => {
                   const rows = (timesheets||[]).map(t => ({ ID:t.id, "Emp ID":t.employeeId, Name:t.employeeName||"", Task:t.tasks||"", Date:fmtDate(t.submittedAt) }));
                   downloadCSV(rows, `timesheets-${today()}.csv`);
@@ -1766,10 +1766,10 @@ export default function AdminAttendance() {
                 <div style={{ fontSize:11, color:C.muted, marginBottom:10 }}>{item.desc}</div>
                 <div style={{ display:"flex", gap:8 }}>
                   <button className="btn-ghost" style={{ fontSize:11, padding:"6px 12px" }} onClick={item.onCSV}>
-                    <Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={12}/> CSV
+                    <Ic d="M12 10V6M0 0L-3-3M3 3L3-3" size={12}/> CSV
                   </button>
                   <button className="btn-ghost" style={{ fontSize:11, padding:"6px 12px" }} onClick={item.onPDF}>
-                    <Ic d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" size={12}/> PDF
+                    <Ic d="M7 21H10A2 2 0 002-2V9.414A1 1 0 00-.293-.707L-5.414-5.414A1 1 0 0012.586 3H7A2 2 0 00-2 2V14A2 2 0 002 2Z" size={12}/> PDF
                   </button>
                 </div>
               </div>
@@ -1803,7 +1803,7 @@ export default function AdminAttendance() {
       <style>{CSS}</style>
       <div className="adm-att">
 
-        <PageHeader title="Attendance Management" description="Live tracking · Monthly analytics · Payroll-ready reports" meta={<Badge label="Live · Auto-refresh 30s" color={C.teal} bg="rgba(0,194,168,.12)" />} actions={<Button variant="secondary" onClick={() => { fetchStats(); fetchEmployees(); fetchTimesheets(); }} disabled={loading.stats || loading.emp}>{(loading.stats || loading.emp) ? "Loading…" : "Refresh All"}</Button>} />
+        <PageHeader title="Attendance Management" description="Live tracking · Monthly analytics · Payroll-ready reports" meta={<Badge label="Live · Auto-Refresh 30S" color={C.teal} bg="rgba(0,194,168,.12)" />} actions={<Button variant="secondary" onClick={() => { fetchStats(); fetchEmployees(); fetchTimesheets(); }} disabled={loading.stats || loading.emp}>{(loading.stats || loading.emp) ? "Loading…" : "Refresh All"}</Button>} />
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,marginBottom:20}}>
           <StatCard label="Present" value={loading.stats ? "—" : liveStats.present} tone="success" />
           <StatCard label="Absent" value={loading.stats ? "—" : liveStats.absent} tone="danger" />
@@ -1830,8 +1830,8 @@ export default function AdminAttendance() {
           <div className="modal-overlay" onClick={() => setAssignModal(null)}>
             <div className="modal-box" onClick={e => e.stopPropagation()}>
               <div className="modal-hdr">
-                <h3 style={{ fontFamily:"Sora,sans-serif", fontSize:16, fontWeight:900, color:"#fff", margin:"0 0 4px" }}>Assign Attendance</h3>
-                <p style={{ fontSize:11, color:"rgba(255,255,255,.4)", margin:0 }}>
+                <h3 style={{ fontFamily:"Sora,Sans-Serif", fontSize:16, fontWeight:900, color:"#fff", margin:"0 0 4px" }}>Assign Attendance</h3>
+                <p style={{ fontSize:11, color:"Rgba(255,255,255,.4)", margin:0 }}>
                   {assignModal.name} · {assignModal.department}{assignModal.employeeId ? ` · ${assignModal.employeeId}` : ""}
                 </p>
               </div>
@@ -1846,8 +1846,8 @@ export default function AdminAttendance() {
                     )}
                   </select>
                 </div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
-                  {[["Start Date","startDate"],["End Date","endDate"]].map(([lbl,key]) => (
+                <div style={{ display:"grid", gridTemplateColumns:"1Fr 1Fr", gap:12 }}>
+                  {[["Start Date","Startdate"],["End Date","Enddate"]].map(([lbl,key]) => (
                     <div key={key}>
                       <label className="modal-label">{lbl}</label>
                       <input type="date" value={assignForm[key]} className="adm-input" style={{ width:"100%" }}
@@ -1856,8 +1856,8 @@ export default function AdminAttendance() {
                   ))}
                 </div>
                 <div>
-                  <label className="modal-label">Reason (optional)</label>
-                  <textarea rows={3} value={assignForm.reason} placeholder="Optional reason…"
+                  <label className="modal-label">Reason (Optional)</label>
+                  <textarea rows={3} value={assignForm.reason} placeholder="Optional Reason…"
                     className="adm-input" style={{ width:"100%", resize:"none" }}
                     onChange={e => setAssignForm(p => ({ ...p, reason:e.target.value }))}/>
                 </div>
@@ -1877,11 +1877,11 @@ export default function AdminAttendance() {
           <div className="modal-overlay" onClick={() => setLeaveModal(null)}>
             <div className="modal-box" style={{ maxWidth:420 }} onClick={e => e.stopPropagation()}>
               <div className="modal-hdr">
-                <h3 style={{ fontFamily:"Sora,sans-serif", fontSize:16, fontWeight:900, color:"#fff", margin:"0 0 4px" }}>Assign Leave</h3>
-                <p style={{ fontSize:11, color:"rgba(255,255,255,.4)", margin:0 }}>{leaveModal.name}{leaveModal.employeeId ? ` · ${leaveModal.employeeId}` : ""}</p>
+                <h3 style={{ fontFamily:"Sora,Sans-Serif", fontSize:16, fontWeight:900, color:"#fff", margin:"0 0 4px" }}>Assign Leave</h3>
+                <p style={{ fontSize:11, color:"Rgba(255,255,255,.4)", margin:0 }}>{leaveModal.name}{leaveModal.employeeId ? ` · ${leaveModal.employeeId}` : ""}</p>
               </div>
               <div className="modal-body" style={{ display:"flex", flexDirection:"column", gap:14 }}>
-                {[["Start Date","startDate"],["End Date","endDate"]].map(([lbl,key]) => (
+                {[["Start Date","Startdate"],["End Date","Enddate"]].map(([lbl,key]) => (
                   <div key={key}>
                     <label className="modal-label">{lbl}</label>
                     <input type="date" value={leaveForm[key]} className="adm-input" style={{ width:"100%" }}

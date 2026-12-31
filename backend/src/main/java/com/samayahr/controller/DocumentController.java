@@ -9,6 +9,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -61,7 +62,7 @@ public class DocumentController {
             return ResponseEntity.ok(employeeDocuments);
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error("Failed to fetch documents: " + e.getMessage()));
+                    .body(ApiResponse.error("Failed To Fetch Documents: " + e.getMessage()));
         }
     }
 
@@ -72,10 +73,10 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<List<Document>>> getMyDocuments() {
         try {
             List<Document> documents = documentService.getCurrentUserDocuments();
-            return ResponseEntity.ok(ApiResponse.success("Documents fetched successfully", documents));
+            return ResponseEntity.ok(ApiResponse.success("Documents Fetched Successfully", documents));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to fetch documents: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Fetch Documents: " + e.getMessage()));
         }
     }
 
@@ -87,10 +88,10 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<List<Document>>> getAllDocuments() {
         try {
             List<Document> documents = documentService.getAllDocuments();
-            return ResponseEntity.ok(ApiResponse.success("All documents fetched successfully", documents));
+            return ResponseEntity.ok(ApiResponse.success("All Documents Fetched Successfully", documents));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to fetch documents: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Fetch Documents: " + e.getMessage()));
         }
     }
 
@@ -102,10 +103,10 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<List<Document>>> getUserDocuments(@PathVariable Long userId) {
         try {
             List<Document> documents = documentService.getUserDocuments(userId);
-            return ResponseEntity.ok(ApiResponse.success("User documents fetched successfully", documents));
+            return ResponseEntity.ok(ApiResponse.success("User Documents Fetched Successfully", documents));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to fetch user documents: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Fetch User Documents: " + e.getMessage()));
         }
     }
 
@@ -118,14 +119,14 @@ public class DocumentController {
             @RequestParam("documentType") String documentType) {
         try {
             if (file.isEmpty())
-                return ResponseEntity.badRequest().body(ApiResponse.error("File is empty"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("File Is Empty"));
 
             Document document = documentService.uploadDocument(file, documentType);
             return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Document uploaded successfully", document));
+                .body(ApiResponse.success("Document Uploaded Successfully", document));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to upload document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Upload Document: " + e.getMessage()));
         }
     }
 
@@ -140,14 +141,14 @@ public class DocumentController {
             @RequestParam("documentType") String documentType) {
         try {
             if (file.isEmpty())
-                return ResponseEntity.badRequest().body(ApiResponse.error("File is empty"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("File Is Empty"));
 
             Document document = documentService.uploadDocumentForUser(userId, file, documentType);
             return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Document uploaded successfully for user", document));
+                .body(ApiResponse.success("Document Uploaded Successfully For User", document));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to upload document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Upload Document: " + e.getMessage()));
         }
     }
 
@@ -194,17 +195,20 @@ public class DocumentController {
     @GetMapping("/proxy/{documentId}")
     public ResponseEntity<Resource> proxyDocument(
             @PathVariable Long documentId,
-            @RequestParam(value = "dl", defaultValue = "false") boolean forDownload) {
+            @RequestParam(value = "dl", defaultValue = "false") boolean forDownload,
+            @RequestParam(value = "kind", defaultValue = "original") String kind) {
         try {
-            Document document = documentService.getDocumentById(documentId);
-            return buildProxyResponse(
-                document.getFilePath(),
-                document.getFileName(),
-                document.getFileType(),
-                forDownload
-            );
+            if (!"original".equalsIgnoreCase(kind) && !"signed".equalsIgnoreCase(kind))
+                return ResponseEntity.badRequest().build();
+            DocumentService.DocumentFile file = documentService.getDocumentFile(documentId, "signed".equalsIgnoreCase(kind));
+            MediaType type = MediaType.parseMediaType(file.fileType());
+            String disposition = forDownload ? "attachment" : "inline";
+            return ResponseEntity.ok().contentType(type).contentLength(file.bytes().length)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + file.fileName() + "\"")
+                    .header("Cache-Control", "no-store").body(new ByteArrayResource(file.bytes()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.status(e instanceof org.springframework.security.access.AccessDeniedException
+                    ? HttpStatus.FORBIDDEN : HttpStatus.NOT_FOUND).build();
         }
     }
 
@@ -215,10 +219,10 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<Document>> getDocument(@PathVariable Long id) {
         try {
             Document document = documentService.getDocumentById(id);
-            return ResponseEntity.ok(ApiResponse.success("Document fetched successfully", document));
+            return ResponseEntity.ok(ApiResponse.success("Document Fetched Successfully", document));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to fetch document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Fetch Document: " + e.getMessage()));
         }
     }
 
@@ -231,13 +235,13 @@ public class DocumentController {
             @RequestParam("file") MultipartFile file) {
         try {
             if (file.isEmpty())
-                return ResponseEntity.badRequest().body(ApiResponse.error("File is empty"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("File Is Empty"));
 
             Document document = documentService.updateDocument(id, file);
-            return ResponseEntity.ok(ApiResponse.success("Document updated successfully", document));
+            return ResponseEntity.ok(ApiResponse.success("Document Updated Successfully", document));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to update document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Update Document: " + e.getMessage()));
         }
     }
 
@@ -252,10 +256,10 @@ public class DocumentController {
         try {
             Document document = documentService.updateDocumentStatus(
                 id, request.getStatus(), request.getRemarks());
-            return ResponseEntity.ok(ApiResponse.success("Document status updated successfully", document));
+            return ResponseEntity.ok(ApiResponse.success("Document Status Updated Successfully", document));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to update document status: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Update Document Status: " + e.getMessage()));
         }
     }
 
@@ -266,10 +270,10 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<String>> deleteDocument(@PathVariable Long id) {
         try {
             documentService.deleteDocument(id);
-            return ResponseEntity.ok(ApiResponse.success("Document deleted successfully", null));
+            return ResponseEntity.ok(ApiResponse.success("Document Deleted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to delete document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Delete Document: " + e.getMessage()));
         }
     }
 
@@ -281,10 +285,10 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<String>> adminDeleteDocument(@PathVariable Long id) {
         try {
             documentService.adminDeleteDocument(id);
-            return ResponseEntity.ok(ApiResponse.success("Document deleted successfully by admin", null));
+            return ResponseEntity.ok(ApiResponse.success("Document Deleted Successfully By Admin", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to delete document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Delete Document: " + e.getMessage()));
         }
     }
 
@@ -298,10 +302,10 @@ public class DocumentController {
         try {
             // Signature composite is done on the frontend for image documents.
             // This endpoint records that the document was signed.
-            return ResponseEntity.ok(ApiResponse.success("Document signed successfully", null));
+            return ResponseEntity.ok(ApiResponse.success("Document Signed Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to sign document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Sign Document: " + e.getMessage()));
         }
     }
 
@@ -311,7 +315,7 @@ public class DocumentController {
     @GetMapping("/my-passport-photo")
     public ResponseEntity<ApiResponse<String>> getMyPassportPhoto() {
         String photoUrl = documentService.getCurrentUserPassportPhotoUrl();
-        return ResponseEntity.ok(ApiResponse.success("Passport photo fetched", photoUrl));
+        return ResponseEntity.ok(ApiResponse.success("Passport Photo Fetched", photoUrl));
     }
 
     // ── Admin: Get documents by status ────────────────────────────────────────
@@ -323,10 +327,10 @@ public class DocumentController {
             @PathVariable String status) {
         try {
             List<Document> documents = documentService.getDocumentsByStatus(status);
-            return ResponseEntity.ok(ApiResponse.success("Documents fetched by status", documents));
+            return ResponseEntity.ok(ApiResponse.success("Documents Fetched By Status", documents));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to fetch documents: " + e.getMessage()));
+                .body(ApiResponse.error("Failed To Fetch Documents: " + e.getMessage()));
         }
     }
 

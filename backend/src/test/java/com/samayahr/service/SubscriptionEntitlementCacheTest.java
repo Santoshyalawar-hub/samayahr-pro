@@ -28,7 +28,7 @@ class SubscriptionEntitlementCacheTest {
         CompanyRepository companies = mock(CompanyRepository.class);
         RedisEntitlementCache cache = mock(RedisEntitlementCache.class);
         SubscriptionFeatureService service = new SubscriptionFeatureService(
-                plans, features, grants, companies, cache);
+                plans, features, grants, companies, cache, mock(ActivityLogService.class));
 
         when(cache.get("NORTH-01")).thenReturn(Optional.of(new CompanyEntitlementSnapshot(
                 "Basic", true, Map.of("ATTENDANCE", true))));
@@ -55,7 +55,7 @@ class SubscriptionEntitlementCacheTest {
         CompanyRepository companies = mock(CompanyRepository.class);
         RedisEntitlementCache cache = mock(RedisEntitlementCache.class);
         SubscriptionFeatureService service = new SubscriptionFeatureService(
-                plans, features, grants, companies, cache);
+                plans, features, grants, companies, cache, mock(ActivityLogService.class));
         Company company = new Company();
         company.setTenantCode("NORTH-01");
         company.setPlan("Basic");

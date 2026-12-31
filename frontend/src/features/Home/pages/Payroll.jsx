@@ -67,8 +67,8 @@ export default function PayrollPage() {
 
         {/* Bottom CTA */}
         <div className="bg-[#000080] rounded-3xl p-10 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">Make payroll stress-free</h2>
-          <p className="text-blue-100 mb-8 max-w-xl mx-auto">Start your 14-day free trial today. No credit card required.</p>
+          <h2 className="text-2xl font-bold mb-4">Make Payroll Stress-Free</h2>
+          <p className="text-blue-100 mb-8 max-w-xl mx-auto">Start Your 14-Day Free Trial Today. No Credit Card Required.</p>
           <button className="bg-white text-[#000080] px-8 py-3 rounded-full font-bold text-sm hover:bg-blue-50 transition-colors">
             Get Started Now
           </button>

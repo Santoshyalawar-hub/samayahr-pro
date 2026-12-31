@@ -144,9 +144,9 @@ export default function FinanceOverview({ navigateTo }) {
               {barData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={190}>
                   <BarChart data={barData} barSize={18}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                    <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} tickFormatter={fmt} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false} tickFormatter={fmt} />
                     <Tooltip formatter={(v) => [`₹${Number(v).toLocaleString("en-IN")}`, "Total Payout"]}
                       contentStyle={{ fontSize: 12, borderRadius: 8, border: `1px solid ${T.border}` }} />
                     <Bar dataKey="payout" fill={BAR_COLOR} radius={[5, 5, 0, 0]} />
@@ -154,7 +154,7 @@ export default function FinanceOverview({ navigateTo }) {
                 </ResponsiveContainer>
               ) : (
                 <div style={{ height: 190, display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: 13 }}>
-                  {loading ? "Loading…" : "No payroll data for this year yet"}
+                  {loading ? "Loading…" : "No Payroll Data For This Year Yet"}
                 </div>
               )}
             </div>
@@ -186,7 +186,7 @@ export default function FinanceOverview({ navigateTo }) {
                 </ResponsiveContainer>
               ) : (
                 <div style={{ height: 190, display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: 13 }}>
-                  {loading ? "Loading…" : "No department payroll data for this month"}
+                  {loading ? "Loading…" : "No Department Payroll Data For This Month"}
                 </div>
               )}
             </div>
@@ -209,7 +209,7 @@ export default function FinanceOverview({ navigateTo }) {
         {/* ── NOTICE ── */}
         <div style={{ padding: "12px 16px", borderRadius: 12, background: "rgba(0,194,168,.06)", border: "1.5px solid rgba(0,194,168,.2)", display: "flex", alignItems: "center", gap: 10 }}>
           <TrendingUp size={14} color={T.teal} />
-          <p style={{ fontSize: 12, color: "#475569" }}>Payroll analytics update in real-time from the database.</p>
+          <p style={{ fontSize: 12, color: "#475569" }}>Payroll Analytics Update In Real-Time From The Database.</p>
         </div>
       </div>
     </div>

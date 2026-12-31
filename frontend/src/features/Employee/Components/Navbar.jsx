@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
-import api from "@/lib/apiClient";
+import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
+import NotificationBell from "@/features/shared/NotificationBell";
+import RolePageSearch from "@/features/shared/RolePageSearch";
 
 /*
   EmployeeNavbar
@@ -13,13 +15,10 @@ import api from "@/lib/apiClient";
 
 const T = { navy: "#0D1F2D", coral: "#FF6B35", border: "#E8ECF2" };
 
-export default function EmployeeNavbar({ onLogout, pageTitle = "Dashboard" }) {
-  const [logoUrl,      setLogoUrl]      = useState(() => localStorage.getItem("companyLogoUrl") || "");
+export default function EmployeeNavbar({ onLogout, navigateTo, pageOptions }) {
   const [logoErr,      setLogoErr]      = useState(false);
-  const [companyName,  setCompanyName]  = useState(() => localStorage.getItem("companyName") || "");
   const [scrolled,     setScrolled]     = useState(false);
-
-  const tenantCode = (localStorage.getItem("tenantCode") || "").trim();
+  const { logoUrl, companyName, initials } = useCompanyBranding();
 
   /* ── Scroll shadow ── */
   useEffect(() => {
@@ -32,53 +31,15 @@ export default function EmployeeNavbar({ onLogout, pageTitle = "Dashboard" }) {
      Same endpoint as AdminSidebar / AdminTopNav.
      Result cached in localStorage so sidebar + topnav stay in sync.
   ─────────────────────────────────────────────────────────────────────────── */
-  useEffect(() => {
-    if (!tenantCode) return;
-
-    const fetchCompany = async () => {
-      try {
-        const res  = await api.get(
-          `/api/global-admin/companies/by-tenant/${tenantCode}`
-        );
-        const json = res.data;
-        const co   = json?.data ?? json;
-
-        if (co?.logoUrl) {
-          setLogoUrl(co.logoUrl);
-          setLogoErr(false);
-          localStorage.setItem("companyLogoUrl", co.logoUrl);
-        }
-        if (co?.name) {
-          setCompanyName(co.name);
-          localStorage.setItem("companyName", co.name);
-        }
-      } catch {
-        /* silently use initials fallback */
-      }
-    };
-
-    fetchCompany();
-
-    /* Listen for logo updates from sidebar (same localStorage key) */
-    const onStorage = (e) => {
-      if (e.key === "companyLogoUrl" && e.newValue) {
-        setLogoUrl(e.newValue);
-        setLogoErr(false);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [tenantCode]);
+  useEffect(() => { setLogoErr(false); }, [logoUrl]);
 
   /* ── Company initials fallback ── */
-  const initials = (companyName || tenantCode || "C")
-    .trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
   const LogoBrand = () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 9, minWidth: 0, maxWidth: 190 }}>
       {/* Company logo / initials */}
       <div style={{
-        width: 40, height: 40, borderRadius: 11, overflow: "hidden",
+        width: 36, height: 36, borderRadius: 10, overflow: "hidden",
         border: `1.5px solid ${T.border}`,
         background: "#fff",
         boxShadow: "0 2px 10px rgba(13,31,45,.07)",
@@ -91,25 +52,21 @@ export default function EmployeeNavbar({ onLogout, pageTitle = "Dashboard" }) {
           : <div style={{
               width: "100%", height: "100%", display: "flex",
               alignItems: "center", justifyContent: "center",
-              background: "linear-gradient(135deg,#FF6B35,#FF8C5A)",
+              background: "linear-gradient(135deg,#ff6b35,#ff8c5a)",
               color: "#fff", fontSize: 13, fontWeight: 900,
-              fontFamily: "'Sora',sans-serif",
+              fontFamily: "'sora',sans-serif",
             }}>{initials}</div>
         }
       </div>
 
-      {/* Name + portal label */}
-      <div style={{ lineHeight: 1.2 }}>
+      {/* Company name */}
+      <div style={{ lineHeight: 1.2, minWidth: 0, maxWidth: 145 }}>
         <p style={{
-          fontSize: 10, fontWeight: 800, color: T.coral,
-          textTransform: "uppercase", letterSpacing: ".12em", margin: "0 0 2px",
-        }}>Employee Portal</p>
-        <p style={{
-          fontSize: 15, fontWeight: 800, color: T.navy,
-          fontFamily: "'Sora',sans-serif", margin: 0,
-          maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+          fontSize: 13, fontWeight: 800, color: T.navy,
+          fontFamily: "'sora',sans-serif", margin: 0,
+          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
         }}>
-          {companyName || "SamayaHR"}
+          {companyName}
         </p>
       </div>
     </div>
@@ -125,11 +82,20 @@ export default function EmployeeNavbar({ onLogout, pageTitle = "Dashboard" }) {
           box-shadow: 0 10px 22px rgba(255,107,53,.38) !important;
           transform: translateY(-1px);
         }
+        .en-nav { width:100%; min-width:0; box-sizing:border-box; }
+        @media (max-width: 720px) {
+          .en-nav { padding-inline:10px !important; gap:8px !important; }
+          .en-nav > h1 { position:static !important; transform:none !important; flex:1 1 auto; min-width:0; max-width:none !important; font-size:13px !important; text-align:center; }
+          .en-nav > div:first-child { min-width:0; flex:0 1 auto; }
+          .en-nav > div:first-child > div:first-child { width:36px !important; height:36px !important; }
+          .en-nav > div:first-child > div:last-child { max-width:90px !important; }
+          .en-logout { width:40px; height:40px; padding:0 !important; justify-content:center; font-size:0 !important; flex:0 0 40px; }
+        }
       `}</style>
 
       <nav className="en-nav" style={{
         position: "sticky", top: 0, zIndex: 50,
-        height: 64,
+        height: 72,
         padding: "0 24px",
         display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16,
         background: "rgba(255,255,255,0.92)",
@@ -142,29 +108,20 @@ export default function EmployeeNavbar({ onLogout, pageTitle = "Dashboard" }) {
         {/* LEFT — company brand */}
         <LogoBrand />
 
-        {/* CENTER — page title */}
-        <h1 style={{
-          position: "absolute", left: "50%", transform: "translateX(-50%)",
-          margin: 0, fontSize: 16, fontWeight: 800, color: T.navy,
-          fontFamily: "'Sora',sans-serif",
-          whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-          maxWidth: "calc(100% - 400px)",
-          pointerEvents: "none",
-        }}>
-          {pageTitle}
-        </h1>
+        <RolePageSearch pages={pageOptions} navigateTo={navigateTo} />
 
         {/* RIGHT — logout */}
+        <NotificationBell roleGroup="EMPLOYEE" navigateTo={navigateTo} className="en-notification-button" style={{ width: 40, height: 40, display: "grid", placeItems: "center", border: `1px solid ${T.border}`, borderRadius: 10, background: "#fff", color: T.navy, cursor: "pointer" }} />
         <button
           className="en-logout"
           onClick={onLogout}
           style={{
             display: "flex", alignItems: "center", gap: 7,
             padding: "9px 18px", borderRadius: 11, border: "none",
-            background: "linear-gradient(135deg,#FF6B35,#FF8C5A)",
+            background: "linear-gradient(135deg,#ff6b35,#ff8c5a)",
             color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
             boxShadow: "0 6px 16px rgba(255,107,53,.25)",
-            transition: "all .18s", fontFamily: "'DM Sans',sans-serif",
+            transition: "all .18s", fontFamily: "'dm sans',sans-serif",
             flexShrink: 0,
           }}
         >

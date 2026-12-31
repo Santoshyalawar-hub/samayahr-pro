@@ -27,9 +27,25 @@ public interface EmployeeWorkAssignmentRepository extends JpaRepository<Employee
             @Param("tenantCode") String tenantCode, @Param("companyId") Long companyId,
             @Param("date") LocalDate date);
 
+    @Query("select a from EmployeeWorkAssignment a where a.tenantCode = :tenantCode "
+            + "and a.companyId = :companyId and a.effectiveFrom <= :date "
+            + "and (a.effectiveTo is null or a.effectiveTo >= :date) "
+            + "order by a.effectiveFrom desc")
+    List<EmployeeWorkAssignment> findEffectiveForCompany(@Param("tenantCode") String tenantCode,
+            @Param("companyId") Long companyId, @Param("date") LocalDate date);
+
+    @Query("select a from EmployeeWorkAssignment a where a.tenantCode = :tenantCode and a.companyId = :companyId "
+            + "and a.employeeId in :employeeIds and a.effectiveFrom <= :date "
+            + "and (a.effectiveTo is null or a.effectiveTo >= :date) order by a.effectiveFrom desc")
+    List<EmployeeWorkAssignment> findEffectiveForEmployees(@Param("tenantCode") String tenantCode,
+            @Param("companyId") Long companyId, @Param("employeeIds") List<Long> employeeIds,
+            @Param("date") LocalDate date);
+
     List<EmployeeWorkAssignment> findByEmployeeIdAndTenantCodeAndCompanyIdOrderByEffectiveFromDesc(
             Long employeeId, String tenantCode, Long companyId);
 
     Optional<EmployeeWorkAssignment> findFirstByEmployeeIdAndTenantCodeAndCompanyIdAndEffectiveToIsNullOrderByEffectiveFromDesc(
             Long employeeId, String tenantCode, Long companyId);
+
+    boolean existsByPrimaryOfficeIdAndTenantCodeAndCompanyId(Long primaryOfficeId, String tenantCode, Long companyId);
 }

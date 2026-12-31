@@ -151,11 +151,11 @@ public class AdminNotificationController {
                     (attachment != null && !attachment.isEmpty()) ? attachment : null);
 
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("Notification created successfully", notification));
+                    .body(ApiResponse.success("Notification Created Successfully", notification));
 
         } catch (IOException e) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error("Failed to upload attachment: " + e.getMessage()));
+                    .body(ApiResponse.error("Failed To Upload Attachment: " + e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -217,11 +217,11 @@ public class AdminNotificationController {
                     (attachment != null && !attachment.isEmpty()) ? attachment : null);
 
             return ResponseEntity.ok(
-                    ApiResponse.success("Notification updated successfully", notification));
+                    ApiResponse.success("Notification Updated Successfully", notification));
 
         } catch (IOException e) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error("Failed to upload attachment: " + e.getMessage()));
+                    .body(ApiResponse.error("Failed To Upload Attachment: " + e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -236,7 +236,7 @@ public class AdminNotificationController {
         try {
             notificationService.deleteNotification(id);
             return ResponseEntity.ok(
-                    ApiResponse.success("Notification deleted successfully", null));
+                    ApiResponse.success("Notification Deleted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));
@@ -251,7 +251,7 @@ public class AdminNotificationController {
         try {
             notificationService.archiveNotification(id);
             return ResponseEntity.ok(
-                    ApiResponse.success("Notification archived successfully", null));
+                    ApiResponse.success("Notification Archived Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(e.getMessage()));

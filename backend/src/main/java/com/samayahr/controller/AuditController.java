@@ -32,7 +32,7 @@ public class AuditController {
         try {
             assertAuditScope(userId);
             List<AuditLog> logs = auditService.getAuditLogsByUser(userId);
-            return ResponseEntity.ok(ApiResponse.success("Audit logs fetched", logs));
+            return ResponseEntity.ok(ApiResponse.success("Audit Logs Fetched", logs));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -43,7 +43,7 @@ public class AuditController {
         try {
             assertAuditScope(performerId);
             List<AuditLog> logs = auditService.getAuditLogsByPerformer(performerId);
-            return ResponseEntity.ok(ApiResponse.success("Audit logs fetched", logs));
+            return ResponseEntity.ok(ApiResponse.success("Audit Logs Fetched", logs));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

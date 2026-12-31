@@ -28,16 +28,7 @@ const EmptyState = ({ message }) => (
   </div>
 );
 
-const getDownloadUrl = (url, fileName) => {
-  if (!url) return url;
-  if (url.includes("cloudinary.com") && url.includes("/upload/")) {
-    const label = fileName ? `fl_attachment:${encodeURIComponent(fileName.replace(/\s+/g, "_"))}` : "fl_attachment";
-    return url.replace("/upload/", `/upload/${label}/`);
-  }
-  return url;
-};
-
-const PolicyCard = ({ p }) => (
+const PolicyCard = ({ p, onView, onDownload }) => (
   <div style={{padding:'14px 16px',border:`1.5px solid ${T.border}`,borderRadius:12,display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,background:'#fff'}}>
     <div style={{flex:1,minWidth:0}}>
       <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>{p.title}</p>
@@ -46,20 +37,20 @@ const PolicyCard = ({ p }) => (
       )}
       {p.createdAt && (
         <p style={{fontSize:11,color:'#94a3b8'}}>
-          Published: {new Date(p.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+          Published: {new Date(p.createdAt).toLocaleDateString('En-In',{day:'numeric',month:'short',year:'numeric'})}
         </p>
       )}
     </div>
-    {p.fileUrl && (
+    {p.fileAvailable && (
       <div style={{display:'flex',gap:8,flexShrink:0}}>
-        <a href={p.fileUrl} target="_blank" rel="noreferrer"
-          style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 11px',borderRadius:8,border:`1.5px solid rgba(0,194,168,.3)`,background:'rgba(0,194,168,.08)',color:T.teal,fontSize:11,fontWeight:700,textDecoration:'none'}}>
+        <button type="button" onClick={() => onView(p)}
+          style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 11px',borderRadius:8,border:`1.5px solid rgba(0,194,168,.3)`,background:'Rgba(0,194,168,.08)',color:T.teal,fontSize:11,fontWeight:700,cursor:'pointer'}}>
           <Eye size={10}/> View
-        </a>
-        <a href={getDownloadUrl(p.fileUrl, p.fileName)} target="_blank" rel="noreferrer"
-          style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 11px',borderRadius:8,border:`1.5px solid rgba(99,102,241,.3)`,background:'rgba(99,102,241,.08)',color:'#6366f1',fontSize:11,fontWeight:700,textDecoration:'none'}}>
+        </button>
+        <button type="button" onClick={() => onDownload(p)}
+          style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 11px',borderRadius:8,border:`1.5px solid rgba(99,102,241,.3)`,background:'Rgba(99,102,241,.08)',color:'#6366f1',fontSize:11,fontWeight:700,cursor:'pointer'}}>
           <Download size={10}/> Download
-        </a>
+        </button>
       </div>
     )}
   </div>
@@ -70,6 +61,8 @@ export default function PolicyPage() {
   const [companyPolicies, setCompanyPolicies] = useState([]);
   const [hrPolicies,      setHrPolicies]      = useState([]);
   const [loading,         setLoading]         = useState(true);
+  const [preview, setPreview] = useState(null);
+  const [fileError, setFileError] = useState("");
 
   const companyName = localStorage.getItem("companyName") || "Your Organisation";
   const tenantCode  = localStorage.getItem("tenantCode")  || "";
@@ -87,6 +80,17 @@ export default function PolicyPage() {
   }, [tenantCode]);
 
   const active = policyTab === "company" ? companyPolicies : hrPolicies;
+  const getPolicyBlob = async (policy, download) => {
+    setFileError("");
+    try {
+      const response = await api.get(`/api/policies/${policy.id}/file`, { params: { download }, responseType: "blob" });
+      const url = URL.createObjectURL(response.data);
+      if (download) {
+        const link = document.createElement("a"); link.href = url; link.download = policy.fileName || "policy-document"; link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else setPreview({ url, type: policy.fileType || "application/octet-stream", name: policy.fileName || policy.title });
+    } catch { setFileError("The policy file could not be retrieved. Try again or contact your administrator."); }
+  };
 
   return (
     <div className="pv" style={{padding:'0 0 56px'}}>
@@ -97,7 +101,7 @@ export default function PolicyPage() {
         <div style={{position:'absolute',top:-50,right:60,width:180,height:180,borderRadius:'50%',background:'rgba(255,107,53,.07)',pointerEvents:'none'}}/>
         <div style={{position:'absolute',bottom:-30,right:260,width:100,height:100,borderRadius:'50%',background:'rgba(0,194,168,.07)',pointerEvents:'none'}}/>
         <div style={{position:'relative'}}>
-          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.12em',marginBottom:4}}>SamayaHR · Compliance</p>
+          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.12em',marginBottom:4}}>Compliance</p>
           <h1 className="fd" style={{fontSize:23,fontWeight:900,color:'#fff',margin:0}}>Policy Vault</h1>
           <p style={{fontSize:13,color:'rgba(255,255,255,.5)',marginTop:4}}>{companyName}</p>
         </div>
@@ -108,11 +112,11 @@ export default function PolicyPage() {
         <div style={{display:'flex',background:'#fff',border:`1.5px solid ${T.border}`,borderRadius:12,padding:4,gap:3}}>
           {[["company","Company Policies"],["hr","HR Policies"]].map(([val,lbl]) => (
             <button key={val} onClick={() => setPolicyTab(val)}
-              style={{padding:'7px 18px',borderRadius:9,border:'none',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:"'DM Sans',sans-serif",
+              style={{padding:'7px 18px',borderRadius:9,border:'none',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:"'Dm Sans',Sans-Serif",
                 background: policyTab===val ? `linear-gradient(135deg,${T.coral},#ff5722)` : 'transparent',
                 color:      policyTab===val ? '#fff' : '#64748b',
                 boxShadow:  policyTab===val ? '0 3px 10px rgba(255,107,53,.25)' : 'none',
-                transition:'all .18s'}}>
+                transition:'All .18S'}}>
               {lbl}
             </button>
           ))}
@@ -120,21 +124,22 @@ export default function PolicyPage() {
       </div>
 
       <div style={{padding:'22px 26px',display:'flex',flexDirection:'column',gap:14}}>
+        {fileError && <p role="alert" style={{ margin: 0, padding: 10, borderRadius: 8, background: "#fef2f2", color: "#b91c1c", fontSize: 12 }}>{fileError}</p>}
         {loading ? (
           <div style={{textAlign:'center',padding:'40px 0'}}>
-            <p style={{fontSize:13,color:'#94a3b8'}}>Loading policies…</p>
+            <p style={{fontSize:13,color:'#94a3b8'}}>Loading Policies…</p>
           </div>
         ) : (
           <>
             {/* Panel header */}
             <div className="pv-panel pv-in">
               <div style={{background:`linear-gradient(90deg,${T.navy},${T.navyMid})`,padding:'12px 18px',display:'flex',alignItems:'center',gap:10}}>
-                <FileText size={15} color={policyTab==="company" ? T.coral : "#6366f1"}/>
+                <FileText size={15} color={policyTab==="company" ? T.coral : "#6366F1"}/>
                 <p className="fd" style={{fontSize:13,fontWeight:800,color:'#fff'}}>
                   {policyTab==="company" ? "Company Policies" : "HR Policies"}
                 </p>
                 <span style={{marginLeft:'auto',padding:'2px 9px',borderRadius:999,
-                  background: policyTab==="company" ? 'rgba(255,107,53,.2)' : 'rgba(99,102,241,.2)',
+                  background: policyTab==="company" ? 'Rgba(255,107,53,.2)' : 'Rgba(99,102,241,.2)',
                   color: policyTab==="company" ? T.coral : '#6366f1',fontSize:10,fontWeight:700}}>
                   {active.length}
                 </span>
@@ -143,23 +148,24 @@ export default function PolicyPage() {
                 {active.length === 0
                   ? <EmptyState message={
                       policyTab==="company"
-                        ? "No company policies have been published yet. Check back later."
-                        : "No HR policies have been published yet."
+                        ? "No Company Policies Have Been Published Yet. Check Back Later."
+                        : "No HR Policies Have Been Published Yet."
                     }/>
-                  : active.map(p => <PolicyCard key={p.id} p={p}/>)
+                  : active.map(p => <PolicyCard key={p.id} p={p} onView={policy => getPolicyBlob(policy, false)} onDownload={policy => getPolicyBlob(policy, true)} />)
                 }
               </div>
             </div>
 
             {/* Info note */}
             {!tenantCode && (
-              <div style={{padding:'14px 18px',borderRadius:12,background:'#FFFAF8',border:`1.5px solid rgba(255,107,53,.2)`}}>
-                <p style={{fontSize:12,color:'#92400e'}}>Session not found. Please log in again to view policies.</p>
+              <div style={{padding:'14px 18px',borderRadius:12,background:'#fffaf8',border:`1.5px solid rgba(255,107,53,.2)`}}>
+                <p style={{fontSize:12,color:'#92400e'}}>Session Not Found. Please Log In Again To View Policies.</p>
               </div>
             )}
           </>
         )}
       </div>
+      {preview && <div role="dialog" aria-modal="true" aria-label={`Preview ${preview.name}`} onClick={() => { URL.revokeObjectURL(preview.url); setPreview(null); }} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "Rgba(15,23,42,.72)", display: "grid", placeItems: "center", padding: 20 }}><div onClick={event => event.stopPropagation()} style={{ width: "min(100%,1000px)", height: "min(90vh,780px)", background: "white", borderRadius: 12, overflow: "hidden", display: "flex", flexDirection: "column" }}><div style={{ padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `1px solid ${T.border}` }}><b style={{ fontSize: 13 }}>{preview.name}</b><button type="button" onClick={() => { URL.revokeObjectURL(preview.url); setPreview(null); }} style={{ border: 0, background: "transparent", cursor: "pointer", fontSize: 20 }}>×</button></div>{preview.type.startsWith("image/") ? <img src={preview.url} alt={preview.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : Preview.Type === "Application/Pdf" ? <iframe title={preview.name} src={preview.url} style={{ border: 0, width: "100%", height: "100%" }} /> : <div style={{ padding: 24 }}><p>This File Type Cannot Be Previewed Here.</p><a href={preview.url} download={preview.name}>Download {preview.name}</a></div>}</div></div>}
     </div>
   );
 }

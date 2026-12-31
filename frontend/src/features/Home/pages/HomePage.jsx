@@ -2,7 +2,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import SiteFooter from "../components/SiteFooter.jsx";
 import PricingSection from "../components/PricingSection.jsx";
-import { ArrowRight, ChevronDown, Menu as MenuIcon, Moon, Sun, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Menu as MenuIcon,
+  Moon,
+  Sun,
+  X,
+} from "lucide-react";
 
 /* ══ TOKENS: Navy #0D1F2D · Coral #FF6B35 · Teal #00C2A8 · Surface #F7F8FA ══ */
 
@@ -126,22 +133,77 @@ h1,h2,h3{font-family:'Sora',sans-serif}
 
 const HOME_NAV_MENUS = {
   Platform: [
-    ["Attendance & Time", "Shift planning, attendance and timesheets", "/features/attendance", "◷"],
-    ["Payroll & Compliance", "Payroll workflows, TDS and payslips", "/features/payroll", "₹"],
-    ["Leave Management", "Requests, approvals and leave balances", "/features/leave-management", "◫"],
-    ["Employee Directory", "People profiles, documents and structure", "/features/employee-dashboard", "◎"],
-    ["Analytics & Reports", "Workforce reporting and business insights", "/features/analytics", "⌁"],
-    ["Onboarding", "Joining and employee lifecycle workflows", "/features/onboarding", "↗"],
+    [
+      "Attendance & Time",
+      "Shift planning, attendance and timesheets",
+      "/features/attendance",
+      "◷",
+    ],
+    [
+      "Payroll & Compliance",
+      "Payroll workflows, TDS and payslips",
+      "/features/payroll",
+      "₹",
+    ],
+    [
+      "Leave Management",
+      "Requests, approvals and leave balances",
+      "/features/leave-management",
+      "◫",
+    ],
+    [
+      "Employee Directory",
+      "People profiles, documents and structure",
+      "/features/employee-dashboard",
+      "◎",
+    ],
+    [
+      "Analytics & Reports",
+      "Workforce reporting and business insights",
+      "/features/analytics",
+      "⌁",
+    ],
+    [
+      "Onboarding",
+      "Joining and employee lifecycle workflows",
+      "/features/onboarding",
+      "↗",
+    ],
     ["Mobile App", "HR tools for employees on the go", "/features/mobile", "▣"],
-    ["Security & Roles", "Permissions, access and audit controls", "/features/security", "◇"],
+    [
+      "Security & Roles",
+      "Permissions, access and audit controls",
+      "/features/security",
+      "◇",
+    ],
   ],
   Solutions: [
     ["Startups", "Simple HR for early teams", "/solutions/startups", "✳"],
     ["Small Business", "People operations that scale", "/solutions/smb", "◉"],
-    ["Enterprise", "Workflows for larger organizations", "/solutions/enterprise", "▤"],
-    ["Technology", "Built for product and engineering teams", "/solutions/tech", "⌘"],
-    ["Retail & FMCG", "Support distributed frontline teams", "/solutions/retail", "▦"],
-    ["Healthcare", "Coordinate people and operations", "/solutions/healthcare", "✚"],
+    [
+      "Enterprise",
+      "Workflows for larger organizations",
+      "/solutions/enterprise",
+      "▤",
+    ],
+    [
+      "Technology",
+      "Built for product and engineering teams",
+      "/solutions/tech",
+      "⌘",
+    ],
+    [
+      "Retail & FMCG",
+      "Support distributed frontline teams",
+      "/solutions/retail",
+      "▦",
+    ],
+    [
+      "Healthcare",
+      "Coordinate people and operations",
+      "/solutions/healthcare",
+      "✚",
+    ],
   ],
   Resources: [
     ["Documentation", "Guides to the SamayaHR platform", "/docs", "▤"],
@@ -285,7 +347,7 @@ function HeroDashboard() {
           <div
             style={{
               width: 52,
-              background: "#0D1F2D",
+              background: "#0d1f2d",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -320,12 +382,12 @@ function HeroDashboard() {
                   fontSize: 14,
                   cursor: "pointer",
                   background:
-                    i === activeNav ? "rgba(255,107,53,.25)" : "transparent",
+                    i === activeNav ? "Rgba(255,107,53,.25)" : "transparent",
                   borderLeft:
                     i === activeNav
-                      ? "2px solid #FF6B35"
+                      ? "2px solid #ff6b35"
                       : "2px solid transparent",
-                  transition: "all .2s",
+                  transition: "All .2S",
                 }}
               >
                 {ic}
@@ -355,7 +417,7 @@ function HeroDashboard() {
                 </div>
                 <div
                   className="fd"
-                  style={{ fontSize: 13, fontWeight: 900, color: "#0D1F2D" }}
+                  style={{ fontSize: 13, fontWeight: 900, color: "#0d1f2d" }}
                 >
                   Dashboard
                 </div>
@@ -377,12 +439,12 @@ function HeroDashboard() {
                       width: 5,
                       height: 5,
                       borderRadius: "50%",
-                      background: "#00C2A8",
+                      background: "#00c2a8",
                       animation: "pdot 1.4s ease-in-out infinite",
                     }}
                   />
                   <span
-                    style={{ fontSize: 8, color: "#00A896", fontWeight: 700 }}
+                    style={{ fontSize: 8, color: "#00a896", fontWeight: 700 }}
                   >
                     Live
                   </span>
@@ -418,30 +480,30 @@ function HeroDashboard() {
                 {
                   l: "Total Staff",
                   v: "124",
-                  d: "↑ 3 new",
-                  bg: "#fff",
+                  d: "↑ 3 New",
+                  bg: "#Fff",
                   dc: "#00C2A8",
                 },
                 {
                   l: "Present Today",
                   v: "116",
                   d: "93.5%",
-                  bg: "#e8fdf7",
+                  bg: "#E8Fdf7",
                   dc: "#00C2A8",
                 },
                 {
                   l: "On Leave",
                   v: "8",
                   d: "6.5%",
-                  bg: "#fff7ed",
+                  bg: "#Fff7Ed",
                   dc: "#FF6B35",
                 },
                 {
                   l: "Payroll Due",
                   v: "₹1.4L",
                   d: "✓ Auto",
-                  bg: "#f0fdf4",
-                  dc: "#16a34a",
+                  bg: "#F0Fdf4",
+                  dc: "#16A34A",
                 },
               ].map((s) => (
                 <div
@@ -459,7 +521,7 @@ function HeroDashboard() {
                       color: "#9ca3af",
                       fontWeight: 700,
                       textTransform: "uppercase",
-                      letterSpacing: ".04em",
+                      letterSpacing: ".04Em",
                       marginBottom: 3,
                     }}
                   >
@@ -470,7 +532,7 @@ function HeroDashboard() {
                     style={{
                       fontSize: 15,
                       fontWeight: 900,
-                      color: "#0D1F2D",
+                      color: "#0d1f2d",
                       lineHeight: 1,
                     }}
                   >
@@ -524,7 +586,7 @@ function HeroDashboard() {
                     Weekly Attendance
                   </span>
                   <span
-                    style={{ fontSize: 7, color: "#FF6B35", fontWeight: 700 }}
+                    style={{ fontSize: 7, color: "#ff6b35", fontWeight: 700 }}
                   >
                     View All →
                   </span>
@@ -556,9 +618,9 @@ function HeroDashboard() {
                           height: `${h * 0.6}px`,
                           background:
                             i === 4
-                              ? "linear-gradient(180deg,#FF6B35,#FF5722)"
+                              ? "Linear-Gradient(180Deg,#Ff6B35,#Ff5722)"
                               : i < 5
-                                ? "linear-gradient(180deg,#00C2A8,#00a896)"
+                                ? "Linear-Gradient(180Deg,#00C2A8,#00A896)"
                                 : "#e5e7eb",
                           boxShadow:
                             i === 4 ? "0 2px 8px rgba(255,107,53,.4)" : "none",
@@ -628,7 +690,7 @@ function HeroDashboard() {
                             style={{
                               fontSize: 8,
                               fontWeight: 700,
-                              color: "#0D1F2D",
+                              color: "#0d1f2d",
                             }}
                           >
                             {e.name}
@@ -642,7 +704,7 @@ function HeroDashboard() {
                         style={{
                           fontSize: 7,
                           fontWeight: 700,
-                          color: "#00A896",
+                          color: "#00a896",
                           background: "#e8fdf7",
                           padding: "2px 5px",
                           borderRadius: 999,
@@ -737,7 +799,7 @@ function HeroDashboard() {
                   </div>
                   <div style={{ display: "flex", gap: 5, marginBottom: 8 }}>
                     {[
-                      ["Base", "₹30K", "#818cf8"],
+                      ["Base", "₹30K", "#818Cf8"],
                       ["Bonus", "₹9K", "#00C2A8"],
                       ["Ded.", "₹2.5K", "#FF6B35"],
                     ].map(([l, v, c]) => (
@@ -745,7 +807,7 @@ function HeroDashboard() {
                         key={l}
                         style={{
                           flex: 1,
-                          background: "rgba(255,255,255,.06)",
+                          background: "Rgba(255,255,255,.06)",
                           borderRadius: 6,
                           padding: "4px 6px",
                           textAlign: "center",
@@ -794,7 +856,7 @@ function HeroDashboard() {
                       112 of 124 employees
                     </span>
                     <span
-                      style={{ fontSize: 7, color: "#00C2A8", fontWeight: 700 }}
+                      style={{ fontSize: 7, color: "#00c2a8", fontWeight: 700 }}
                     >
                       90%
                     </span>
@@ -820,8 +882,8 @@ function HeroDashboard() {
                 <div style={{ display: "flex", gap: 5 }}>
                   {[
                     ["PF", "✓", "#00C2A8"],
-                    ["TDS", "✓", "#818cf8"],
-                    ["ESI", "✓", "#34d399"],
+                    ["TDS", "✓", "#818Cf8"],
+                    ["ESI", "✓", "#34D399"],
                   ].map(([l, ic, c]) => (
                     <div
                       key={l}
@@ -919,7 +981,7 @@ function HeroPhone() {
           borderRadius: 32,
           overflow: "hidden",
           height: 390,
-          background: "#F7F8FA",
+          background: "#f7f8fa",
         }}
       >
         <div
@@ -927,7 +989,7 @@ function HeroPhone() {
             display: "flex",
             justifyContent: "space-between",
             padding: "20px 14px 8px",
-            background: "#0D1F2D",
+            background: "#0d1f2d",
           }}
         >
           <span
@@ -947,7 +1009,7 @@ function HeroPhone() {
                   width: 3,
                   height: 4 + i * 2,
                   borderRadius: 1,
-                  background: i < 3 ? "#fff" : "rgba(255,255,255,.3)",
+                  background: i < 3 ? "#fff" : "Rgba(255,255,255,.3)",
                 }}
               />
             ))}
@@ -969,7 +1031,7 @@ function HeroPhone() {
                   right: 2,
                   bottom: 1,
                   borderRadius: 1,
-                  background: "#00C2A8",
+                  background: "#00c2a8",
                 }}
               />
             </div>
@@ -999,7 +1061,7 @@ function HeroPhone() {
           <div
             style={{
               fontSize: 8,
-              color: "#FF6B35",
+              color: "#ff6b35",
               fontWeight: 700,
               marginBottom: 2,
             }}
@@ -1039,7 +1101,7 @@ function HeroPhone() {
                 width: 8,
                 height: 8,
                 borderRadius: "50%",
-                background: "#00C2A8",
+                background: "#00c2a8",
                 opacity: pulse ? 1 : 0.3,
                 transition: "opacity .5s",
               }}
@@ -1047,7 +1109,7 @@ function HeroPhone() {
             <span
               style={{
                 fontSize: 8,
-                color: "#00C2A8",
+                color: "#00c2a8",
                 fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: ".06em",
@@ -1061,7 +1123,7 @@ function HeroPhone() {
             style={{
               fontSize: 22,
               fontWeight: 900,
-              color: "#0D1F2D",
+              color: "#0d1f2d",
               letterSpacing: "-1px",
               marginBottom: 6,
             }}
@@ -1095,8 +1157,8 @@ function HeroPhone() {
               fontWeight: 600,
             }}
           >
-            <span>Check-in: 09:00 AM</span>
-            <span>Target: 9h</span>
+            <span>Check-In: 09:00 Am</span>
+            <span>Target: 9H</span>
           </div>
         </div>
         <div
@@ -1118,7 +1180,7 @@ function HeroPhone() {
             <div
               style={{
                 fontSize: 7,
-                color: "#FF6B35",
+                color: "#ff6b35",
                 fontWeight: 700,
                 marginBottom: 2,
               }}
@@ -1127,7 +1189,7 @@ function HeroPhone() {
             </div>
             <div
               className="fd"
-              style={{ fontSize: 14, color: "#FF6B35", fontWeight: 900 }}
+              style={{ fontSize: 14, color: "#ff6b35", fontWeight: 900 }}
             >
               00:30
             </div>
@@ -1186,9 +1248,9 @@ function HeroPhone() {
           }}
         >
           {[
-            ["📅", "Apply Leave", "3 pending", "#fff7ed"],
-            ["₹", "View Payslip", "Mar 2026", "#e8fdf7"],
-            ["📊", "My Analytics", "98% month", "#f0f9ff"],
+            ["📅", "Apply Leave", "3 Pending", "#Fff7Ed"],
+            ["₹", "View Payslip", "Mar 2026", "#E8Fdf7"],
+            ["📊", "My Analytics", "98% Month", "#F0F9Ff"],
           ].map(([ic, lb, sub, bg]) => (
             <div
               key={lb}
@@ -1219,7 +1281,7 @@ function HeroPhone() {
                 </div>
                 <div>
                   <div
-                    style={{ fontSize: 9, fontWeight: 700, color: "#0D1F2D" }}
+                    style={{ fontSize: 9, fontWeight: 700, color: "#0d1f2d" }}
                   >
                     {lb}
                   </div>
@@ -1443,7 +1505,7 @@ function AttendanceVisual() {
                 style={{
                   fontSize: 13,
                   fontWeight: 900,
-                  color: "#0D1F2D",
+                  color: "#0d1f2d",
                   lineHeight: 1.1,
                 }}
               >
@@ -1503,7 +1565,7 @@ function AttendanceVisual() {
           </div>
           {/* Name + status */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#0D1F2D" }}>
+            <div style={{ fontSize: 11, fontWeight: 800, color: "#0d1f2d" }}>
               Employee
             </div>
             <div
@@ -1545,7 +1607,7 @@ function AttendanceVisual() {
             >
               CHECK-IN
             </div>
-            <div style={{ fontSize: 12, fontWeight: 900, color: "#0D1F2D" }}>
+            <div style={{ fontSize: 12, fontWeight: 900, color: "#0d1f2d" }}>
               —
             </div>
           </div>
@@ -1693,7 +1755,7 @@ function AttendanceVisual() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                background: "#0D1F2D",
+                background: "#0d1f2d",
                 borderBottom: "2px solid #1a2740",
               }}
             >
@@ -1728,7 +1790,7 @@ function AttendanceVisual() {
                     padding: "7px 2px",
                     fontSize: 8,
                     fontWeight: 700,
-                    color: "rgba(255,255,255,.5)",
+                    color: "Rgba(255,255,255,.5)",
                   }}
                 >
                   {d}
@@ -1762,7 +1824,7 @@ function AttendanceVisual() {
                     style={{
                       fontSize: 11,
                       fontWeight: 900,
-                      color: "#0D1F2D",
+                      color: "#0d1f2d",
                       lineHeight: 1,
                     }}
                   >
@@ -1803,7 +1865,7 @@ function AttendanceVisual() {
                         onMouseLeave={() => setHoveredCell(null)}
                         style={{
                           ...cs,
-                          transform: isHovered ? "scale(1.2)" : "scale(1)",
+                          transform: isHovered ? "Scale(1.2)" : "Scale(1)",
                           boxShadow: isHovered
                             ? "0 4px 12px rgba(0,0,0,.2)"
                             : "none",
@@ -1833,10 +1895,10 @@ function AttendanceVisual() {
           }}
         >
           {[
-            ["P", "#3b82f6", "Present"],
-            ["A", "#f97316", "Absent"],
-            ["H", "#eab308", "Holiday"],
-            ["L", "#a78bfa", "Leave"],
+            ["P", "#3B82F6", "Present"],
+            ["A", "#F97316", "Absent"],
+            ["H", "#Eab308", "Holiday"],
+            ["L", "#A78Bfa", "Leave"],
           ].map(([l, c, label]) => (
             <div
               key={l}
@@ -1878,11 +1940,11 @@ function AttendanceVisual() {
                 width: 6,
                 height: 6,
                 borderRadius: "50%",
-                background: "#00C2A8",
+                background: "#00c2a8",
                 animation: "pdot 1.4s ease-in-out infinite",
               }}
             />
-            <span style={{ fontSize: 8, color: "#00A896", fontWeight: 700 }}>
+            <span style={{ fontSize: 8, color: "#00a896", fontWeight: 700 }}>
               Sample data
             </span>
           </div>
@@ -1908,10 +1970,10 @@ function AttendanceVisual() {
       >
         <span style={{ fontSize: 14 }}>📍</span>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 800, color: "#0D1F2D" }}>
+          <div style={{ fontSize: 9, fontWeight: 800, color: "#0d1f2d" }}>
             Calendar preview
           </div>
-          <div style={{ fontSize: 7.5, color: "#00C2A8", fontWeight: 700 }}>
+          <div style={{ fontSize: 7.5, color: "#00c2a8", fontWeight: 700 }}>
             Illustrative data
           </div>
         </div>
@@ -1936,7 +1998,7 @@ function AttendanceVisual() {
       >
         <span style={{ fontSize: 14 }}>🔥</span>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 800, color: "#0D1F2D" }}>
+          <div style={{ fontSize: 9, fontWeight: 800, color: "#0d1f2d" }}>
             Calendar preview
           </div>
           <div style={{ fontSize: 7.5, color: "#f97316", fontWeight: 700 }}>
@@ -2038,7 +2100,7 @@ function PayrollVisual() {
               <div
                 style={{
                   fontSize: 10,
-                  color: "#00A896",
+                  color: "#00a896",
                   fontWeight: 700,
                   marginTop: 4,
                 }}
@@ -2098,7 +2160,7 @@ function PayrollVisual() {
                 >
                   90%
                 </span>
-                <span style={{ fontSize: 5.5, color: "#6b7280" }}>paid</span>
+                <span style={{ fontSize: 5.5, color: "#6b7280" }}>Paid</span>
               </div>
             </div>
           </div>
@@ -2119,15 +2181,15 @@ function PayrollVisual() {
                     borderRadius: 2,
                     background:
                       i <= step
-                        ? "linear-gradient(90deg,#00C2A8,#00e6cc)"
-                        : "rgba(255,255,255,.08)",
-                    transition: "background .5s",
+                        ? "Linear-Gradient(90Deg,#00C2A8,#00E6Cc)"
+                        : "Rgba(255,255,255,.08)",
+                    transition: "Background .5S",
                   }}
                 />
                 <span
                   style={{
                     fontSize: 6,
-                    color: i <= step ? "#00C2A8" : "#4b5563",
+                    color: i <= step ? "#00c2a8" : "#4b5563",
                     fontWeight: 700,
                   }}
                 >
@@ -2190,7 +2252,7 @@ function PayrollVisual() {
                       </span>
                     </div>
                     <span
-                      style={{ fontSize: 9, fontWeight: 800, color: "#0D1F2D" }}
+                      style={{ fontSize: 9, fontWeight: 800, color: "#0d1f2d" }}
                     >
                       {b.v}
                     </span>
@@ -2209,7 +2271,7 @@ function PayrollVisual() {
                         height: "100%",
                         background: b.c,
                         borderRadius: 999,
-                        transition: "width 1.2s cubic-bezier(0.34,1.56,0.64,1)",
+                        transition: "Width 1.2S Cubic-Bezier(0.34,1.56,0.64,1)",
                       }}
                     />
                   </div>
@@ -2238,10 +2300,10 @@ function PayrollVisual() {
                 }}
               >
                 {[
-                  ["PF", "#e8fdf7", "#00A896"],
-                  ["TDS", "#fff7ed", "#FF6B35"],
-                  ["ESI", "#f0fdf4", "#16a34a"],
-                  ["Salary", "#f0f9ff", "#0284c7"],
+                  ["PF", "#E8Fdf7", "#00A896"],
+                  ["TDS", "#Fff7Ed", "#FF6B35"],
+                  ["ESI", "#F0Fdf4", "#16A34A"],
+                  ["Salary", "#F0F9Ff", "#0284C7"],
                 ].map(([b, bg, c]) => (
                   <div
                     key={b}
@@ -2297,11 +2359,11 @@ function PayrollVisual() {
                 >
                   <div
                     className="fd"
-                    style={{ fontSize: 18, fontWeight: 900, color: "#0D1F2D" }}
+                    style={{ fontSize: 18, fontWeight: 900, color: "#0d1f2d" }}
                   >
                     112
                   </div>
-                  <span style={{ fontSize: 9, color: "#9ca3af" }}>of 124</span>
+                  <span style={{ fontSize: 9, color: "#9ca3af" }}>Of 124</span>
                 </div>
                 <div
                   style={{
@@ -2391,10 +2453,10 @@ function PayrollVisual() {
       >
         <span style={{ fontSize: 13 }}>📧</span>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 800, color: "#0D1F2D" }}>
+          <div style={{ fontSize: 9, fontWeight: 800, color: "#0d1f2d" }}>
             14 Payslips Sent
           </div>
-          <div style={{ fontSize: 7.5, color: "#00C2A8", fontWeight: 700 }}>
+          <div style={{ fontSize: 7.5, color: "#00c2a8", fontWeight: 700 }}>
             All inboxes updated
           </div>
         </div>
@@ -2441,7 +2503,7 @@ function MobileVisual() {
     >
       <div
         style={{
-          transform: "rotate(-8deg) translateY(22px)",
+          transform: "rotate(-8deg) translatey(22px)",
           animation: "floatY3 5s ease-in-out infinite",
           flexShrink: 0,
         }}
@@ -2460,7 +2522,7 @@ function MobileVisual() {
               borderRadius: 22,
               overflow: "hidden",
               height: 285,
-              background: "#0D1F2D",
+              background: "#0d1f2d",
             }}
           >
             <div
@@ -2519,7 +2581,7 @@ function MobileVisual() {
                     style={{
                       fontSize: 22,
                       fontWeight: 900,
-                      color: "#00C2A8",
+                      color: "#00c2a8",
                       lineHeight: 1,
                     }}
                   >
@@ -2582,9 +2644,9 @@ function MobileVisual() {
                           height: i === chartTick ? h * 0.48 + 4 : h * 0.48,
                           background:
                             i === chartTick
-                              ? "linear-gradient(180deg,#FF6B35,#FF5722)"
-                              : "linear-gradient(180deg,#00C2A8,#00a896)",
-                          transition: "height .4s,background .4s",
+                              ? "Linear-Gradient(180Deg,#Ff6B35,#Ff5722)"
+                              : "Linear-Gradient(180Deg,#00C2A8,#00A896)",
+                          transition: "Height .4S,Background .4S",
                         }}
                       />
                       <span style={{ fontSize: 5.5, color: "#4b5563" }}>
@@ -2603,13 +2665,13 @@ function MobileVisual() {
                 }}
               >
                 {[
-                  ["Turnover", "8.2%", "#ef4444"],
+                  ["Turnover", "8.2%", "#Ef4444"],
                   ["Retention", "91.8%", "#00C2A8"],
                 ].map(([l, v, c]) => (
                   <div
                     key={l}
                     style={{
-                      background: "rgba(255,255,255,.04)",
+                      background: "Rgba(255,255,255,.04)",
                       borderRadius: 8,
                       padding: "6px 8px",
                       textAlign: "center",
@@ -2671,7 +2733,7 @@ function MobileVisual() {
             <div
               style={{
                 padding: "15px 10px 6px",
-                background: "#0D1F2D",
+                background: "#0d1f2d",
                 display: "flex",
                 justifyContent: "space-between",
               }}
@@ -2693,7 +2755,7 @@ function MobileVisual() {
                       width: 2,
                       height: 4 + i * 2,
                       borderRadius: 1,
-                      background: i < 3 ? "#fff" : "rgba(255,255,255,.3)",
+                      background: i < 3 ? "#fff" : "Rgba(255,255,255,.3)",
                     }}
                   />
                 ))}
@@ -2754,12 +2816,12 @@ function MobileVisual() {
                   border: "1px solid #b2f0e8",
                 }}
               >
-                <div style={{ fontSize: 7, color: "#00C2A8", fontWeight: 700 }}>
+                <div style={{ fontSize: 7, color: "#00c2a8", fontWeight: 700 }}>
                   Work Time
                 </div>
                 <div
                   className="fd"
-                  style={{ fontSize: 12, color: "#00A896", fontWeight: 900 }}
+                  style={{ fontSize: 12, color: "#00a896", fontWeight: 900 }}
                 >
                   {fmt(secs)}
                 </div>
@@ -2776,7 +2838,7 @@ function MobileVisual() {
                     style={{
                       width: "74%",
                       height: "100%",
-                      background: "#00C2A8",
+                      background: "#00c2a8",
                     }}
                   />
                 </div>
@@ -2789,12 +2851,12 @@ function MobileVisual() {
                   border: "1px solid #fed7aa",
                 }}
               >
-                <div style={{ fontSize: 7, color: "#FF6B35", fontWeight: 700 }}>
+                <div style={{ fontSize: 7, color: "#ff6b35", fontWeight: 700 }}>
                   Break
                 </div>
                 <div
                   className="fd"
-                  style={{ fontSize: 12, color: "#FF6B35", fontWeight: 900 }}
+                  style={{ fontSize: 12, color: "#ff6b35", fontWeight: 900 }}
                 >
                   00:30:00
                 </div>
@@ -2810,7 +2872,7 @@ function MobileVisual() {
                     style={{
                       width: "28%",
                       height: "100%",
-                      background: "#FF6B35",
+                      background: "#ff6b35",
                     }}
                   />
                 </div>
@@ -2834,10 +2896,10 @@ function MobileVisual() {
               </button>
             </div>
             {[
-              ["📅", "Apply Leave", "#edfcf8", "#00C2A8"],
-              ["₹", "Payslip", "#f5f3ff", "#818cf8"],
-              ["📊", "Attendance", "#fff7ed", "#FF6B35"],
-              ["👥", "My Team", "#f0fdf4", "#16a34a"],
+              ["📅", "Apply Leave", "#Edfcf8", "#00C2A8"],
+              ["₹", "Payslip", "#F5F3Ff", "#818Cf8"],
+              ["📊", "Attendance", "#Fff7Ed", "#FF6B35"],
+              ["👥", "My Team", "#F0Fdf4", "#16A34A"],
             ].map(([ic, lb, bg, c]) => (
               <div
                 key={lb}
@@ -2868,7 +2930,7 @@ function MobileVisual() {
                     {ic}
                   </div>
                   <span
-                    style={{ fontSize: 8.5, fontWeight: 700, color: "#0D1F2D" }}
+                    style={{ fontSize: 8.5, fontWeight: 700, color: "#0d1f2d" }}
                   >
                     {lb}
                   </span>
@@ -2890,7 +2952,7 @@ function MobileVisual() {
 
       <div
         style={{
-          transform: "rotate(8deg) translateY(22px)",
+          transform: "rotate(8deg) translatey(22px)",
           animation: "floatY3 5s ease-in-out infinite 1.5s",
           flexShrink: 0,
         }}
@@ -3005,14 +3067,14 @@ function MobileVisual() {
                     MD
                   </div>
                   <div
-                    style={{ fontSize: 7, fontWeight: 800, color: "#0D1F2D" }}
+                    style={{ fontSize: 7, fontWeight: 800, color: "#0d1f2d" }}
                   >
                     Meera D.
                   </div>
                   <div
                     style={{
                       fontSize: 6,
-                      color: "#FF6B35",
+                      color: "#ff6b35",
                       fontWeight: 700,
                       background: "rgba(255,107,53,.1)",
                       padding: "1px 6px",
@@ -3053,7 +3115,7 @@ function MobileVisual() {
                         i === orgPulse
                           ? `1px solid ${n.c}30`
                           : "1px solid transparent",
-                      transition: "all .5s",
+                      transition: "All .5S",
                     }}
                   >
                     <div
@@ -3143,14 +3205,14 @@ function FeatureCard({ title, description, icon, id }) {
     >
       <div className="absolute inset-0 bg-gradient-to-br from-orange-50/0 to-teal-50/0 group-hover:from-orange-50/80 group-hover:to-teal-50/40 transition-all duration-500 rounded-2xl" />
       <div className="relative">
-        <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4 bg-gray-50 border border-gray-100 group-hover:bg-gradient-to-br group-hover:from-[#FF6B35] group-hover:to-[#FF8C5A] group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-orange-200 transition-all duration-300">
+        <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4 bg-gray-50 border border-gray-100 group-hover:bg-gradient-to-br group-hover:from-[#ff6b35] group-hover:to-[#ff8c5a] group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-orange-200 transition-all duration-300">
           {icon}
         </div>
-        <h3 className="fd font-bold text-[#0D1F2D] text-[15px] mb-1.5 group-hover:text-[#FF6B35] transition-colors">
+        <h3 className="fd font-bold text-[#0d1f2d] text-[15px] mb-1.5 group-hover:text-[#ff6b35] transition-colors">
           {title}
         </h3>
         <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
-        <div className="mt-3 flex items-center gap-1 text-xs font-bold text-[#FF6B35] opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="mt-3 flex items-center gap-1 text-xs font-bold text-[#ff6b35] opacity-0 group-hover:opacity-100 transition-opacity">
           Learn more →
         </div>
       </div>
@@ -3167,12 +3229,21 @@ export default function HomePage() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null);
   const [theme, setTheme] = useState(() => {
-    try { return window.localStorage.getItem("samayahr-home-theme") === "dark" ? "dark" : "light"; }
-    catch { return "light"; }
+    try {
+      return window.localStorage.getItem("samayahr-home-theme") === "dark"
+        ? "dark"
+        : "light";
+    } catch {
+      return "light";
+    }
   });
 
   useEffect(() => {
-    try { window.localStorage.setItem("samayahr-home-theme", theme); } catch { /* storage can be unavailable */ }
+    try {
+      window.localStorage.setItem("samayahr-home-theme", theme);
+    } catch {
+      /* storage can be unavailable */
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -3216,41 +3287,259 @@ export default function HomePage() {
 
   return (
     <div
-      className="home-page min-h-screen flex flex-col text-[#0D1F2D] overflow-x-hidden"
+      className="home-page min-h-screen flex flex-col text-[#0d1f2d] overflow-x-hidden"
       data-theme={theme}
-      style={{ backgroundColor: theme === "dark" ? "#0b1220" : "#F7F8FA" }}
+      style={{ backgroundColor: theme === "dark" ? "#0b1220" : "#f7f8fa" }}
     >
       <style>{CSS}</style>
 
       {/* ══ NAVBAR ══ */}
       <header className="home-advanced-header fixed inset-x-0 top-0 z-[120] border-b border-slate-200/80 bg-white/95 shadow-[0_8px_28px_rgba(13,31,45,.08)] backdrop-blur-xl">
-        <div className="flex h-8 items-center justify-center gap-2 bg-[#0D1F2D] px-3 text-center text-[10px] font-semibold tracking-[.04em] text-white sm:text-[11px]"><span className="h-1.5 w-1.5 rounded-full bg-[#FF6B35]" />Smarter people operations, all in one place</div>
-        <nav className="mx-auto flex h-[72px] w-full max-w-[1500px] items-center gap-3 px-4 sm:px-6 xl:px-10" aria-label="Main navigation">
-          <Link to="/" className="group flex shrink-0 items-center gap-2.5" aria-label="SamayaHR home" onClick={() => { setActiveMenu(null); setMobileMenu(false); }}>
-            <img src="/SamayaHRSidebar.png" alt="" className="h-10 w-10 rounded-xl object-contain transition-transform group-hover:scale-105" />
-            <span className="fd text-[20px] font-black tracking-tight text-[#0D1F2D]">Samaya<span className="g-coral">HR</span></span>
+        <div className="flex h-8 items-center justify-center gap-2 bg-[#0d1f2d] px-3 text-center text-[10px] font-semibold tracking-[.04em] text-white sm:text-[11px]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#ff6b35]" />
+          Smarter People Operations, All In One Place
+        </div>
+        <nav
+          className="mx-auto flex h-[72px] w-full max-w-[1500px] items-center gap-3 px-4 sm:px-6 xl:px-10"
+          aria-label="Main Navigation"
+        >
+          <Link
+            to="/"
+            className="group flex shrink-0 items-center gap-2.5"
+            aria-label="SamayaHR Home"
+            onClick={() => {
+              setActiveMenu(null);
+              setMobileMenu(false);
+            }}
+          >
+            <img
+              src="/SamayaHRSidebar.png"
+              alt=""
+              className="h-10 w-10 rounded-xl object-contain transition-transform group-hover:scale-105"
+            />
+            <span className="fd text-[20px] font-black tracking-tight text-[#0d1f2d]">
+              Samaya<span className="g-coral">HR</span>
+            </span>
           </Link>
           <div className="hidden h-full flex-1 items-center justify-center gap-1 lg:flex">
-            {["Platform", "Solutions"].map((menuName) => <button key={menuName} type="button" onMouseEnter={() => setActiveMenu(menuName)} onClick={() => setActiveMenu(activeMenu === menuName ? null : menuName)} aria-expanded={activeMenu === menuName} aria-haspopup="true" className={`home-nav-trigger ${activeMenu === menuName ? "is-active" : ""}`}>{menuName}<ChevronDown aria-hidden="true" size={15} className={`transition-transform ${activeMenu === menuName ? "rotate-180" : ""}`} /></button>)}
-            <button type="button" onMouseEnter={() => setActiveMenu(null)} onClick={() => { setActiveMenu(null); goto("pricing"); }} className="home-nav-trigger">Pricing</button>
-            <button type="button" onMouseEnter={() => setActiveMenu("Resources")} onClick={() => setActiveMenu(activeMenu === "Resources" ? null : "Resources")} aria-expanded={activeMenu === "Resources"} aria-haspopup="true" className={`home-nav-trigger ${activeMenu === "Resources" ? "is-active" : ""}`}>Resources<ChevronDown aria-hidden="true" size={15} className={`transition-transform ${activeMenu === "Resources" ? "rotate-180" : ""}`} /></button>
-            <button type="button" onMouseEnter={() => setActiveMenu(null)} onClick={() => { setActiveMenu(null); goto("ai-intelligence"); }} className="home-nav-trigger home-ai-trigger">AI &amp; Intelligence<span>Concept</span></button>
+            {["Platform", "Solutions"].map((menuName) => (
+              <button
+                key={menuName}
+                type="button"
+                onMouseEnter={() => setActiveMenu(menuName)}
+                onClick={() =>
+                  setActiveMenu(activeMenu === menuName ? null : menuName)
+                }
+                aria-expanded={activeMenu === menuName}
+                aria-haspopup="true"
+                className={`home-nav-trigger ${activeMenu === menuName ? "is-active" : ""}`}
+              >
+                {menuName}
+                <ChevronDown
+                  aria-hidden="true"
+                  size={15}
+                  className={`transition-transform ${activeMenu === menuName ? "rotate-180" : ""}`}
+                />
+              </button>
+            ))}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveMenu(null)}
+              onClick={() => {
+                setActiveMenu(null);
+                goto("pricing");
+              }}
+              className="home-nav-trigger"
+            >
+              Pricing
+            </button>
+            <button
+              type="button"
+              onMouseEnter={() => setActiveMenu("Resources")}
+              onClick={() =>
+                setActiveMenu(activeMenu === "Resources" ? null : "Resources")
+              }
+              aria-expanded={activeMenu === "Resources"}
+              aria-haspopup="true"
+              className={`home-nav-trigger ${activeMenu === "resources" ? "is-active" : ""}`}
+            >
+              Resources
+              <ChevronDown
+                aria-hidden="true"
+                size={15}
+                className={`transition-transform ${activeMenu === "resources" ? "rotate-180" : ""}`}
+              />
+            </button>
+            <button
+              type="button"
+              onMouseEnter={() => setActiveMenu(null)}
+              onClick={() => {
+                setActiveMenu(null);
+                goto("ai-intelligence");
+              }}
+              className="home-nav-trigger home-ai-trigger"
+            >
+              Ai &Amp; Intelligence<span>Concept</span>
+            </button>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <button type="button" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} className="home-theme-toggle" aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>{theme === "light" ? <Moon aria-hidden="true" size={18} /> : <Sun aria-hidden="true" size={18} />}</button>
-            <Link to="/login" className="home-signin inline-flex px-2 py-2 text-[12px] font-bold sm:px-3 sm:text-[13px]">Sign in</Link>
-            <Link to="/demo" className="home-nav-cta home-header-demo coral-btn">Request a Demo<ArrowRight aria-hidden="true" size={15} /></Link>
-            <button type="button" onClick={() => { setMobileMenu(!mobileMenu); setActiveMenu(null); }} className="home-mobile-toggle inline-flex lg:hidden" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenu}>{mobileMenu ? <X aria-hidden="true" size={20} /> : <MenuIcon aria-hidden="true" size={20} />}</button>
+            <button
+              type="button"
+              onClick={() =>
+                setTheme((current) => (current === "light" ? "dark" : "light"))
+              }
+              className="home-theme-toggle"
+              aria-label={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
+              title={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
+            >
+              {theme === "light" ? (
+                <Moon aria-hidden="true" size={18} />
+              ) : (
+                <Sun aria-hidden="true" size={18} />
+              )}
+            </button>
+            <Link
+              to="/login"
+              className="home-signin inline-flex px-2 py-2 text-[12px] font-bold sm:px-3 sm:text-[13px]"
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/demo"
+              className="home-nav-cta home-header-demo coral-btn"
+            >
+              Request A Demo
+              <ArrowRight aria-hidden="true" size={15} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenu(!mobileMenu);
+                setActiveMenu(null);
+              }}
+              className="home-mobile-toggle inline-flex lg:hidden"
+              aria-label={mobileMenu ? "Close Navigation" : "Open Navigation"}
+              aria-expanded={mobileMenu}
+            >
+              {mobileMenu ? (
+                <X aria-hidden="true" size={20} />
+              ) : (
+                <MenuIcon aria-hidden="true" size={20} />
+              )}
+            </button>
           </div>
         </nav>
-        {activeMenu && <div className="home-mega-wrap hidden lg:block" onMouseLeave={() => setActiveMenu(null)}><div className="home-mega-panel">
-          <div className="home-mega-intro"><span className="home-mega-kicker">SAMAYAHR {activeMenu.toUpperCase()}</span><h2>{activeMenu === "Platform" ? "A connected home for your people operations." : activeMenu === "Solutions" ? "HR that fits how your team works." : "Useful resources for better HR."}</h2><p>{activeMenu === "Platform" ? "Bring everyday HR workflows into one clear, easy-to-use platform." : activeMenu === "Solutions" ? "Explore workflows for your team size and industry." : "Get help, product guidance, and updates from SamayaHR."}</p><Link to={activeMenu === "Platform" ? "/features" : activeMenu === "Solutions" ? "/solutions/smb" : "/help-center"} onClick={() => setActiveMenu(null)} className="home-mega-all">Explore {activeMenu}<ArrowRight size={15} aria-hidden="true" /></Link></div>
-          <div className="home-mega-links">{HOME_NAV_MENUS[activeMenu].map(([title, description, href, icon]) => <Link key={href} to={href} onClick={() => setActiveMenu(null)} className="home-mega-link"><span className="home-mega-icon" aria-hidden="true">{icon}</span><span className="min-w-0"><strong>{title}</strong><small>{description}</small></span><ArrowRight aria-hidden="true" size={14} className="home-mega-arrow" /></Link>)}</div>
-        </div></div>}
-        {mobileMenu && <div className="home-mobile-panel lg:hidden">{Object.entries(HOME_NAV_MENUS).map(([menuName, links]) => <section key={menuName} className="home-mobile-section"><h2>{menuName}</h2><div>{links.map(([title, , href]) => <Link key={href} to={href} onClick={() => setMobileMenu(false)}>{title}<ArrowRight size={14} aria-hidden="true" /></Link>)}</div></section>)}<div className="home-mobile-bottom"><button type="button" onClick={() => { setMobileMenu(false); goto("pricing"); }}>Pricing</button><button type="button" onClick={() => { setMobileMenu(false); goto("ai-intelligence"); }}>AI &amp; Intelligence <span>Concept</span></button></div></div>}
+        {activeMenu && (
+          <div
+            className="home-mega-wrap hidden lg:block"
+            onMouseLeave={() => setActiveMenu(null)}
+          >
+            <div className="home-mega-panel">
+              <div className="home-mega-intro">
+                <span className="home-mega-kicker">
+                  SAMAYAHR {activeMenu.toUpperCase()}
+                </span>
+                <h2>
+                  {activeMenu === "Platform"
+                    ? "A Connected Home For Your People Operations."
+                    : activeMenu === "Solutions"
+                      ? "HR That Fits How Your Team Works."
+                      : "Useful Resources For Better HR."}
+                </h2>
+                <p>
+                  {activeMenu === "Platform"
+                    ? "Bring Everyday HR Workflows Into One Clear, Easy-To-Use Platform."
+                    : activeMenu === "Solutions"
+                      ? "Explore Workflows For Your Team Size And Industry."
+                      : "Get Help, Product Guidance, And Updates From SamayaHR."}
+                </p>
+                <Link
+                  to={
+                    activeMenu === "Platform"
+                      ? "/features"
+                      : activeMenu === "Solutions"
+                        ? "/solutions/smb"
+                        : "/help-center"
+                  }
+                  onClick={() => setActiveMenu(null)}
+                  className="home-mega-all"
+                >
+                  Explore {activeMenu}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="home-mega-links">
+                {HOME_NAV_MENUS[activeMenu].map(
+                  ([title, description, href, icon]) => (
+                    <Link
+                      key={href}
+                      to={href}
+                      onClick={() => setActiveMenu(null)}
+                      className="home-mega-link"
+                    >
+                      <span className="home-mega-icon" aria-hidden="true">
+                        {icon}
+                      </span>
+                      <span className="min-w-0">
+                        <strong>{title}</strong>
+                        <small>{description}</small>
+                      </span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        size={14}
+                        className="home-mega-arrow"
+                      />
+                    </Link>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        {mobileMenu && (
+          <div className="home-mobile-panel lg:hidden">
+            {Object.entries(HOME_NAV_MENUS).map(([menuName, links]) => (
+              <section key={menuName} className="home-mobile-section">
+                <h2>{menuName}</h2>
+                <div>
+                  {links.map(([title, , href]) => (
+                    <Link
+                      key={href}
+                      to={href}
+                      onClick={() => setMobileMenu(false)}
+                    >
+                      {title}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))}
+            <div className="home-mobile-bottom">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenu(false);
+                  goto("pricing");
+                }}
+              >
+                Pricing
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenu(false);
+                  goto("ai-intelligence");
+                }}
+              >
+                Ai &Amp; Intelligence <span>Concept</span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
       <header hidden aria-hidden="true">
-        <div className="h-8 flex items-center justify-center bg-[#0D1F2D] px-4 text-center text-[11px] font-semibold tracking-wide text-white">
+        <div className="h-8 flex items-center justify-center bg-[#0d1f2d] px-4 text-center text-[11px] font-semibold tracking-wide text-white">
           Smarter workforce management starts with SamayaHR.
         </div>
         <nav className="mx-auto flex w-full max-w-[1600px] items-center px-3 sm:px-6 lg:px-10 h-[70px] gap-2">
@@ -3270,13 +3559,13 @@ export default function HomePage() {
                 flexShrink: 0,
               }}
             />
-            <span className="fd text-[20px] font-black tracking-tight text-[#0D1F2D]">
+            <span className="fd text-[20px] font-black tracking-tight text-[#0d1f2d]">
               Samaya<span className="g-coral">HR</span>
             </span>
           </Link>
           <div className="hidden lg:flex items-center text-[13px] font-semibold text-gray-500 h-full">
             <div className="relative group h-full flex items-center">
-              <button className="nav-ul relative flex items-center gap-1 hover:text-[#0D1F2D] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50">
+              <button className="nav-ul relative flex items-center gap-1 hover:text-[#0d1f2d] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50">
                 Platform
                 <svg
                   className="w-3 h-3 ml-0.5 transition-transform duration-200 group-hover:rotate-180"
@@ -3293,13 +3582,13 @@ export default function HomePage() {
                 </svg>
               </button>
               <div className="absolute top-full left-0 pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50">
-                <div className="w-[680px] bg-white rounded-[24px] shadow-[0_24px_70px_rgba(13,31,45,.18)] border border-white p-5 ring-1 ring-[#0D1F2D]/[.04]">
+                <div className="w-[680px] bg-white rounded-[24px] shadow-[0_24px_70px_rgba(13,31,45,.18)] border border-white p-5 ring-1 ring-[#0d1f2d]/[.04]">
                   <div className="flex items-end justify-between px-2 mb-4">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#FF6B35] mb-1">
+                      <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#ff6b35] mb-1">
                         SamayaHR Platform
                       </p>
-                      <p className="text-[15px] font-extrabold text-[#0D1F2D]">
+                      <p className="text-[15px] font-extrabold text-[#0d1f2d]">
                         Everything your people team needs
                       </p>
                     </div>
@@ -3312,66 +3601,66 @@ export default function HomePage() {
                       {
                         href: "/features/attendance",
                         icon: "⏱️",
-                        col: "bg-amber-50",
-                        ic: "text-amber-600",
+                        col: "Bg-Amber-50",
+                        ic: "Text-Amber-600",
                         title: "Time & Attendance",
-                        sub: "Clock-ins, shifts, timesheets",
+                        sub: "Clock-Ins, Shifts, Timesheets",
                       },
                       {
                         href: "/features/payroll",
                         icon: "💸",
-                        col: "bg-teal-50",
-                        ic: "text-teal-600",
+                        col: "Bg-Teal-50",
+                        ic: "Text-Teal-600",
                         title: "Payroll & Compliance",
-                        sub: "Salaries, TDS, payslips",
+                        sub: "Salaries, TDS, Payslips",
                       },
                       {
                         href: "/features/leave-management",
                         icon: "🏖️",
-                        col: "bg-sky-50",
-                        ic: "text-sky-500",
+                        col: "Bg-Sky-50",
+                        ic: "Text-Sky-500",
                         title: "Leave Management",
-                        sub: "Apply, approve, track leaves",
+                        sub: "Apply, Approve, Track Leaves",
                       },
                       {
                         href: "/features/employee-dashboard",
                         icon: "👥",
-                        col: "bg-violet-50",
-                        ic: "text-violet-500",
+                        col: "Bg-Violet-50",
+                        ic: "Text-Violet-500",
                         title: "Employee Directory",
-                        sub: "Profiles, org chart, docs",
+                        sub: "Profiles, Org Chart, Docs",
                       },
                       {
                         href: "/features/analytics",
                         icon: "📈",
-                        col: "bg-orange-50",
-                        ic: "text-orange-500",
+                        col: "Bg-Orange-50",
+                        ic: "Text-Orange-500",
                         title: "Analytics & Reports",
-                        sub: "Insights, exports, dashboards",
+                        sub: "Insights, Exports, Dashboards",
                       },
                       {
                         href: "/features/onboarding",
                         icon: "🚀",
-                        col: "bg-rose-50",
-                        ic: "text-rose-500",
+                        col: "Bg-Rose-50",
+                        ic: "Text-Rose-500",
                         title: "Onboarding & Offboarding",
-                        sub: "Digital joining, exit flows",
+                        sub: "Digital Joining, Exit Flows",
                       },
                       {
                         href: "/features/mobile",
                         icon: "📱",
-                        col: "bg-green-50",
-                        ic: "text-green-600",
+                        col: "Bg-Green-50",
+                        ic: "Text-Green-600",
                         title: "Mobile App",
-                        sub: "iOS & Android, offline mode",
+                        sub: "Ios & Android, Offline Mode",
                       },
                       {
                         href: "/features/security",
                         icon: "🔐",
-                        col: "bg-slate-50",
-                        ic: "text-slate-600",
+                        col: "Bg-Slate-50",
+                        ic: "Text-Slate-600",
                         title: "Security & Roles",
-                        sub: "2FA, permissions, audit log",
+                        sub: "2Fa, Permissions, Audit Log",
                       },
                     ].map((s) => (
                       <Link
@@ -3380,12 +3669,12 @@ export default function HomePage() {
                         className="flex items-center gap-3 p-3.5 rounded-2xl border border-transparent hover:border-orange-100 hover:bg-gradient-to-r hover:from-orange-50/80 hover:to-white transition-all duration-200 group/item"
                       >
                         <div
-                          className={`w-9 h-9 rounded-xl ${s.col} ${s.ic} flex items-center justify-center text-lg shrink-0 group-hover/item:bg-[#FF6B35] group-hover/item:text-white transition-all duration-200`}
+                          className={`w-9 h-9 rounded-xl ${s.col}  ${s.ic} flex items-center justify-center text-lg shrink-0 group-hover/item:bg-[#ff6b35] group-hover/item:text-white transition-all duration-200`}
                         >
                           {s.icon}
                         </div>
                         <div>
-                          <div className="text-[13px] font-bold text-[#0D1F2D] leading-tight">
+                          <div className="text-[13px] font-bold text-[#0d1f2d] leading-tight">
                             {s.title}
                           </div>
                           <div className="text-[11px] text-gray-400 mt-0.5">
@@ -3401,7 +3690,7 @@ export default function HomePage() {
                     </span>
                     <Link
                       to="/features"
-                      className="text-xs font-bold text-[#FF6B35] hover:underline"
+                      className="text-xs font-bold text-[#ff6b35] hover:underline"
                     >
                       View all →
                     </Link>
@@ -3410,7 +3699,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative group h-full flex items-center">
-              <button className="nav-ul relative flex items-center gap-1 hover:text-[#0D1F2D] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50">
+              <button className="nav-ul relative flex items-center gap-1 hover:text-[#0d1f2d] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50">
                 Solutions
                 <svg
                   className="w-3 h-3 ml-0.5 transition-transform duration-200 group-hover:rotate-180"
@@ -3427,14 +3716,14 @@ export default function HomePage() {
                 </svg>
               </button>
               <div className="absolute top-full -left-2 pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50">
-                <div className="w-[600px] grid grid-cols-[1fr_1fr] gap-5 bg-white rounded-[24px] shadow-[0_24px_70px_rgba(13,31,45,.20)] border border-gray-100 p-5 ring-1 ring-[#0D1F2D]/[.04]">
+                <div className="w-[600px] grid grid-cols-[1fr_1fr] gap-5 bg-white rounded-[24px] shadow-[0_24px_70px_rgba(13,31,45,.20)] border border-gray-100 p-5 ring-1 ring-[#0d1f2d]/[.04]">
                   <div>
                     <div className="flex items-center justify-between px-2 mb-3">
                       <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-gray-400">
                         By team size
                       </p>
                       <span className="text-[10px] font-semibold text-gray-300">
-                        01 � 03
+                        01 / 03
                       </span>
                     </div>
                     {[
@@ -3442,19 +3731,19 @@ export default function HomePage() {
                         href: "/solutions/startups",
                         icon: "🌱",
                         title: "Startups",
-                        sub: "1�50 employees",
+                        sub: "1-50 Employees",
                       },
                       {
                         href: "/solutions/smb",
                         icon: "🏢",
                         title: "Small Business",
-                        sub: "50�500 employees",
+                        sub: "50-500 Employees",
                       },
                       {
                         href: "/solutions/enterprise",
                         icon: "🏛️",
                         title: "Enterprise",
-                        sub: "500+ employees",
+                        sub: "500+ Employees",
                       },
                     ].map((s) => (
                       <Link
@@ -3466,24 +3755,24 @@ export default function HomePage() {
                           {s.icon}
                         </span>
                         <div className="flex-1">
-                          <div className="text-[13px] font-bold text-[#0D1F2D] group-hover/item:text-[#FF6B35]">
+                          <div className="text-[13px] font-bold text-[#0d1f2d] group-hover/item:text-[#ff6b35]">
                             {s.title}
                           </div>
                           <div className="text-[11px] text-gray-400 mt-0.5">
                             {s.sub}
                           </div>
                         </div>
-                        <span className="text-gray-300 group-hover/item:text-[#FF6B35] transition-colors">
+                        <span className="text-gray-300 group-hover/item:text-[#ff6b35] transition-colors">
                           ?
                         </span>
                       </Link>
                     ))}
                   </div>
                   <div className="flex flex-col">
-                    <div className="rounded-[18px] bg-gradient-to-br from-[#0D1F2D] to-[#1E3448] p-5 text-white min-h-[154px] relative overflow-hidden">
+                    <div className="rounded-[18px] bg-gradient-to-br from-[#0d1f2d] to-[#1e3448] p-5 text-white min-h-[154px] relative overflow-hidden">
                       <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full border border-white/10" />
-                      <div className="absolute -right-2 -top-2 w-16 h-16 rounded-full bg-[#FF6B35]/20" />
-                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#FFB08C] relative">
+                      <div className="absolute -right-2 -top-2 w-16 h-16 rounded-full bg-[#ff6b35]/20" />
+                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#ffb08c] relative">
                         Solutions by industry
                       </p>
                       <p className="text-[16px] leading-snug font-extrabold mt-2 relative">
@@ -3503,7 +3792,7 @@ export default function HomePage() {
                         {
                           href: "/solutions/retail",
                           icon: "🛍️",
-                          title: "Retail & FMCG",
+                          title: "Retail & Fmcg",
                         },
                         {
                           href: "/solutions/healthcare",
@@ -3514,7 +3803,7 @@ export default function HomePage() {
                         <Link
                           key={s.href}
                           to={s.href}
-                          className="inline-flex items-center gap-2 mr-2 mb-2 px-3 py-2 rounded-xl bg-gray-50 hover:bg-orange-50 text-[11px] font-semibold text-gray-600 hover:text-[#FF6B35] transition-colors"
+                          className="inline-flex items-center gap-2 mr-2 mb-2 px-3 py-2 rounded-xl bg-gray-50 hover:bg-orange-50 text-[11px] font-semibold text-gray-600 hover:text-[#ff6b35] transition-colors"
                         >
                           <span>{s.icon}</span>
                           {s.title}
@@ -3523,7 +3812,7 @@ export default function HomePage() {
                     </div>
                     <Link
                       to="/demo"
-                      className="mt-auto pt-1 text-[11px] font-bold text-[#FF6B35] hover:text-[#E95520]"
+                      className="mt-auto pt-1 text-[11px] font-bold text-[#ff6b35] hover:text-[#e95520]"
                     >
                       Talk to our team <span aria-hidden="true">?</span>
                     </Link>
@@ -3533,12 +3822,12 @@ export default function HomePage() {
             </div>
             <button
               onClick={() => goto("pricing")}
-              className="nav-ul relative hover:text-[#0D1F2D] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50"
+              className="nav-ul relative hover:text-[#0d1f2d] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50"
             >
               Pricing
             </button>
             <div className="relative group h-full flex items-center">
-              <button className="nav-ul relative flex items-center gap-1 hover:text-[#0D1F2D] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50">
+              <button className="nav-ul relative flex items-center gap-1 hover:text-[#0d1f2d] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50">
                 Resources
                 <svg
                   className="w-3 h-3 ml-0.5 transition-transform duration-200 group-hover:rotate-180"
@@ -3555,7 +3844,7 @@ export default function HomePage() {
                 </svg>
               </button>
               <div className="absolute top-full -left-2 pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 translate-y-2 group-hover:translate-y-0 z-50">
-                <div className="w-[300px] bg-white rounded-[24px] shadow-[0_24px_70px_rgba(13,31,45,.18)] border border-white p-4 ring-1 ring-[#0D1F2D]/[.04]">
+                <div className="w-[300px] bg-white rounded-[24px] shadow-[0_24px_70px_rgba(13,31,45,.18)] border border-white p-4 ring-1 ring-[#0d1f2d]/[.04]">
                   {[
                     ["📖", "Documentation", "/docs"],
                     ["📝", "HR Blog", "/blog"],
@@ -3571,7 +3860,7 @@ export default function HomePage() {
                       <span className="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center text-base group-hover/item:bg-orange-50 transition-all">
                         {icon}
                       </span>
-                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-[#FF6B35]">
+                      <span className="text-sm font-medium text-gray-700 group-hover/item:text-[#ff6b35]">
                         {label}
                       </span>
                     </Link>
@@ -3581,7 +3870,7 @@ export default function HomePage() {
             </div>
             <button
               onClick={() => goto("ai-intelligence")}
-              className="nav-ul relative hover:text-[#0D1F2D] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50"
+              className="nav-ul relative hover:text-[#0d1f2d] transition-colors px-3.5 py-4 rounded-xl hover:bg-gray-50"
             >
               AI &amp; Intelligence
             </button>
@@ -3589,50 +3878,75 @@ export default function HomePage() {
           <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
-              onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
+              onClick={() =>
+                setTheme((current) => (current === "light" ? "dark" : "light"))
+              }
               className="home-theme-toggle shrink-0"
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-              title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+              aria-label={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
+              title={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
             >
               {theme === "light" ? (
-                <svg aria-hidden="true" className="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z" /></svg>
+                <svg
+                  aria-hidden="true"
+                  className="w-[17px] h-[17px]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="Currentcolor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z" />
+                </svg>
               ) : (
-                <svg aria-hidden="true" className="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                <svg
+                  aria-hidden="true"
+                  className="w-[17px] h-[17px]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="Currentcolor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2V2M0 16V2M4.93 4.93L1.42 1.42M11.3 11.3 1.42 1.42M2 12H2M16 0H2M4.93 19.07L1.42-1.42M11.3-11.3 1.42-1.42" />
+                </svg>
               )}
             </button>
             <button
               type="button"
               onClick={() => setSearchOpen(!searchOpen)}
-              aria-label={searchOpen ? "Close search" : "Open search"}
+              aria-label={searchOpen ? "Close Search" : "Open Search"}
               aria-expanded={searchOpen}
-              className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-[#0D1F2D] transition-all"
+              className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-[#0d1f2d] transition-all"
             >
               {searchOpen ? (
                 <svg
                   className="w-4 h-4"
                   fill="none"
-                  stroke="currentColor"
+                  stroke="Currentcolor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
+                    d="M6 18L18 6M6 6L12 12"
                   />
                 </svg>
               ) : (
                 <svg
                   className="w-4 h-4"
                   fill="none"
-                  stroke="currentColor"
+                  stroke="Currentcolor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                    d="M21 21L-5.197-5.197M0 0A7.5 7.5 0 105.196 5.196A7.5 7.5 0 0010.607 10.607Z"
                   />
                 </svg>
               )}
@@ -3640,7 +3954,7 @@ export default function HomePage() {
             <div className="hidden sm:block w-px h-5 bg-gray-200 mx-1" />
             <Link
               to="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-gray-600 hover:text-[#0D1F2D] transition-colors px-3 py-2 rounded-xl hover:bg-gray-50"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-gray-600 hover:text-[#0d1f2d] transition-colors px-3 py-2 rounded-xl hover:bg-gray-50"
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -3657,11 +3971,18 @@ export default function HomePage() {
               </svg>
               Sign in
             </Link>
-            <Link to="/demo" className="home-nav-cta coral-btn hidden lg:inline-flex">Request a Demo</Link>
+            <Link
+              to="/demo"
+              className="home-nav-cta coral-btn hidden lg:inline-flex"
+            >
+              Request A Demo
+            </Link>
             <button
               type="button"
               onClick={() => setMobileMenu(!mobileMenu)}
-              aria-label={mobileMenu ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                mobileMenu ? "Close Navigation Menu" : "Open Navigation Menu"
+              }
               aria-expanded={mobileMenu}
               className="lg:hidden w-9 h-9 rounded-xl bg-gray-50 flex items-center justify-center text-gray-600 ml-1"
             >
@@ -3669,28 +3990,28 @@ export default function HomePage() {
                 <svg
                   className="w-4 h-4"
                   fill="none"
-                  stroke="currentColor"
+                  stroke="Currentcolor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
+                    d="M6 18L18 6M6 6L12 12"
                   />
                 </svg>
               ) : (
                 <svg
                   className="w-4 h-4"
                   fill="none"
-                  stroke="currentColor"
+                  stroke="Currentcolor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M4 6h16M4 12h16M4 18h16"
+                    d="M4 6H16M4 12H16M4 18H16"
                   />
                 </svg>
               )}
@@ -3717,8 +4038,8 @@ export default function HomePage() {
               </svg>
               <input
                 type="text"
-                placeholder="Search features, payroll, attendance…"
-                className="flex-1 py-3 bg-transparent text-[#0D1F2D] outline-none placeholder:text-gray-400 text-sm"
+                placeholder="Search Features, Payroll, Attendance…"
+                className="flex-1 py-3 bg-transparent text-[#0d1f2d] outline-none placeholder:text-gray-400 text-sm"
                 autoFocus={searchOpen}
               />
               <kbd className="text-[10px] text-gray-400 border border-gray-200 rounded px-1.5 py-0.5 font-mono">
@@ -3734,7 +4055,7 @@ export default function HomePage() {
             {[
               ["Platform", "/features"],
               ["Solutions", "/solutions/smb"],
-              ["AI & Intelligence - Concept", "/#ai-intelligence"],
+              ["Ai & Intelligence - Concept", "/#ai-intelligence"],
               ["Pricing", "/#pricing"],
               ["Resources", "/help-center"],
             ].map(([label, href]) => (
@@ -3742,20 +4063,20 @@ export default function HomePage() {
                 key={label}
                 to={href}
                 onClick={() => setMobileMenu(false)}
-                className="flex items-center justify-between py-3 px-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#FF6B35] transition-colors"
+                className="flex items-center justify-between py-3 px-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-[#ff6b35] transition-colors"
               >
                 {label}
                 <svg
                   className="w-4 h-4 text-gray-300"
                   fill="none"
-                  stroke="currentColor"
+                  stroke="Currentcolor"
                   viewBox="0 0 24 24"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth="2"
-                    d="M9 5l7 7-7 7"
+                    d="M9 5L7 7-7 7"
                   />
                 </svg>
               </Link>
@@ -3763,11 +4084,15 @@ export default function HomePage() {
             <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
               <Link
                 to="/login"
-                className="w-full text-center py-2.5 rounded-xl text-sm font-bold text-[#0D1F2D] border-2 border-gray-200"
+                className="w-full text-center py-2.5 rounded-xl text-sm font-bold text-[#0d1f2d] border-2 border-gray-200"
               >
                 Sign in
               </Link>
-              <Link to="/demo" onClick={() => setMobileMenu(false)} className="home-nav-cta coral-btn">
+              <Link
+                to="/demo"
+                onClick={() => setMobileMenu(false)}
+                className="home-nav-cta coral-btn"
+              >
                 Request a Free Demo
               </Link>
               <Link
@@ -3797,10 +4122,10 @@ export default function HomePage() {
           />
           <div className="relative z-10 mx-auto w-full min-w-0 max-w-none px-2 sm:px-6 lg:flex lg:items-center lg:gap-12 lg:px-10">
             <div className="home-hero-copy min-w-0 flex-1 text-center lg:mb-0 lg:text-left mb-12">
-              <div className="mx-auto mb-4 flex w-full max-w-full items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-center text-xs font-bold text-[#FF6B35] lg:mx-0 lg:w-fit">
+              <div className="mx-auto mb-4 flex w-full max-w-full items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-center text-xs font-bold text-[#ff6b35] lg:mx-0 lg:w-fit">
                 <span className="relative flex h-2 w-2">
-                  <span className="pulse-dot absolute inline-flex h-full w-full rounded-full bg-[#FF6B35] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF6B35]" />
+                  <span className="pulse-dot absolute inline-flex h-full w-full rounded-full bg-[#ff6b35] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff6b35]" />
                 </span>
                 <span className="min-w-0 flex-1 break-words">
                   India's Free HRMS for Startups &amp; Growing Teams
@@ -3808,9 +4133,9 @@ export default function HomePage() {
               </div>
               <div className="grid w-full max-w-full grid-cols-3 gap-2 mb-8 pb-6 border-b border-white/25 lg:max-w-[620px]">
                 {[
-                  ["All-in-one", "HR platform"],
-                  ["One view", "For your people"],
-                  ["India-ready", "HR workflows"],
+                  ["All-In-One", "HR Platform"],
+                  ["One View", "For Your People"],
+                  ["India-Ready", "HR Workflows"],
                 ].map(([v, l], i) => (
                   <div
                     key={l}
@@ -3826,8 +4151,8 @@ export default function HomePage() {
                 ))}
               </div>
               <h1 className="fd text-4xl sm:text-5xl lg:text-[58px] font-black tracking-tight text-white mb-5 leading-[1.04]">
-                <span className="g-coral">Your People&amp;</span>
-                <span className="block">All in One Place</span>
+                <span className="g-coral">Your People,</span>
+                <span className="block">One Powerful Platform</span>
               </h1>
               <p className="mx-auto w-full min-w-0 max-w-lg text-[17px] text-white/80 mb-9 leading-relaxed lg:mx-0">
                 Manage employees, attendance, payroll and everyday HR work with
@@ -3891,7 +4216,7 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-[1600px] px-6 lg:flex lg:items-center lg:gap-14">
             <div className="lg:w-[340px] shrink-0 mb-10 lg:mb-0">
               <Pill c="⏰ Smart Attendance" />
-              <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-4 mb-3 leading-tight">
+              <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-3 leading-tight">
                 Know who's in, out
                 <br />
                 &amp; on the clock.
@@ -3910,7 +4235,7 @@ export default function HomePage() {
               </ul>
               <Link
                 to="/solutions/attendance"
-                className="inline-flex items-center gap-2 text-[#FF6B35] font-bold text-sm hover:gap-3 transition-all"
+                className="inline-flex items-center gap-2 text-[#ff6b35] font-bold text-sm hover:gap-3 transition-all"
               >
                 Explore Attendance →
               </Link>
@@ -3924,7 +4249,7 @@ export default function HomePage() {
               <div className="absolute -top-6 -left-6 w-40 h-40 bg-teal-100 rounded-full blur-3xl opacity-20 -z-10" />
               <img
                 src="/assets/homepage/attendance_calendar_hero_4K.png"
-                alt="Monthly attendance calendar with attendance summaries"
+                alt="Monthly Attendance Calendar With Attendance Summaries"
                 loading="lazy"
                 className="w-full h-auto max-h-[560px] object-contain rounded-3xl shadow-xl"
               />
@@ -3933,23 +4258,23 @@ export default function HomePage() {
         </section>
 
         {/* ═══ STATS LIGHT ═══════════════════════════════ */}
-        <section className="py-8" style={{ backgroundColor: "#F7F8FA" }}>
+        <section className="py-8" style={{ backgroundColor: "#f7f8fa" }}>
           <div className="mx-auto w-full max-w-[1600px] px-6">
             <div className="grid md:grid-cols-3 gap-4">
               {[
-                ["👥", "Employee records", "Profiles, teams and documents"],
-                ["⏱️", "Attendance", "Daily check-ins and history"],
-                ["📄", "HR workflows", "Leave and payroll tasks"],
+                ["👥", "Employee Records", "Profiles, Teams And Documents"],
+                ["⏱️", "Attendance", "Daily Check-Ins And History"],
+                ["📄", "HR Workflows", "Leave And Payroll Tasks"],
               ].map(([ic, v, l]) => (
                 <div
                   key={v}
                   className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
                 >
-                  <div className="text-2xl w-8 h-8 flex items-center justify-center bg-orange-50 rounded-xl group-hover:bg-gradient-to-br group-hover:from-[#FF6B35] group-hover:to-[#FF8C5A] group-hover:shadow-lg transition-all duration-300">
+                  <div className="text-2xl w-8 h-8 flex items-center justify-center bg-orange-50 rounded-xl group-hover:bg-gradient-to-br group-hover:from-[#ff6b35] group-hover:to-[#ff8c5a] group-hover:shadow-lg transition-all duration-300">
                     {ic}
                   </div>
                   <div>
-                    <p className="fd text-2xl font-black text-[#0D1F2D] leading-none tracking-tight">
+                    <p className="fd text-2xl font-black text-[#0d1f2d] leading-none tracking-tight">
                       {v}
                     </p>
                     <p className="text-gray-500 text-xs mt-2">{l}</p>
@@ -3965,7 +4290,7 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-[1600px] px-6 lg:flex lg:items-center lg:flex-row-reverse lg:gap-14">
             <div className="lg:w-[340px] shrink-0 mb-10 lg:mb-0">
               <Pill c="💸 Payroll & Compliance" />
-              <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-4 mb-3 leading-tight">
+              <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-3 leading-tight">
                 Payday in minutes,
                 <br />
                 not a marathon.
@@ -3984,7 +4309,7 @@ export default function HomePage() {
               </ul>
               <Link
                 to="/solutions/payroll"
-                className="inline-flex items-center gap-2 text-[#FF6B35] font-bold text-sm hover:gap-3 transition-all"
+                className="inline-flex items-center gap-2 text-[#ff6b35] font-bold text-sm hover:gap-3 transition-all"
               >
                 Explore Payroll →
               </Link>
@@ -3996,7 +4321,7 @@ export default function HomePage() {
               <div className="absolute -bottom-6 -left-6 w-48 h-48 bg-teal-100 rounded-full blur-3xl opacity-30 -z-10" />
               <img
                 src="/Payroll/Payroll%20administration.jpeg"
-                alt="Payroll administrator reviewing salary and payroll records"
+                alt="Payroll Administrator Reviewing Salary And Payroll Records"
                 loading="lazy"
                 className="w-full h-[340px] md:h-[440px] object-cover rounded-3xl shadow-xl"
               />
@@ -4007,23 +4332,23 @@ export default function HomePage() {
         {/* ═══ FACE RECOGNITION ══════════════════════════ */}
         <section
           className="py-8 overflow-hidden"
-          style={{ backgroundColor: "#F7F8FA" }}
+          style={{ backgroundColor: "#f7f8fa" }}
         >
           <div className="mx-auto w-full max-w-[1600px] px-6 lg:flex lg:items-center lg:gap-16">
             <div className="flex-1 mb-12 lg:mb-0 flex justify-center">
               <img
                 src="/assets/homepage/attendance-team.jpg"
-                alt="Colleagues working together in a modern office"
+                alt="Colleagues Working Together In A Modern Office"
                 loading="lazy"
                 className="w-full max-w-2xl h-[340px] md:h-[440px] object-cover rounded-3xl shadow-xl"
               />
             </div>
             <div className="flex-[0.9]">
               <Pill c="Attendance check-in" />
-              <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-5 mb-4 leading-tight">
+              <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-5 mb-4 leading-tight">
                 A simpler way
                 <br />
-                <span className="g-teal">to check in.</span>
+                <span className="g-teal">To Check In.</span>
               </h2>
               <p className="text-gray-500 mb-7 text-[16px] leading-relaxed max-w-md">
                 Give employees a straightforward way to record attendance and
@@ -4058,9 +4383,9 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-[1600px] px-6">
             <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-white/10">
               {[
-                ["👥", "People", "Employee records"],
-                ["⏱️", "Attendance", "Daily check-ins"],
-                ["📄", "Workflows", "Leave and payroll"],
+                ["👥", "People", "Employee Records"],
+                ["⏱️", "Attendance", "Daily Check-Ins"],
+                ["📄", "Workflows", "Leave And Payroll"],
               ].map(([ic, v, l]) => (
                 <div key={l} className="p-10 text-center">
                   <div className="text-2xl mb-2">{ic}</div>
@@ -4077,10 +4402,10 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-[1600px] px-6 lg:flex lg:items-center lg:gap-16">
             <div className="flex-1 mb-12 lg:mb-0">
               <Pill c="⚡ Workflow Automation" />
-              <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-5 mb-4 leading-tight">
+              <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-5 mb-4 leading-tight">
                 Your HR deserves
                 <br />
-                <span className="g-teal">a smarter co-pilot.</span>
+                <span className="g-teal">A Smarter Co-Pilot.</span>
               </h2>
               <p className="text-gray-500 mb-8 text-[16px] leading-relaxed max-w-md">
                 No-code workflows — from onboarding emails to payroll reminders,
@@ -4097,41 +4422,41 @@ export default function HomePage() {
               <div className="relative w-full max-w-md">
                 {[
                   {
-                    pos: "absolute top-0 right-8",
-                    delay: "0s",
+                    pos: "Absolute Top-0 Right-8",
+                    delay: "0S",
                     icon: "👥",
                     title: "Team Directory",
-                    bg: "bg-orange-50",
-                    ic: "bg-orange-100",
+                    bg: "Bg-Orange-50",
+                    ic: "Bg-Orange-100",
                   },
                   {
-                    pos: "absolute top-16 left-0",
-                    delay: "1s",
+                    pos: "Absolute Top-16 Left-0",
+                    delay: "1S",
                     icon: "⚙️",
                     title: "Flow Triggered",
-                    bg: "bg-teal-50",
-                    ic: "bg-teal-100",
+                    bg: "Bg-Teal-50",
+                    ic: "Bg-Teal-100",
                   },
                   {
-                    pos: "absolute bottom-0 right-0",
-                    delay: "2s",
+                    pos: "Absolute Bottom-0 Right-0",
+                    delay: "2S",
                     icon: "📅",
                     title: "Leave Approved",
-                    bg: "bg-blue-50",
-                    ic: "bg-blue-100",
+                    bg: "Bg-Blue-50",
+                    ic: "Bg-Blue-100",
                   },
                   {
-                    pos: "absolute bottom-12 left-8",
-                    delay: "3s",
+                    pos: "Absolute Bottom-12 Left-8",
+                    delay: "3S",
                     icon: "📋",
                     title: "Payroll Processed",
-                    bg: "bg-purple-50",
-                    ic: "bg-purple-100",
+                    bg: "Bg-Purple-50",
+                    ic: "Bg-Purple-100",
                   },
                 ].map((c) => (
                   <div
                     key={c.title}
-                    className={`${c.pos} ${c.bg} rounded-2xl shadow-xl border border-white px-4 py-3 flex items-center gap-3`}
+                    className={`${c.pos}  ${c.bg} rounded-2xl shadow-xl border border-white px-4 py-3 flex items-center gap-3`}
                     style={{
                       animation: `floatY 5s ease-in-out infinite ${c.delay}`,
                     }}
@@ -4141,7 +4466,7 @@ export default function HomePage() {
                     >
                       {c.icon}
                     </div>
-                    <p className="fd text-xs font-bold text-[#0D1F2D]">
+                    <p className="fd text-xs font-bold text-[#0d1f2d]">
                       {c.title}
                     </p>
                   </div>
@@ -4165,13 +4490,13 @@ export default function HomePage() {
         <section
           id="features"
           className="relative py-20 scroll-mt-20 overflow-hidden"
-          style={{ backgroundColor: "#F7F8FA" }}
+          style={{ backgroundColor: "#f7f8fa" }}
         >
           <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-orange-100 opacity-50 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-teal-100 opacity-40 blur-3xl" />
           <div className="relative mx-auto w-full max-w-[1600px] px-6 text-center">
             <Pill c="🎯 Full Feature Suite" />
-            <h2 className="fd text-3xl md:text-4xl font-black mt-4 mb-2 text-[#0D1F2D]">
+            <h2 className="fd text-3xl md:text-4xl font-black mt-4 mb-2 text-[#0d1f2d]">
               One platform. Every HR need.
             </h2>
             <p className="text-gray-500 max-w-lg mx-auto mb-12">
@@ -4229,19 +4554,19 @@ export default function HomePage() {
               <FeatureCard
                 icon="🏢"
                 id="hierarchy"
-                title="Departments & hierarchy"
+                title="Departments & Hierarchy"
                 description="View teams and reporting structures."
               />
               <FeatureCard
                 icon="📁"
                 id="documents"
-                title="HR documents"
+                title="HR Documents"
                 description="Keep employee documents organised."
               />
               <FeatureCard
                 icon="🙋"
                 id="employee-dashboard"
-                title="Employee self-service"
+                title="Employee Self-Service"
                 description="Give employees access to their HR tools."
               />
               <FeatureCard
@@ -4258,7 +4583,7 @@ export default function HomePage() {
           <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-10">
             <div className="max-w-2xl mb-8">
               <Pill c="Workplaces" />
-              <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-4 mb-3">
+              <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-3">
                 Made for the way teams work.
               </h2>
               <p className="text-gray-500">
@@ -4270,7 +4595,7 @@ export default function HomePage() {
               <figure className="relative m-0 overflow-hidden rounded-3xl min-h-64">
                 <img
                   src="/assets/homepage/workplace_square_HD.jpg"
-                  alt="People working together in a modern shared office"
+                  alt="People Working Together In A Modern Shared Office"
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -4281,7 +4606,7 @@ export default function HomePage() {
               <figure className="relative m-0 overflow-hidden rounded-3xl min-h-64">
                 <img
                   src="/assets/homepage/team_square_HD.jpg"
-                  alt="Coworkers discussing a project in a contemporary office"
+                  alt="Coworkers Discussing A Project In A Contemporary Office"
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -4299,7 +4624,7 @@ export default function HomePage() {
             <div className="grid lg:grid-cols-[.8fr_1.2fr] gap-10 lg:gap-16 items-center">
               <div>
                 <Pill c="People operations" />
-                <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-4 mb-4 leading-tight">
+                <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-4 leading-tight">
                   A clearer view of your team.
                 </h2>
                 <p className="text-gray-500 leading-relaxed mb-6">
@@ -4307,8 +4632,8 @@ export default function HomePage() {
                   lines and HR documents together. Role-based access helps teams
                   see the information relevant to their work.
                 </p>
-                <div className="rounded-2xl border border-gray-100 bg-[#F7F8FA] p-5 text-sm text-gray-600">
-                  <div className="text-center rounded-xl bg-white border border-gray-100 p-3 font-bold text-[#0D1F2D]">
+                <div className="rounded-2xl border border-gray-100 bg-[#f7f8fa] p-5 text-sm text-gray-600">
+                  <div className="text-center rounded-xl bg-white border border-gray-100 p-3 font-bold text-[#0d1f2d]">
                     Company
                   </div>
                   <div className="mx-auto h-5 w-px bg-orange-300" />
@@ -4328,22 +4653,22 @@ export default function HomePage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <img
                   src="/assets/homepage/laptop-collaboration.jpg"
-                  alt="Colleagues reviewing work together on a laptop"
+                  alt="Colleagues Reviewing Work Together On A Laptop"
                   loading="lazy"
                   className="w-full h-64 sm:h-80 object-cover rounded-3xl shadow-lg"
                 />
                 <div className="relative sm:mt-10">
                   <img
                     src="/assets/homepage/employee-mobile.jpg"
-                    alt="Employee using a smartphone at work"
+                    alt="Employee Using A Smartphone At Work"
                     loading="lazy"
                     className="w-full h-64 sm:h-80 object-cover rounded-3xl shadow-lg"
                   />
                   <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur rounded-2xl p-4 shadow-lg">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#FF6B35]">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#ff6b35]">
                       SamayaHR on mobile
                     </p>
-                    <p className="text-sm font-bold text-[#0D1F2D] mt-1">
+                    <p className="text-sm font-bold text-[#0d1f2d] mt-1">
                       People tools wherever work happens
                     </p>
                   </div>
@@ -4353,12 +4678,15 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="ai-intelligence" className="py-16 bg-[#F7F8FA] overflow-hidden scroll-mt-28">
+        <section
+          id="ai-intelligence"
+          className="py-16 bg-[#f7f8fa] overflow-hidden scroll-mt-28"
+        >
           <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-10">
             <div className="grid lg:grid-cols-2 gap-10 items-center">
               <div>
                 <Pill c="AI assistant concept" />
-                <h2 className="fd text-3xl md:text-4xl font-black text-[#0D1F2D] mt-4 mb-4 leading-tight">
+                <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-4 leading-tight">
                   See how an AI assistant could help with HR.
                 </h2>
                 <p className="text-gray-500 leading-relaxed">
@@ -4370,7 +4698,7 @@ export default function HomePage() {
               </div>
               <img
                 src="/assets/homepage/samayahr_ai_feature.png"
-                alt="SamayaHR AI assistant feature preview"
+                alt="SamayaHR Ai Assistant Feature Preview"
                 loading="lazy"
                 className="block w-full h-auto object-contain rounded-3xl border border-gray-200 shadow-xl"
               />
@@ -4380,7 +4708,7 @@ export default function HomePage() {
         <section className="py-10 bg-white overflow-hidden">
           <div className="mx-auto w-full max-w-[1600px] px-6 text-center">
             <Pill c="📱 In Your Pocket" />
-            <h2 className="fd text-2xl md:text-4xl font-black text-[#0D1F2D] mt-4 mb-3">
+            <h2 className="fd text-2xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-3">
               Your entire HR, in your pocket.
             </h2>
             <p className="text-gray-500 max-w-md mx-auto mb-14">
@@ -4389,7 +4717,7 @@ export default function HomePage() {
             <div className="mb-10">
               <img
                 src="/assets/homepage/samayahr_mobile_showcase_ai.png"
-                alt="SamayaHR mobile app showcase with attendance, HR insights and team directory"
+                alt="SamayaHR Mobile App Showcase With Attendance, HR Insights And Team Directory"
                 loading="lazy"
                 className="mx-auto block w-full max-w-[760px] max-h-[420px] h-auto object-contain"
               />
@@ -4412,11 +4740,11 @@ export default function HomePage() {
         >
           <div
             className="absolute top-10 left-10 w-30 h-30 rounded-full blur-3xl opacity-15 pointer-events-none"
-            style={{ background: "#FF6B35" }}
+            style={{ background: "#ff6b35" }}
           />
           <div
             className="absolute bottom-10 right-10 w-80 h-80 rounded-full blur-3xl opacity-10 pointer-events-none"
-            style={{ background: "#00C2A8" }}
+            style={{ background: "#00c2a8" }}
           />
           <div className="mx-auto max-w-3xl px-6 text-center relative">
             <h2 className="fd text-4xl md:text-5xl font-black text-white mb-4 leading-tight">

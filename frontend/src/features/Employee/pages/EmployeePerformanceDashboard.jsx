@@ -109,7 +109,7 @@ export default function EmployeePerformanceDashboard() {
       <style>{CSS}</style>
       <div style={{ textAlign:"center" }}>
         <div className="xp-spin" style={{ width:32, height:32, border:`2px solid ${C.lime}`, borderTopColor:"transparent", borderRadius:"50%", margin:"0 auto 12px" }} />
-        <p className="mono" style={{ fontSize:12, color:C.silver }}>fetching your data…</p>
+        <p className="mono" style={{ fontSize:12, color:C.silver }}>Fetching Your Data…</p>
       </div>
     </div>
   );
@@ -120,7 +120,7 @@ export default function EmployeePerformanceDashboard() {
       <style>{CSS}</style>
       <div className="xp-panel" style={{ maxWidth:400, width:"100%", padding:36, textAlign:"center" }}>
         <div style={{ fontSize:40, marginBottom:12 }}>⚡</div>
-        <p className="disp" style={{ fontSize:24, color:C.ink, marginBottom:8 }}>Something went wrong</p>
+        <p className="disp" style={{ fontSize:24, color:C.ink, marginBottom:8 }}>Something Went Wrong</p>
         <p style={{ fontSize:13, color:C.silver, marginBottom:20, lineHeight:1.6 }}>{err}</p>
         <button onClick={load} style={{ padding:"10px 28px", borderRadius:10, border:"none", background:C.lime, color:C.ink, fontSize:13, fontWeight:700, cursor:"pointer", display:"inline-flex", alignItems:"center", gap:6 }}>
           <RefreshCw size={13} /> Try Again
@@ -139,7 +139,7 @@ export default function EmployeePerformanceDashboard() {
         <p style={{ fontSize:13, color:C.silver, lineHeight:1.7, marginBottom:20 }}>
           Your manager hasn't published your performance evaluation yet.<br/>Check back soon.
         </p>
-        <button onClick={load} style={{ padding:"10px 24px", borderRadius:10, border:"1px solid #E4E9F0", background:"#fff", color:C.ink, fontSize:12, fontWeight:600, cursor:"pointer", display:"inline-flex", alignItems:"center", gap:6 }}>
+        <button onClick={load} style={{ padding:"10px 24px", borderRadius:10, border:"1px solid #e4e9f0", background:"#fff", color:C.ink, fontSize:12, fontWeight:600, cursor:"pointer", display:"inline-flex", alignItems:"center", gap:6 }}>
           <RefreshCw size={12} /> Refresh
         </button>
       </div>
@@ -171,7 +171,7 @@ export default function EmployeePerformanceDashboard() {
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <div className="mono" style={{ background:"#f8fafc", border:"1px solid #e4e9f0", borderRadius:10, padding:"8px 16px" }}>
-            <p style={{ fontSize:9, color:C.silver, marginBottom:2 }}>STAFF ID</p>
+            <p style={{ fontSize:9, color:C.silver, marginBottom:2 }}>Staff ID</p>
             <p style={{ fontSize:14, fontWeight:600, color:C.ink }}>{employeeId || "—"}</p>
           </div>
           <button onClick={load} title="Refresh"
@@ -206,7 +206,7 @@ export default function EmployeePerformanceDashboard() {
           {[
             { icon:"🎯", cap:"Composite Score",  big:`${currentScore ?? "—"}`,         sub:null,               accent:C.lime   },
             { icon:"✦",  cap:"Delivery Rate",    big:`${tasksCompleted}/${totalTasks}`, sub:`${taskRate}%`,     accent:C.sky    },
-            { icon:"📅", cap:"Presence Index",   big:`${attendance ?? 0}%`,             sub: (attendance ?? 0) >= 90 ? "On track" : null, accent:C.mint },
+            { icon:"📅", cap:"Presence Index",   big:`${attendance ?? 0}%`,             sub: (attendance ?? 0) >= 90 ? "On Track" : null, accent:C.mint },
             { icon:"⚡", cap:"Output Index",     big:`${productivity ?? 0}%`,           sub:null,               accent:C.violet },
           ].map(g => (
             <div key={g.cap} className="xp-panel" style={{ padding:"18px 20px", position:"relative", overflow:"hidden" }}>
@@ -226,7 +226,7 @@ export default function EmployeePerformanceDashboard() {
           <style>{`@media(max-width:840px){.xp-c2{grid-template-columns:1fr!important}}`}</style>
           <div className="xp-panel" style={{ padding:"22px 24px" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
-              <p style={{ fontSize:13, fontWeight:700, color:C.ink }}>Score Journey <span style={{ fontSize:11, color:C.silver, fontWeight:400 }}>last 6 months</span></p>
+              <p style={{ fontSize:13, fontWeight:700, color:C.ink }}>Score Journey <span style={{ fontSize:11, color:C.silver, fontWeight:400 }}>Last 6 Months</span></p>
               <span className="xp-chip" style={{ background:`${C.sky}15`, color:C.sky }}>↑ Trend</span>
             </div>
             <MiniTrend scores={monthlyScores.slice(-6)} />
@@ -297,22 +297,22 @@ export default function EmployeePerformanceDashboard() {
             ) : (
               <div style={{ textAlign:"center", padding:"28px 0" }}>
                 <span style={{ fontSize:32, display:"block", marginBottom:8 }}>📭</span>
-                <p style={{ fontSize:13, color:C.silver }}>No notes from your manager yet.</p>
+                <p style={{ fontSize:13, color:C.silver }}>No Notes From Your Manager Yet.</p>
               </div>
             )
           }
         </div>
 
         {/* VALIDATION STATUS */}
-        <div style={{ padding:"16px 20px", borderRadius:14, background: validated ? "#ECFEF5" : "#FFFAEC", border:`1px solid ${validated ? C.mint : C.peach}40`, display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:10 }}>
+        <div style={{ padding:"16px 20px", borderRadius:14, background: validated ? "#ecfef5" : "#fffaec", border:`1px solid ${validated ? C.mint : C.peach}40`, display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:10 }}>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:18 }}>{validated ? "✅" : "⏳"}</span>
             <div>
-              <p style={{ fontSize:12, fontWeight:700, color: validated ? "#0A6640" : "#7A4500" }}>
+              <p style={{ fontSize:12, fontWeight:700, color: validated ? "#0a6640" : "#7a4500" }}>
                 {validated ? "Scorecard Signed Off" : "Awaiting Manager Review"}
               </p>
               <p style={{ fontSize:11, color:C.silver }}>
-                {validated ? "Confirmed by your manager." : "Your evaluation is pending approval."}
+                {validated ? "Confirmed By Your Manager." : "Your Evaluation Is Pending Approval."}
               </p>
             </div>
           </div>
@@ -353,14 +353,14 @@ function Leaderboard({ data }) {
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }} className="xp-pod">
           <style>{`@media(max-width:600px){.xp-pod{grid-template-columns:1fr!important}}`}</style>
           {topPerformers.map((p, idx) => (
-            <div key={p.id || idx} className="xp-panel" style={{ padding:20, borderTop:`3px solid ${stripes[idx] || "#E4E9F0"}` }}>
+            <div key={p.id || idx} className="xp-panel" style={{ padding:20, borderTop:`3px solid ${stripes[idx] || "#e4e9f0"}` }}>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
                   <span style={{ fontSize:22 }}>{icons[idx] || "🏅"}</span>
                   <div>
                     <p className="disp" style={{ fontSize:22, color:C.ink }}>#{p.rank}</p>
                     <p style={{ fontSize:9, color:C.silver, fontWeight:600, textTransform:"uppercase" }}>
-                      {idx === 0 ? "Champion" : idx === 1 ? "Runner-up" : "3rd Place"}
+                      {idx === 0 ? "Champion" : idx === 1 ? "Runner-Up" : "3Rd Place"}
                     </p>
                   </div>
                 </div>
@@ -408,7 +408,7 @@ function Leaderboard({ data }) {
               ))}
             </div>
           </div>
-          <div style={{ marginTop:14, paddingTop:14, borderTop:"1px solid #E4E9F0", display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10 }}>
+          <div style={{ marginTop:14, paddingTop:14, borderTop:"1px solid #e4e9f0", display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10 }}>
             {[
               { l:"Tasks",    v:`${currentUser.tasksCompleted}/${currentUser.totalTasks}` },
               { l:"Presence", v:`${currentUser.attendance}%`    },
@@ -423,7 +423,7 @@ function Leaderboard({ data }) {
           </div>
           {currentUser.rank <= 3 && (
             <div style={{ marginTop:12, textAlign:"center" }}>
-              <span className="xp-chip" style={{ background:`${C.mint}20`, color:"#0A6640" }}>
+              <span className="xp-chip" style={{ background:`${C.mint}20`, color:"#0a6640" }}>
                 <TrendingUp size={10} /> You're in the top 3 — incredible work!
               </span>
             </div>
@@ -437,7 +437,7 @@ function Leaderboard({ data }) {
 /* ── MiniTrend chart ── */
 function MiniTrend({ scores }) {
   if (!scores || !scores.length) return (
-    <p style={{ fontSize:12, color:C.silver, textAlign:"center", padding:"20px 0" }}>No trend data yet.</p>
+    <p style={{ fontSize:12, color:C.silver, textAlign:"center", padding:"20px 0" }}>No Trend Data Yet.</p>
   );
   const H = 130, W = 360;
   const max = Math.max(...scores, 100);
@@ -458,7 +458,7 @@ function MiniTrend({ scores }) {
         <polyline fill="none" stroke={C.sky} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={pts} />
         {scores.map((v, i) => {
           const x = (i / (scores.length - 1)) * W, y = H - (v / max) * H;
-          return <circle key={i} cx={x} cy={y} r="4" fill={C.sky} stroke="#fff" strokeWidth="2" />;
+          return <circle key={i} cx={x} cy={y} r="4" fill={C.sky} stroke="#Fff" strokeWidth="2" />;
         })}
       </svg>
       <div style={{ display:"flex", justifyContent:"space-between", marginTop:8 }}>
@@ -481,7 +481,7 @@ function Spider({ metrics }) {
       })}
       {metrics.map((_, i) => { const o = toXY(i, 100); return <line key={i} x1={cx} y1={cy} x2={o.x} y2={o.y} stroke="#E4E9F0" strokeWidth="1" />; })}
       <polygon points={pts} fill={`${C.sky}25`} stroke={C.sky} strokeWidth="2" />
-      {metrics.map((m, i) => { const lp = toXY(i, 120); return <text key={i} x={lp.x} y={lp.y} textAnchor="middle" dominantBaseline="middle" style={{ fontSize:9, fill:C.silver, fontFamily:"Space Grotesk", fontWeight:600 }}>{m.label}</text>; })}
+      {metrics.map((m, i) => { const lp = toXY(i, 120); return <text key={i} x={lp.x} y={lp.y} textAnchor="middle" dominantBaseline="middle" style={{ fontSize:9, fill:C.silver, fontFamily:"space grotesk", fontWeight:600 }}>{m.label}</text>; })}
     </svg>
   );
 }
@@ -502,10 +502,10 @@ function RingChart({ segments }) {
       <svg viewBox="0 0 180 180" style={{ width:150, height:150, flexShrink:0 }}>
         {segments.map((seg, i) => {
           const a = ((seg.v || 0) / total) * 360, path = arc(ang, ang + a); ang += a;
-          return <path key={i} d={path} fill={seg.c} stroke="#fff" strokeWidth="2" />;
+          return <path key={i} d={path} fill={seg.c} stroke="#Fff" strokeWidth="2" />;
         })}
-        <text x={cx} y={cy - 8}  textAnchor="middle" style={{ fontSize:16, fontWeight:700, fill:C.ink, fontFamily:"Bebas Neue" }}>{Math.round(total / segments.length)}%</text>
-        <text x={cx} y={cy + 12} textAnchor="middle" style={{ fontSize:9,  fill:C.silver, fontFamily:"Space Grotesk", fontWeight:600 }}>AVG</text>
+        <text x={cx} y={cy - 8}  textAnchor="middle" style={{ fontSize:16, fontWeight:700, fill:C.ink, fontFamily:"bebas neue" }}>{Math.round(total / segments.length)}%</text>
+        <text x={cx} y={cy + 12} textAnchor="middle" style={{ fontSize:9,  fill:C.silver, fontFamily:"space grotesk", fontWeight:600 }}>Avg</text>
       </svg>
       <div style={{ display:"flex", flexDirection:"column", gap:10, flex:1 }}>
         {segments.map((seg, i) => (

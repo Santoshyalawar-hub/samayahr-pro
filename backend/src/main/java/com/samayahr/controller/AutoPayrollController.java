@@ -63,7 +63,7 @@ public class AutoPayrollController {
                             tenantCode, generatePdf);
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Payroll generated for employee", result));
+                    "Payroll Generated For Employee", result));
 
         } catch (Exception e) {
             return ResponseEntity.badRequest()
@@ -156,7 +156,7 @@ public class AutoPayrollController {
                     .filter(r -> "SUCCESS".equals(r.get("status"))).count();
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Department payroll complete — " + success
+                    "Department Payroll Complete — " + success
                     + " employees processed for " + department, results));
 
         } catch (Exception e) {
@@ -199,7 +199,7 @@ public class AutoPayrollController {
             );
 
             return ResponseEntity.ok(ApiResponse.success(
-                    "Payslip regenerated successfully", response));
+                    "Payslip Regenerated Successfully", response));
 
         } catch (Exception e) {
             return ResponseEntity.badRequest()

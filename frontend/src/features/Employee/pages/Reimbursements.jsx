@@ -183,26 +183,26 @@ export default function Reimbursements() {
         <div style={{position:"absolute",top:-50,right:60,width:180,height:180,borderRadius:"50%",background:"rgba(255,107,53,.07)",pointerEvents:"none"}}/>
         <div style={{position:"absolute",bottom:-30,right:260,width:100,height:100,borderRadius:"50%",background:"rgba(0,194,168,.07)",pointerEvents:"none"}}/>
         <div style={{position:"relative"}}>
-          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:4}}>SamayaHR · Finance</p>
+          <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".12em",marginBottom:4}}>Finance</p>
           <h1 className="fd" style={{fontSize:23,fontWeight:900,color:"#fff",margin:0}}>Reimbursements</h1>
-          <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:4}}>Submit a new expense claim for review and approval.</p>
+          <p style={{fontSize:13,color:"rgba(255,255,255,.5)",marginTop:4}}>Submit A New Expense Claim For Review And Approval.</p>
         </div>
       </div>
 
       <div style={{padding:"22px 26px"}}>
         {submitStatus==="success"&&(
-          <div className="rb-in" style={{marginBottom:18,padding:"14px 18px",borderRadius:12,background:"rgba(0,194,168,.08)",border:`1.5px solid rgba(0,194,168,.25)`,display:"flex",alignItems:"center",gap:10}}>
+          <div className="rb-in" style={{marginBottom:18,padding:"14px 18px",borderRadius:12,background:"Rgba(0,194,168,.08)",border:`1.5px solid rgba(0,194,168,.25)`,display:"flex",alignItems:"center",gap:10}}>
             <span style={{fontSize:18}}>✅</span>
             <div>
-              <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy}}>Request submitted!</p>
-              <p style={{fontSize:12,color:"#475569"}}>Your reimbursement claim has been sent for review.</p>
+              <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy}}>Request Submitted!</p>
+              <p style={{fontSize:12,color:"#475569"}}>Your Reimbursement Claim Has Been Sent For Review.</p>
             </div>
           </div>
         )}
         {submitStatus==="error"&&(
-          <div className="rb-in" style={{marginBottom:18,padding:"14px 18px",borderRadius:12,background:"#FEF2F2",border:"1.5px solid #FECACA",display:"flex",alignItems:"center",gap:10}}>
+          <div className="rb-in" style={{marginBottom:18,padding:"14px 18px",borderRadius:12,background:"#fef2f2",border:"1.5px solid #fecaca",display:"flex",alignItems:"center",gap:10}}>
             <span style={{fontSize:18}}>⚠️</span>
-            <p style={{fontSize:13,color:"#991B1B"}}>Something went wrong. Please try again.</p>
+            <p style={{fontSize:13,color:"#991b1b"}}>Something Went Wrong. Please Try Again.</p>
           </div>
         )}
 
@@ -213,25 +213,25 @@ export default function Reimbursements() {
             <div className="rb-sec">
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(255,107,53,.1)"}}>👤</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral}}>1 &nbsp;·&nbsp; Staff Details</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral}}>1 &Nbsp;·&Nbsp; Staff Details</p>
               </div>
               <div className="rb-grid-2">
                 <Field label="Employee Name" required error={errors.employeeName}>
-                  <input name="employeeName" value={formData.employeeName} onChange={handleChange} placeholder="Enter full name" className={`rb-input${errors.employeeName?" err":""}`}/>
+                  <input name="employeeName" value={formData.employeeName} onChange={handleChange} placeholder="Enter Full Name" className={`rb-input${errors.employeeName?" err":""}`}/>
                 </Field>
                 <Field label="Employee ID" required error={errors.employeeId}>
-                  <input name="employeeId" value={formData.employeeId} onChange={handleChange} placeholder="EMP001" className={`rb-input${errors.employeeId?" err":""}`}/>
+                  <input name="employeeId" value={formData.employeeId} onChange={handleChange} placeholder="Emp001" className={`rb-input${errors.employeeId?" err":""}`}/>
                 </Field>
                 <Field label="Department" required error={errors.department}>
                   <select name="department" value={formData.department} onChange={handleChange} className={`rb-input${errors.department?" err":""}`}>
-                    <option value="">Select department</option>
+                    <option value="">Select Department</option>
                     {DEPARTMENTS.map(d=><option key={d}>{d}</option>)}
                   </select>
                 </Field>
                 <Field label="Designation" required error={errors.designation}>
-                  <input name="designation" value={formData.designation} onChange={handleChange} placeholder="e.g. Software Engineer" className={`rb-input${errors.designation?" err":""}`}/>
+                  <input name="designation" value={formData.designation} onChange={handleChange} placeholder="E.G. Software Engineer" className={`rb-input${errors.designation?" err":""}`}/>
                 </Field>
-                <Field label="Date of Request" required error={errors.requestDate}>
+                <Field label="Date Of Request" required error={errors.requestDate}>
                   <input type="date" name="requestDate" value={formData.requestDate} onChange={handleChange} className={`rb-input${errors.requestDate?" err":""}`}/>
                 </Field>
               </div>
@@ -241,12 +241,12 @@ export default function Reimbursements() {
             <div className="rb-sec">
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(99,102,241,.1)"}}>🏷️</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#6366F1"}}>2 &nbsp;·&nbsp; Expense Category <span style={{color:T.coral}}>*</span></p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#6366f1"}}>2 &Nbsp;·&Nbsp; Expense Category <span style={{color:T.coral}}>*</span></p>
               </div>
               <div className="rb-grid-3">
                 {REIMB_TYPES.map(type=>(
                   <label key={type} className={`rb-radio${formData.reimbursementType===type?" selected":""}`}>
-                    <input type="radio" name="reimbursementType" value={type} checked={formData.reimbursementType===type} onChange={handleChange} style={{accentColor:T.coral,width:14,height:14,flexShrink:0}}/>
+                    <input type="radio" name="Reimbursementtype" value={type} checked={formData.reimbursementType===type} onChange={handleChange} style={{accentColor:T.coral,width:14,height:14,flexShrink:0}}/>
                     {type}
                   </label>
                 ))}
@@ -258,24 +258,24 @@ export default function Reimbursements() {
             <div className="rb-sec">
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(0,194,168,.1)"}}>🧾</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal}}>3 &nbsp;·&nbsp; Expense Details</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal}}>3 &Nbsp;·&Nbsp; Expense Details</p>
               </div>
               <div className="rb-grid-2">
                 <div className="rb-grid-2-full">
                   <Field label="Expense Title" required error={errors.expenseTitle}>
-                    <input name="expenseTitle" value={formData.expenseTitle} onChange={handleChange} placeholder="e.g. Client meeting lunch, Taxi to client site" className={`rb-input${errors.expenseTitle?" err":""}`}/>
+                    <input name="expenseTitle" value={formData.expenseTitle} onChange={handleChange} placeholder="E.G. Client Meeting Lunch, Taxi To Client Site" className={`rb-input${errors.expenseTitle?" err":""}`}/>
                   </Field>
                 </div>
                 <div className="rb-grid-2-full">
-                  <Field label="Why did you spend this? (brief explanation)" required error={errors.expenseDescription}>
-                    <textarea rows={3} name="expenseDescription" value={formData.expenseDescription} onChange={handleChange} placeholder="Explain the purpose of this expense…" className={`rb-input${errors.expenseDescription?" err":""}`} style={{resize:"none"}}/>
+                  <Field label="Why Did You Spend This? (Brief Explanation)" required error={errors.expenseDescription}>
+                    <textarea rows={3} name="expenseDescription" value={formData.expenseDescription} onChange={handleChange} placeholder="Explain The Purpose Of This Expense…" className={`rb-input${errors.expenseDescription?" err":""}`} style={{resize:"none"}}/>
                   </Field>
                 </div>
                 <Field label="Expense Date" required error={errors.expenseDate}>
                   <input type="date" name="expenseDate" value={formData.expenseDate} onChange={handleChange} className={`rb-input${errors.expenseDate?" err":""}`}/>
                 </Field>
                 <Field label="Amount (₹)" required error={errors.expenseAmount}>
-                  <input type="number" name="expenseAmount" value={formData.expenseAmount} onChange={handleChange} placeholder="Enter amount" min="0" className={`rb-input${errors.expenseAmount?" err":""}`}/>
+                  <input type="number" name="expenseAmount" value={formData.expenseAmount} onChange={handleChange} placeholder="Enter Amount" min="0" className={`rb-input${errors.expenseAmount?" err":""}`}/>
                 </Field>
               </div>
             </div>
@@ -284,14 +284,14 @@ export default function Reimbursements() {
             <div className="rb-sec">
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(217,119,6,.1)"}}>📎</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#D97706"}}>4 &nbsp;·&nbsp; Supporting Documents</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#d97706"}}>4 &Nbsp;·&Nbsp; Supporting Documents</p>
               </div>
               <div className="rb-grid-2">
-                <Field label="Primary bill / receipt (PDF, JPG, PNG)" required error={errors.receipt}>
+                <Field label="Primary Bill / Receipt (PDF, JPG, PNG)" required error={errors.receipt}>
                   <input type="file" name="receipt" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} className="rb-file"/>
                   {files.receipt&&<p style={{fontSize:11,color:T.teal,marginTop:4}}>📄 {files.receipt.name}</p>}
                 </Field>
-                <Field label="Additional proof (tickets, invoices — optional)">
+                <Field label="Additional Proof (Tickets, Invoices — Optional)">
                   <input type="file" name="additionalProof" multiple onChange={handleFileChange} className="rb-file"/>
                   {files.additionalProof?.length>0&&(
                     <p style={{fontSize:11,color:T.teal,marginTop:4}}>📄 {files.additionalProof.length} file{files.additionalProof.length!==1?"s":""} selected</p>
@@ -304,18 +304,18 @@ export default function Reimbursements() {
             <div className="rb-sec">
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(124,58,237,.1)"}}>💳</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#7C3AED"}}>5 &nbsp;·&nbsp; Reimbursement Method</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#7c3aed"}}>5 &Nbsp;·&Nbsp; Reimbursement Method</p>
               </div>
               <div className="rb-grid-2" style={{marginBottom:14}}>
                 {PAYMENT_MODES.map(mode=>(
                   <label key={mode} className={`rb-radio${formData.paymentMode===mode?" selected":""}`}>
-                    <input type="radio" name="paymentMode" value={mode} checked={formData.paymentMode===mode} onChange={handleChange} style={{accentColor:T.coral,width:14,height:14,flexShrink:0}}/>
+                    <input type="radio" name="Paymentmode" value={mode} checked={formData.paymentMode===mode} onChange={handleChange} style={{accentColor:T.coral,width:14,height:14,flexShrink:0}}/>
                     {mode}
                   </label>
                 ))}
               </div>
               {errors.paymentMode&&<p className="rb-err">{errors.paymentMode}</p>}
-              <Field label="Bank details (if requested by company)">
+              <Field label="Bank Details (If Requested By Company)">
                 <textarea rows={2} name="bankDetails" value={formData.bankDetails} onChange={handleChange} placeholder="Account Holder Name, Bank Name, Account Number, IFSC Code" className="rb-input" style={{resize:"none"}}/>
               </Field>
             </div>
@@ -324,7 +324,7 @@ export default function Reimbursements() {
             <div className="rb-sec">
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(255,107,53,.1)"}}>📝</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral}}>6 &nbsp;·&nbsp; Claim Justification <span style={{fontFamily:"DM Sans",fontWeight:400,fontSize:11,color:"#94a3b8"}}>(1–2 lines)</span></p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral}}>6 &Nbsp;·&Nbsp; Claim Justification <span style={{fontFamily:"DM Sans",fontWeight:400,fontSize:11,color:"#94a3b8"}}>(1–2 Lines)</span></p>
               </div>
               <Field label="" required error={errors.claimReason}>
                 <textarea rows={2} name="claimReason" value={formData.claimReason} onChange={handleChange}
@@ -338,22 +338,22 @@ export default function Reimbursements() {
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(100,116,139,.1)"}}>📌</div>
                 <div>
-                  <p className="fd" style={{fontSize:13,fontWeight:800,color:"#64748b"}}>7 &nbsp;·&nbsp; Additional Information</p>
-                  <p style={{fontSize:11,color:"#94a3b8",marginTop:2}}>Optional — some companies require these details.</p>
+                  <p className="fd" style={{fontSize:13,fontWeight:800,color:"#64748b"}}>7 &Nbsp;·&Nbsp; Additional Information</p>
+                  <p style={{fontSize:11,color:"#94a3b8",marginTop:2}}>Optional — Some Companies Require These Details.</p>
                 </div>
               </div>
               <div className="rb-grid-2">
                 <Field label="Project / Client Name">
-                  <input name="projectName" value={formData.projectName} onChange={handleChange} placeholder="e.g. Project Apollo / ABC Corp" className="rb-input"/>
+                  <input name="projectName" value={formData.projectName} onChange={handleChange} placeholder="E.G. Project Apollo / Abc Corp" className="rb-input"/>
                 </Field>
                 <Field label="Reporting Manager">
-                  <input name="managerName" value={formData.managerName} onChange={handleChange} placeholder="Enter manager name" className="rb-input"/>
+                  <input name="managerName" value={formData.managerName} onChange={handleChange} placeholder="Enter Manager Name" className="rb-input"/>
                 </Field>
-                <Field label="Travel Distance (km)">
-                  <input type="number" name="travelDistance" value={formData.travelDistance} onChange={handleChange} placeholder="If applicable" min="0" className="rb-input"/>
+                <Field label="Travel Distance (Km)">
+                  <input type="number" name="travelDistance" value={formData.travelDistance} onChange={handleChange} placeholder="If Applicable" min="0" className="rb-input"/>
                 </Field>
-                <Field label="GST Number on Invoice">
-                  <input name="gstNumber" value={formData.gstNumber} onChange={handleChange} placeholder="If available" className="rb-input"/>
+                <Field label="GST Number On Invoice">
+                  <input name="gstNumber" value={formData.gstNumber} onChange={handleChange} placeholder="If Available" className="rb-input"/>
                 </Field>
               </div>
             </div>
@@ -362,9 +362,9 @@ export default function Reimbursements() {
             <div className="rb-sec" style={{borderBottom:"none"}}>
               <div className="rb-sec-head">
                 <div className="rb-sec-ico" style={{background:"rgba(0,194,168,.1)"}}>✅</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal}}>8 &nbsp;·&nbsp; Declaration <span style={{color:T.coral}}>*</span></p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal}}>8 &Nbsp;·&Nbsp; Declaration <span style={{color:T.coral}}>*</span></p>
               </div>
-              <label style={{display:"flex",alignItems:"flex-start",gap:10,cursor:"pointer",padding:"12px 14px",borderRadius:12,background:formData.declaration?"rgba(0,194,168,.05)":"#F8FAFF",border:`1.5px solid ${formData.declaration?"rgba(0,194,168,.3)":T.border}`,transition:"all .15s"}}>
+              <label style={{display:"flex",alignItems:"flex-start",gap:10,cursor:"pointer",padding:"12px 14px",borderRadius:12,background:formData.declaration?"rgba(0,194,168,.05)":"#f8faff",border:`1.5px solid ${formData.declaration?"rgba(0,194,168,.3)":T.border}`,transition:"all .15s"}}>
                 <input type="checkbox" name="declaration" checked={formData.declaration} onChange={handleChange} style={{accentColor:T.teal,width:16,height:16,marginTop:1,flexShrink:0}}/>
                 <span style={{fontSize:13,color:"#374151",lineHeight:1.65}}>
                   I confirm that the submitted expenses are genuine and work-related. I understand that false claims may lead to disciplinary action.

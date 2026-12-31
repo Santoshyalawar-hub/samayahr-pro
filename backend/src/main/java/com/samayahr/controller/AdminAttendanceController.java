@@ -105,7 +105,7 @@ public class AdminAttendanceController {
             String tc = resolveTenantCode(tenantHeader, tenantParam);
             Long   ci = resolveCompanyId(companyHeader, companyParam);
             validateCalendarScope(authentication, tc, ci);
-            return ResponseEntity.ok(ApiResponse.success("Live attendance fetched",
+            return ResponseEntity.ok(ApiResponse.success("Live Attendance Fetched",
                     adminAttendanceService.getLiveAttendance(tc, ci)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -122,7 +122,7 @@ public class AdminAttendanceController {
         String tc = resolveTenantCode(tenantHeader, tenantParam);
         Long   ci = resolveCompanyId(companyHeader, companyParam);
         validateCalendarScope(authentication, tc, ci);
-        return ResponseEntity.ok(ApiResponse.success("Live attendance fetched",
+        return ResponseEntity.ok(ApiResponse.success("Live Attendance Fetched",
                 adminAttendanceService.getLiveAttendance(tc, ci)));
     }
 
@@ -137,7 +137,7 @@ public class AdminAttendanceController {
             String tc = resolveTenantCode(tenantHeader, tenantParam);
             Long   ci = resolveCompanyId(companyHeader, companyParam);
             validateCalendarScope(authentication, tc, ci);
-            return ResponseEntity.ok(ApiResponse.success("Dashboard stats fetched",
+            return ResponseEntity.ok(ApiResponse.success("Dashboard Stats Fetched",
                     adminAttendanceService.getDashboardStats(tc, ci)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -168,7 +168,7 @@ public class AdminAttendanceController {
             validateCalendarScope(authentication, tc, ci);
             List<Map<String, Object>> data =
                     attendanceService.getMonthlyAttendanceForAllEmployees(year, month, tc, ci);
-            return ResponseEntity.ok(ApiResponse.success("Monthly attendance fetched", data));
+            return ResponseEntity.ok(ApiResponse.success("Monthly Attendance Fetched", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -193,7 +193,7 @@ public class AdminAttendanceController {
             validateCalendarScope(authentication, tc, ci);
             Map<String, Object> data =
                     attendanceService.getMonthlyAttendanceByDepartment(year, month, tc, ci);
-            return ResponseEntity.ok(ApiResponse.success("Monthly attendance by dept fetched", data));
+            return ResponseEntity.ok(ApiResponse.success("Monthly Attendance By Dept Fetched", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -216,7 +216,7 @@ public class AdminAttendanceController {
             validateEmployeeCalendarScope(authentication, tc, employeeId);
             Map<String, Object> data =
                     attendanceService.getMonthlyAttendanceForEmployee(employeeId, year, month, tc);
-            return ResponseEntity.ok(ApiResponse.success("Employee monthly attendance fetched", data));
+            return ResponseEntity.ok(ApiResponse.success("Employee Monthly Attendance Fetched", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -239,7 +239,7 @@ public class AdminAttendanceController {
             validateEmployeeCalendarScope(authentication, tc, employeeId);
             Map<String, Object> data =
                     attendanceService.getPayrollAttendanceForEmployee(employeeId, year, month, tc);
-            return ResponseEntity.ok(ApiResponse.success("Payroll attendance fetched", data));
+            return ResponseEntity.ok(ApiResponse.success("Payroll Attendance Fetched", data));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -258,7 +258,7 @@ public class AdminAttendanceController {
         try {
             String tc = resolveTenantCode(tenantHeader, tenantParam);
             Long   ci = resolveCompanyId(companyHeader, companyParam);
-            return ResponseEntity.ok(ApiResponse.success("Timesheets fetched",
+            return ResponseEntity.ok(ApiResponse.success("Timesheets Fetched",
                     adminAttendanceService.getTimesheets(tc, ci)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -268,7 +268,7 @@ public class AdminAttendanceController {
     @GetMapping
     public ResponseEntity<ApiResponse<?>> getAllTimesheets() {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Timesheets fetched",
+            return ResponseEntity.ok(ApiResponse.success("Timesheets Fetched",
                     adminAttendanceService.getAllTimesheets()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -278,7 +278,7 @@ public class AdminAttendanceController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> getTimesheetById(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Timesheet fetched",
+            return ResponseEntity.ok(ApiResponse.success("Timesheet Fetched",
                     adminAttendanceService.getTimesheetById(id)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -290,7 +290,7 @@ public class AdminAttendanceController {
             @PathVariable Long id,
             @RequestBody Map<String, String> updates) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Timesheet updated",
+            return ResponseEntity.ok(ApiResponse.success("Timesheet Updated",
                     adminAttendanceService.updateTimesheet(id, updates.get("task"), updates.get("remarks"))));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -301,7 +301,7 @@ public class AdminAttendanceController {
     public ResponseEntity<ApiResponse<?>> deleteTimesheet(@PathVariable Long id) {
         try {
             adminAttendanceService.deleteTimesheet(id);
-            return ResponseEntity.ok(ApiResponse.success("Timesheet deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Timesheet Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -310,7 +310,7 @@ public class AdminAttendanceController {
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<ApiResponse<?>> getTimesheetsByEmployee(@PathVariable Long employeeId) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Employee timesheets fetched",
+            return ResponseEntity.ok(ApiResponse.success("Employee Timesheets Fetched",
                     adminAttendanceService.getTimesheetsByEmployee(employeeId)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -328,7 +328,7 @@ public class AdminAttendanceController {
         try {
             adminAttendanceService.applyLeave(id, request.getStartDate(),
                     request.getEndDate(), request.getLeaveType(), request.getReason());
-            return ResponseEntity.ok(ApiResponse.success("Leave applied", null));
+            return ResponseEntity.ok(ApiResponse.success("Leave Applied", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -339,7 +339,7 @@ public class AdminAttendanceController {
         try {
             adminAttendanceService.applyLeaveAll(request.getStartDate(),
                     request.getEndDate(), request.getLeaveType(), request.getReason());
-            return ResponseEntity.ok(ApiResponse.success("Leave applied for all", null));
+            return ResponseEntity.ok(ApiResponse.success("Leave Applied For All", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -352,7 +352,7 @@ public class AdminAttendanceController {
     @GetMapping("/pending-requests")
     public ResponseEntity<ApiResponse<?>> getPendingRequests() {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Pending requests fetched",
+            return ResponseEntity.ok(ApiResponse.success("Pending Requests Fetched",
                     adminAttendanceService.getPendingRequests()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -365,7 +365,7 @@ public class AdminAttendanceController {
             @RequestBody Map<String, String> body) {
         try {
             adminAttendanceService.approveRequest(id, body.get("type"));
-            return ResponseEntity.ok(ApiResponse.success("Request approved", null));
+            return ResponseEntity.ok(ApiResponse.success("Request Approved", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -377,7 +377,7 @@ public class AdminAttendanceController {
             @RequestBody Map<String, String> body) {
         try {
             adminAttendanceService.rejectRequest(id, body.get("type"), body.get("reason"));
-            return ResponseEntity.ok(ApiResponse.success("Request rejected", null));
+            return ResponseEntity.ok(ApiResponse.success("Request Rejected", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -393,7 +393,7 @@ public class AdminAttendanceController {
             @RequestBody ManualAttendanceRequest request) {
         try {
             adminAttendanceService.applyManualAttendance(employeeId, request);
-            return ResponseEntity.ok(ApiResponse.success("Manual attendance applied", null));
+            return ResponseEntity.ok(ApiResponse.success("Manual Attendance Applied", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -405,7 +405,7 @@ public class AdminAttendanceController {
             @RequestBody ManualAttendanceRequest request) {
         try {
             adminAttendanceService.updateManualAttendance(employeeId, request);
-            return ResponseEntity.ok(ApiResponse.success("Attendance updated", null));
+            return ResponseEntity.ok(ApiResponse.success("Attendance Updated", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -423,9 +423,9 @@ public class AdminAttendanceController {
             } else if ("punch_out".equals(request.getAction())) {
                 adminAttendanceService.forcePunchOut(request.getEmployeeId(), request.getTimestamp());
             } else {
-                return ResponseEntity.badRequest().body(ApiResponse.error("Invalid action"));
+                return ResponseEntity.badRequest().body(ApiResponse.error("Invalid Action"));
             }
-            return ResponseEntity.ok(ApiResponse.success("Force punch successful", null));
+            return ResponseEntity.ok(ApiResponse.success("Force Punch Successful", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -443,7 +443,7 @@ public class AdminAttendanceController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Records fetched",
+            return ResponseEntity.ok(ApiResponse.success("Records Fetched",
                     adminAttendanceService.getRecords(userId, date, status, startDate, endDate)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -456,7 +456,7 @@ public class AdminAttendanceController {
             @RequestParam Integer year,
             @RequestParam Integer month) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Calendar data fetched",
+            return ResponseEntity.ok(ApiResponse.success("Calendar Data Fetched",
                     adminAttendanceService.getCalendar(userId, year, month)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -466,7 +466,7 @@ public class AdminAttendanceController {
     @GetMapping("/analytics")
     public ResponseEntity<ApiResponse<?>> getAttendanceAnalytics() {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Analytics fetched",
+            return ResponseEntity.ok(ApiResponse.success("Analytics Fetched",
                     adminAttendanceService.getAttendanceAnalytics()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -476,7 +476,7 @@ public class AdminAttendanceController {
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<?>> getUsers() {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Users fetched",
+            return ResponseEntity.ok(ApiResponse.success("Users Fetched",
                     adminAttendanceService.getUsers()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -491,7 +491,7 @@ public class AdminAttendanceController {
     public ResponseEntity<ApiResponse<String>> applyBulkAction(@RequestBody BulkActionRequest request) {
         try {
             adminAttendanceService.applyBulkActionForUser(request);
-            return ResponseEntity.ok(ApiResponse.success("Bulk action applied", null));
+            return ResponseEntity.ok(ApiResponse.success("Bulk Action Applied", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -506,7 +506,7 @@ public class AdminAttendanceController {
             @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Integer year) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Reports fetched",
+            return ResponseEntity.ok(ApiResponse.success("Reports Fetched",
                     adminAttendanceService.getReports(month, year)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -520,7 +520,7 @@ public class AdminAttendanceController {
     @GetMapping("/admins")
     public ResponseEntity<ApiResponse<?>> getAllAdmins() {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Admins fetched",
+            return ResponseEntity.ok(ApiResponse.success("Admins Fetched",
                     adminAttendanceService.getAllAdmins()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -530,7 +530,7 @@ public class AdminAttendanceController {
     @GetMapping("/admins/{id}")
     public ResponseEntity<ApiResponse<?>> getAdminById(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(ApiResponse.success("Admin fetched",
+            return ResponseEntity.ok(ApiResponse.success("Admin Fetched",
                     adminAttendanceService.getAdminById(id)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -549,7 +549,7 @@ public class AdminAttendanceController {
                     (String) updateData.get("department"),
                     (String) updateData.get("position"),
                     (Boolean) updateData.get("isAdmin"));
-            return ResponseEntity.ok(ApiResponse.success("Admin updated", null));
+            return ResponseEntity.ok(ApiResponse.success("Admin Updated", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -559,7 +559,7 @@ public class AdminAttendanceController {
     public ResponseEntity<ApiResponse<String>> deleteAdmin(@PathVariable Long id) {
         try {
             adminAttendanceService.deleteAdmin(id);
-            return ResponseEntity.ok(ApiResponse.success("Admin deleted", null));
+            return ResponseEntity.ok(ApiResponse.success("Admin Deleted", null));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
@@ -576,7 +576,7 @@ public class AdminAttendanceController {
             @RequestHeader(value = "X-Tenant-Code", required = false) String tenantCode) {
         try {
             List<Map<String, Object>> weekly = adminAttendanceService.getWeeklyAttendance(from, to, tenantCode);
-            return ResponseEntity.ok(ApiResponse.success("Weekly attendance fetched", weekly));
+            return ResponseEntity.ok(ApiResponse.success("Weekly Attendance Fetched", weekly));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }

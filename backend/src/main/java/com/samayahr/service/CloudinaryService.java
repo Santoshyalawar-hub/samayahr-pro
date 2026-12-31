@@ -59,14 +59,59 @@ public class CloudinaryService {
         options.put("unique_filename", true);
         options.put("overwrite", false);
         if ("image".equals(resourceType)) {
-            options.put("transformation", Map.of(
-                    "width", 1600, "height", 1600, "crop", "limit", "quality", "auto"));
+            // Cloudinary's upload API expects its transformation DSL here.
+            // Passing a Java Map is stringified as {width=1600, ...} by the SDK,
+            // which Cloudinary rejects as an invalid transformation component.
+            options.put("transformation", "c_limit,w_1600,h_1600,q_auto");
         }
         return (Map<String, Object>) cloudinary.uploader().upload(file.getBytes(), options);
     }
 
     public Cloudinary getCloudinary() {
         return this.cloudinary;
+    }
+
+    /** Build a signed Cloudinary delivery URL from server-owned file metadata. */
+    public String signedDeliveryUrl(String publicId, String resourceType, String accessType, String format) {
+        if (!configured) throw new IllegalStateException("Cloudinary storage is not configured.");
+        if (publicId == null || publicId.isBlank()) throw new IllegalArgumentException("Cloudinary public ID is required.");
+        if (!"image".equals(resourceType) && !"raw".equals(resourceType))
+            throw new IllegalArgumentException("Unsupported Cloudinary resource type.");
+        if (!"upload".equals(accessType) && !"authenticated".equals(accessType))
+            throw new IllegalArgumentException("Unsupported Cloudinary access type.");
+        com.cloudinary.Url url = cloudinary.url().resourceType(resourceType).type(accessType)
+                .publicId(publicId).secure(true).signed(true);
+        if ("image".equals(resourceType) && format != null && !format.isBlank()) url.format(format);
+        return url.generate();
+    }
+
+    public byte[] downloadDeliveryUrl(String deliveryUrl, long maximumBytes) throws IOException {
+        if (deliveryUrl == null || !deliveryUrl.startsWith("https://res.cloudinary.com/"))
+            throw new IllegalArgumentException("Invalid Cloudinary delivery URL.");
+        java.net.HttpURLConnection connection = (java.net.HttpURLConnection) new java.net.URL(deliveryUrl).openConnection();
+        connection.setConnectTimeout(10_000);
+        connection.setReadTimeout(30_000);
+        connection.setInstanceFollowRedirects(true);
+        try {
+            int status = connection.getResponseCode();
+            if (status < 200 || status >= 300) throw new IOException("Cloudinary returned HTTP " + status);
+            long length = connection.getContentLengthLong();
+            if (length > maximumBytes) throw new IOException("Cloudinary file exceeds the permitted size.");
+            try (java.io.InputStream input = connection.getInputStream(); java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                long total = 0;
+                while ((read = input.read(buffer)) != -1) {
+                    total += read;
+                    if (total > maximumBytes) throw new IOException("Cloudinary file exceeds the permitted size.");
+                    output.write(buffer, 0, read);
+                }
+                if (total == 0) throw new IOException("Cloudinary returned an empty file.");
+                return output.toByteArray();
+            }
+        } finally {
+            connection.disconnect();
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -111,19 +156,13 @@ public class CloudinaryService {
                                             String folder) throws IOException {
         String fullFolder = String.format("hrms/%s/%s", tenantCode, folder);
 
-        Map<String, Object> transformation = new HashMap<>();
-        transformation.put("width",   1200);
-        transformation.put("height",  1200);
-        transformation.put("crop",    "limit");
-        transformation.put("quality", "auto");
-
         Map<String, Object> options = new HashMap<>();
         options.put("folder",          fullFolder);
         options.put("resource_type",   "image");
         options.put("use_filename",    true);
         options.put("unique_filename", true);
         options.put("overwrite",       false);
-        options.put("transformation",  transformation);
+        options.put("transformation",  "c_limit,w_1200,h_1200,q_auto");
 
         return (Map<String, Object>) cloudinary.uploader()
                 .upload(file.getBytes(), options);
@@ -162,6 +201,7 @@ public class CloudinaryService {
         options.put("use_filename",    true);
         options.put("unique_filename", true);
         options.put("overwrite",       false);
+        options.put("type", "authenticated");
 
         return (Map<String, Object>) cloudinary.uploader().upload(bytes, options);
     }
@@ -243,6 +283,16 @@ public class CloudinaryService {
     public Map<String, Object> deleteImage(String publicId) throws IOException {
         Map<String, Object> options = new HashMap<>();
         options.put("resource_type", "image");
+        return (Map<String, Object>) cloudinary.uploader().destroy(publicId, options);
+    }
+
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> deleteAuthenticated(String publicId, String resourceType) throws IOException {
+        if (!"image".equals(resourceType) && !"raw".equals(resourceType))
+            throw new IllegalArgumentException("Unsupported Cloudinary resource type.");
+        Map<String, Object> options = new HashMap<>();
+        options.put("resource_type", resourceType);
+        options.put("type", "authenticated");
         return (Map<String, Object>) cloudinary.uploader().destroy(publicId, options);
     }
 }

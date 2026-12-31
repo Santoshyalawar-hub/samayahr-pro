@@ -1,4 +1,4 @@
-﻿
+
 import React, { useEffect, useMemo, useState } from 'react';
 import api from "@/lib/apiClient";
 import { Badge, Button, PageHeader, StatCard } from "@/components/ui/DesignSystem";
@@ -202,7 +202,7 @@ export default function SupportCenter() {
         const updated = updatedRes.data;
         if (updated.data) setSelectedTicket({ ...updated.data, ticketId: updated.data.ticketId||`TKT-${updated.data.id}`, status:(updated.data.status||'').toLowerCase().replace('_','-'), comments:parseComments(updated.data.comments) });
       }
-    } catch (err) { alert('Failed to update ticket: ' + err.message); }
+    } catch (err) { alert('Failed To Update Ticket: ' + err.message); }
   };
 
   const sendReply = async () => {
@@ -214,7 +214,7 @@ export default function SupportCenter() {
       const updated = updatedRes.data;
       if (updated.data) setSelectedTicket({ ...updated.data, ticketId: updated.data.ticketId||`TKT-${updated.data.id}`, status:(updated.data.status||'').toLowerCase().replace('_','-'), comments:parseComments(updated.data.comments) });
       setReply('');
-    } catch (err) { alert('Failed to add comment: ' + err.message); }
+    } catch (err) { alert('Failed To Add Comment: ' + err.message); }
   };
 
   const sm = STATUS_META;
@@ -224,7 +224,7 @@ export default function SupportCenter() {
       <style>{CSS}</style>
 
       {/* ── HERO ── */}
-      <PageHeader title="Support Center" description="Manage employee tickets and resolve issues faster" meta={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Badge>+1 (91) 123-4567</Badge><Badge>support@samayahr.com</Badge></div>} actions={<Button variant="secondary" onClick={fetchTickets} disabled={loading}><Ic d={I.refresh} size={14}/> Refresh</Button>} />
+      <PageHeader title="Support Center" description="Manage employee tickets and resolve issues faster" meta={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Badge>+1 (91) 123-4567</Badge><Badge>Support@Samayahr.Com</Badge></div>} actions={<Button variant="secondary" onClick={fetchTickets} disabled={loading}><Ic d={I.refresh} size={14}/> Refresh</Button>} />
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12,marginBottom:20}}>
         <StatCard label="Total Tickets" value={stats.total} />
         <StatCard label="Open" value={stats.open} tone="warning" />
@@ -238,10 +238,10 @@ export default function SupportCenter() {
         {/* ── QUICK ACTIONS ── */}
         <div style={{ display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14,marginBottom:20 }} className="sc-in">
           {[
-            { icon:I.book, label:"Knowledge Base", sub:"Search internal articles", accent:"rgba(99,102,241,.1)", color:"#6366F1" },
-            { icon:I.help, label:"FAQs",           sub:"Common support answers",   accent:"rgba(255,107,53,.1)", color:T.coral   },
-            { icon:I.file, label:"Documentation",  sub:"Guides & API docs",         accent:"rgba(2,132,199,.1)", color:"#0284C7" },
-            { icon:I.clock,label:"Avg Response",   sub:"2.3 hours average",         accent:"rgba(245,158,11,.1)", color:"#F59E0B" },
+            { icon:I.book, label:"Knowledge Base", sub:"Search Internal Articles", accent:"Rgba(99,102,241,.1)", color:"#6366F1" },
+            { icon:I.help, label:"Faqs",           sub:"Common Support Answers",   accent:"Rgba(255,107,53,.1)", color:T.coral   },
+            { icon:I.file, label:"Documentation",  sub:"Guides & API Docs",         accent:"Rgba(2,132,199,.1)", color:"#0284C7" },
+            { icon:I.clock,label:"Avg Response",   sub:"2.3 Hours Average",         accent:"Rgba(245,158,11,.1)", color:"#F59E0B" },
           ].map(qa => (
             <div key={qa.label} className="sc-card" style={{ cursor:"pointer" }}>
               <div style={{ padding:"16px 18px",display:"flex",alignItems:"center",gap:12 }}>
@@ -250,7 +250,7 @@ export default function SupportCenter() {
                 </div>
                 <div>
                   <div style={{ fontSize:13,fontWeight:700,color:T.navy }}>{qa.label}</div>
-                  <div style={{ fontSize:11,color:"#94A3B8",marginTop:2 }}>{qa.sub}</div>
+                  <div style={{ fontSize:11,color:"#94a3b8",marginTop:2 }}>{qa.sub}</div>
                 </div>
               </div>
             </div>
@@ -259,8 +259,8 @@ export default function SupportCenter() {
 
         {/* ── ERROR ── */}
         {error && (
-          <div style={{ background:"rgba(239,68,68,.08)",border:"1.5px solid rgba(239,68,68,.2)",borderRadius:14,padding:"14px 18px",marginBottom:18,fontSize:13,color:"#DC2626",fontWeight:600 }} className="sc-in">
-            �  {error}
+          <div style={{ background:"Rgba(239,68,68,.08)",border:"1.5px solid rgba(239,68,68,.2)",borderRadius:14,padding:"14px 18px",marginBottom:18,fontSize:13,color:"#dc2626",fontWeight:600 }} className="sc-in">
+              {error}
           </div>
         )}
 
@@ -273,7 +273,7 @@ export default function SupportCenter() {
                 <Ic d={I.search} size={14} color="#94A3B8"/>
               </div>
               <input value={search} onChange={e=>setSearch(e.target.value)}
-                placeholder="Search by ticket ID, subject, employee…"
+                placeholder="Search By Ticket ID, Subject, Employee…"
                 className="sc-input" style={{ paddingLeft:36,paddingTop:9,paddingBottom:9 }}/>
             </div>
             <button className="sc-btn outline sm" style={{ borderRadius:10 }}>
@@ -307,19 +307,19 @@ export default function SupportCenter() {
           <div className="sc-card sc-in" style={{ animationDelay:".08s" }}>
             <div style={{ padding:"16px 18px",borderBottom:`1px solid ${T.border}`,display:"flex",alignItems:"center",justifyContent:"space-between" }}>
               <div className="fd" style={{ fontSize:15,fontWeight:800,color:T.navy }}>Tickets</div>
-              <div style={{ fontSize:12,color:"#94A3B8",fontWeight:600 }}>{filtered.length} result{filtered.length!==1?"s":""}</div>
+              <div style={{ fontSize:12,color:"#94a3b8",fontWeight:600 }}>{filtered.length} result{filtered.length!==1?"s":""}</div>
             </div>
             <div style={{ padding:"16px 14px" }}>
               {loading ? (
                 <div style={{ textAlign:"center",padding:"48px 20px" }}>
                   <div className="sc-spin" style={{ width:36,height:36,borderRadius:"50%",border:`4px solid rgba(255,107,53,.15)`,borderTopColor:T.coral,margin:"0 auto 14px",display:"block" }}/>
-                  <p style={{ fontSize:13,color:T.soft }}>Loading tickets…</p>
+                  <p style={{ fontSize:13,color:T.soft }}>Loading Tickets…</p>
                 </div>
               ) : filtered.length === 0 ? (
                 <div style={{ textAlign:"center",padding:"48px 20px" }}>
                   <Ic d={I.msg} size={40} color="#E2E8F0" sw={1.5}/>
-                  <p style={{ fontSize:14,color:T.soft,margin:"14px 0 4px",fontWeight:600 }}>No tickets match your filters</p>
-                  <p style={{ fontSize:12,color:"#94A3B8" }}>Try adjusting your search or filter options</p>
+                  <p style={{ fontSize:14,color:T.soft,margin:"14px 0 4px",fontWeight:600 }}>No Tickets Match Your Filters</p>
+                  <p style={{ fontSize:12,color:"#94a3b8" }}>Try Adjusting Your Search Or Filter Options</p>
                 </div>
               ) : (
                 <div style={{ display:"flex",flexDirection:"column",gap:8 }}>
@@ -337,15 +337,15 @@ export default function SupportCenter() {
                             <div style={{ minWidth:0,flex:1 }}>
                               <div style={{ display:"flex",alignItems:"center",gap:7,flexWrap:"wrap" }}>
                                 <span style={{ fontSize:13,fontWeight:700,color:T.navy }}>{t.subject}</span>
-                                <span style={{ fontSize:10,fontWeight:700,padding:"3px 9px",borderRadius:999,background:"#F1F5F9",color:T.soft }}>{t.ticketId}</span>
+                                <span style={{ fontSize:10,fontWeight:700,padding:"3px 9px",borderRadius:999,background:"#f1f5f9",color:T.soft }}>{t.ticketId}</span>
                               </div>
-                              <div style={{ fontSize:11,color:"#94A3B8",marginTop:3 }}>{t.employeeName} · {t.category}</div>
+                              <div style={{ fontSize:11,color:"#94a3b8",marginTop:3 }}>{t.employeeName} · {t.category}</div>
                               <p style={{ fontSize:12,color:T.soft,margin:"7px 0 0",overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical" }}>{t.description}</p>
                             </div>
                           </div>
                           <div style={{ textAlign:"right",flexShrink:0 }}>
                             <div style={{ fontSize:11,fontWeight:800,color:pcolor }}>{t.priority}</div>
-                            <div style={{ fontSize:10,color:"#94A3B8",marginTop:4 }}>{new Date(t.createdAt).toLocaleDateString()}</div>
+                            <div style={{ fontSize:10,color:"#94a3b8",marginTop:4 }}>{new Date(t.createdAt).toLocaleDateString()}</div>
                             <div style={{ display:"inline-flex",alignItems:"center",gap:5,padding:"4px 10px",borderRadius:999,background:meta.bg,marginTop:6 }}>
                               <div style={{ width:5,height:5,borderRadius:"50%",background:meta.dot }}/>
                               <span style={{ fontSize:10,fontWeight:700,color:meta.color }}>{meta.label}</span>
@@ -369,13 +369,13 @@ export default function SupportCenter() {
                   <div style={{ padding:"18px 20px 16px",background:`linear-gradient(135deg,${T.navy},${T.navyMid})` }}>
                     <div style={{ display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:10 }}>
                       <div style={{ flex:1,minWidth:0 }}>
-                        <div style={{ fontSize:10,fontWeight:700,color:"rgba(255,255,255,.5)",textTransform:"uppercase",letterSpacing:".08em",marginBottom:4 }}>{selectedTicket.ticketId}</div>
+                        <div style={{ fontSize:10,fontWeight:700,color:"Rgba(255,255,255,.5)",textTransform:"uppercase",letterSpacing:".08Em",marginBottom:4 }}>{selectedTicket.ticketId}</div>
                         <div className="fd" style={{ fontSize:15,fontWeight:800,color:"#fff",marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" }}>{selectedTicket.subject}</div>
-                        <div style={{ fontSize:11,color:"rgba(255,255,255,.5)" }}>{selectedTicket.employeeName} · {selectedTicket.category}</div>
+                        <div style={{ fontSize:11,color:"Rgba(255,255,255,.5)" }}>{selectedTicket.employeeName} · {selectedTicket.category}</div>
                       </div>
                       {/* status badge */}
                       {(() => { const m=sm[selectedTicket.status]||sm.closed; return (
-                        <div style={{ display:"inline-flex",alignItems:"center",gap:5,padding:"6px 12px",borderRadius:999,background:"rgba(255,255,255,.1)",flexShrink:0 }}>
+                        <div style={{ display:"inline-flex",alignItems:"center",gap:5,padding:"6px 12px",borderRadius:999,background:"Rgba(255,255,255,.1)",flexShrink:0 }}>
                           <div style={{ width:6,height:6,borderRadius:"50%",background:m.dot }}/>
                           <span style={{ fontSize:11,fontWeight:700,color:"#fff" }}>{m.label}</span>
                         </div>
@@ -390,8 +390,8 @@ export default function SupportCenter() {
                         { label:"Priority", val:selectedTicket.priority, color: PRIORITY_COLOR[(selectedTicket.priority||'').toLowerCase()]||"#94A3B8" },
                         { label:"Created",  val:new Date(selectedTicket.createdAt).toLocaleDateString(), color:T.soft },
                       ].map(m => (
-                        <div key={m.label} style={{ background:"#F7F8FA",border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 12px" }}>
-                          <span style={{ fontSize:9,color:"#94A3B8",fontWeight:700,textTransform:"uppercase",letterSpacing:".08em" }}>{m.label}: </span>
+                        <div key={m.label} style={{ background:"#f7f8fa",border:`1px solid ${T.border}`,borderRadius:10,padding:"6px 12px" }}>
+                          <span style={{ fontSize:9,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".08Em" }}>{m.label}: </span>
                           <span style={{ fontSize:12,fontWeight:700,color:m.color }}>{m.val}</span>
                         </div>
                       ))}
@@ -411,18 +411,18 @@ export default function SupportCenter() {
 
                     {/* comments */}
                     <div style={{ borderTop:`1px solid ${T.border}`,paddingTop:16,marginBottom:14 }}>
-                      <div style={{ fontSize:11,fontWeight:800,color:T.navy,textTransform:"uppercase",letterSpacing:".08em",marginBottom:12 }}>
+                      <div style={{ fontSize:11,fontWeight:800,color:T.navy,textTransform:"uppercase",letterSpacing:".08Em",marginBottom:12 }}>
                         Comments {selectedTicket.comments?.length ? `(${selectedTicket.comments.length})` : ""}
                       </div>
                       <div style={{ maxHeight:180,overflowY:"auto",display:"flex",flexDirection:"column",gap:8,paddingRight:2 }}>
                         {(!selectedTicket.comments || selectedTicket.comments.length === 0) && (
-                          <div style={{ fontSize:12,color:"#94A3B8",textAlign:"center",padding:"16px 0" }}>No comments yet</div>
+                          <div style={{ fontSize:12,color:"#94a3b8",textAlign:"center",padding:"16px 0" }}>No Comments Yet</div>
                         )}
                         {selectedTicket.comments?.map((c, i) => (
                           <div key={i} className="sc-comment-bubble">
                             <div style={{ display:"flex",justifyContent:"space-between",marginBottom:6 }}>
                               <span style={{ fontSize:11,fontWeight:700,color:T.navy }}>{c.from}</span>
-                              <span style={{ fontSize:10,color:"#94A3B8" }}>{new Date(c.at).toLocaleString()}</span>
+                              <span style={{ fontSize:10,color:"#94a3b8" }}>{new Date(c.at).toLocaleString()}</span>
                             </div>
                             <div style={{ fontSize:12,color:T.soft,lineHeight:1.55 }}>{c.text}</div>
                           </div>
@@ -433,11 +433,11 @@ export default function SupportCenter() {
                     {/* reply box */}
                     <div style={{ borderTop:`1px solid ${T.border}`,paddingTop:14,paddingBottom:18 }}>
                       <textarea value={reply} onChange={e=>setReply(e.target.value)} rows={3}
-                        placeholder="Write a reply or internal note…" className="sc-textarea"
+                        placeholder="Write A Reply Or Internal Note…" className="sc-textarea"
                         style={{ marginBottom:10 }}/>
                       <div style={{ display:"flex",justifyContent:"flex-end" }}>
                         <button className="sc-btn coral sm" onClick={sendReply} disabled={!reply.trim()}>
-                          <Ic d={I.send} size={13} color="#fff"/> Send Reply
+                          <Ic d={I.send} size={13} color="#Fff"/> Send Reply
                         </button>
                       </div>
                     </div>
@@ -445,11 +445,11 @@ export default function SupportCenter() {
                 </>
               ) : (
                 <div style={{ padding:"56px 24px",textAlign:"center" }}>
-                  <div style={{ width:56,height:56,borderRadius:18,background:"rgba(255,107,53,.08)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 14px" }}>
+                  <div style={{ width:56,height:56,borderRadius:18,background:"Rgba(255,107,53,.08)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 14px" }}>
                     <Ic d={I.msg} size={24} color={T.coral} sw={1.8}/>
                   </div>
-                  <div className="fd" style={{ fontSize:15,fontWeight:800,color:T.navy }}>Select a ticket</div>
-                  <div style={{ fontSize:12,color:"#94A3B8",marginTop:6 }}>Click any ticket from the list to view details, comments, and reply options</div>
+                  <div className="fd" style={{ fontSize:15,fontWeight:800,color:T.navy }}>Select A Ticket</div>
+                  <div style={{ fontSize:12,color:"#94a3b8",marginTop:6 }}>Click Any Ticket From The List To View Details, Comments, And Reply Options</div>
                 </div>
               )}
             </div>

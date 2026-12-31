@@ -39,6 +39,16 @@
   --shadow-soft: 0 18px 60px -18px rgba(17, 24, 39, 0.16);
 }
 
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+}
+
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -46,9 +56,10 @@ body {
   line-height: var(--line-body);
   background: var(--bg-page);
   color: var(--text-primary);
+  overflow-x: clip;
 }
 
-#root { font-family: var(--font-sans); }
+#root { min-height: 100vh; font-family: var(--font-sans); overflow-x: clip; }
 #root * { font-family: var(--font-sans) !important; }
 #root :is(code, pre, .mono, .type-mono) { font-family: var(--font-mono) !important; }
 #root :is(button, input, textarea, select) { font-family: var(--font-sans); }

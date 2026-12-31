@@ -194,12 +194,10 @@ public class SalarySlipPdfService {
         }
 
         // Fallback — base64 logo from SalarySlipSettings
-        if (!logoAdded && settings.getCompanyLogoBase64() != null
-                && !settings.getCompanyLogoBase64().isEmpty()) {
+        if (!logoAdded && settings.getCompanyLogoUrl() != null
+                && !settings.getCompanyLogoUrl().isBlank()) {
             try {
-                byte[] imgBytes = java.util.Base64
-                        .getDecoder().decode(settings.getCompanyLogoBase64());
-                Image logo = Image.getInstance(imgBytes);
+                Image logo = Image.getInstance(new java.net.URL(settings.getCompanyLogoUrl()));
                 logo.scaleToFit(80, 60);
                 logo.setAlignment(Element.ALIGN_CENTER);
                 logoCell.addElement(logo);

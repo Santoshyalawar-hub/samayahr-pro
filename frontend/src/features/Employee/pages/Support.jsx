@@ -140,13 +140,13 @@ export default function MyTickets() {
 
   const createTicket = async e => {
     e.preventDefault();
-    if(!newSubject.trim()||!newDescription.trim()){ alert('Subject and description are required'); return; }
+    if(!newSubject.trim()||!newDescription.trim()){ alert('Subject And Description Are Required'); return; }
     try {
       await api.post('/api/tickets', {subject:newSubject.trim(),description:newDescription.trim(),category:newCategory,priority:newPriority});
       await fetchTickets();
       setShowCreateModal(false);
       setNewSubject(''); setNewDescription(''); setNewCategory('General'); setNewPriority('MEDIUM');
-      alert('Ticket raised successfully!');
+      alert('Ticket Raised Successfully!');
     } catch(err){ console.error(err); alert('Failed: '+err.message); }
   };
 
@@ -167,9 +167,9 @@ export default function MyTickets() {
         <div style={{position:'absolute',bottom:-30,right:260,width:100,height:100,borderRadius:'50%',background:'rgba(0,194,168,.07)',pointerEvents:'none'}}/>
         <div style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12}}>
           <div>
-            <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.12em',marginBottom:4}}>SamayaHR · Support</p>
+            <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.12em',marginBottom:4}}>Support</p>
             <h1 className="fd" style={{fontSize:23,fontWeight:900,color:'#fff',margin:0}}>My Support Tickets</h1>
-            <p style={{fontSize:13,color:'rgba(255,255,255,.5)',marginTop:4}}>Track and manage your raised issues.</p>
+            <p style={{fontSize:13,color:'rgba(255,255,255,.5)',marginTop:4}}>Track And Manage Your Raised Issues.</p>
           </div>
           <div style={{display:'flex',gap:10}}>
             <button className="mt-btn-ghost" onClick={fetchTickets} disabled={loading}
@@ -187,7 +187,7 @@ export default function MyTickets() {
 
         {/* ── ERROR ── */}
         {error&&(
-          <div style={{padding:'12px 16px',borderRadius:12,background:'#FEF2F2',border:'1.5px solid #FECACA',fontSize:13,color:'#991B1B'}}>
+          <div style={{padding:'12px 16px',borderRadius:12,background:'#fef2f2',border:'1.5px solid #fecaca',fontSize:13,color:'#991b1b'}}>
             ⚠️ {error}
           </div>
         )}
@@ -196,14 +196,14 @@ export default function MyTickets() {
         <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14}} className="mt-kpi mt-in">
           <style>{`@media(max-width:580px){.mt-kpi{grid-template-columns:1fr!important}}`}</style>
           {[
-            {icon:'🎫',cap:'Open',      val:openCount,     accent:T.coral,   bg:'rgba(255,107,53,.08)'},
-            {icon:'⚙️',cap:'In Progress',val:progressCount,accent:'#F59E0B', bg:'rgba(245,158,11,.08)'},
-            {icon:'✅',cap:'Resolved',  val:resolvedCount, accent:T.teal,    bg:'rgba(0,194,168,.08)'},
+            {icon:'🎫',cap:'Open',      val:openCount,     accent:T.coral,   bg:'Rgba(255,107,53,.08)'},
+            {icon:'⚙️',cap:'In Progress',val:progressCount,accent:'#F59E0B', bg:'Rgba(245,158,11,.08)'},
+            {icon:'✅',cap:'Resolved',  val:resolvedCount, accent:T.teal,    bg:'Rgba(0,194,168,.08)'},
           ].map(k=>(
             <div key={k.cap} className="mt-card" style={{padding:'16px 18px',display:'flex',alignItems:'center',gap:14}}>
               <div style={{width:42,height:42,borderRadius:12,background:k.bg,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,flexShrink:0}}>{k.icon}</div>
               <div>
-                <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07em',marginBottom:3}}>{k.cap}</p>
+                <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07Em',marginBottom:3}}>{k.cap}</p>
                 <p className="fd" style={{fontSize:26,fontWeight:900,color:k.accent,lineHeight:1}}>{k.val}</p>
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function MyTickets() {
         {/* ── INFO BANNER ── */}
         <div style={{padding:'10px 16px',borderRadius:12,background:'rgba(255,107,53,.06)',border:`1.5px solid rgba(255,107,53,.2)`,display:'flex',alignItems:'center',gap:10}}>
           <HelpCircle size={15} color={T.coral}/>
-          <p style={{fontSize:12,color:'#475569'}}>For urgent issues, call your HR / IT contact <strong style={{color:T.navy}}>in addition</strong> to raising a ticket.</p>
+          <p style={{fontSize:12,color:'#475569'}}>For Urgent Issues, Call Your HR / It Contact <strong style={{color:T.navy}}>In Addition</strong> To Raising A Ticket.</p>
         </div>
 
         {/* ── FILTER TABS ── */}
@@ -233,7 +233,7 @@ export default function MyTickets() {
         <div className="mt-card" style={{padding:'14px 18px',display:'flex',gap:14,flexWrap:'wrap',alignItems:'center'}}>
           <div style={{flex:1,minWidth:200,position:'relative'}}>
             <Search size={15} color="#94a3b8" style={{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',pointerEvents:'none'}}/>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search tickets…" className="mt-search"/>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Tickets…" className="mt-search"/>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
             <p style={{fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07em',whiteSpace:'nowrap'}}>Category</p>
@@ -249,7 +249,7 @@ export default function MyTickets() {
         {loading&&tickets.length===0&&(
           <div className="mt-card" style={{padding:'52px',textAlign:'center'}}>
             <div className="mt-spin" style={{width:32,height:32,border:`3px solid ${T.coral}`,borderTopColor:'transparent',borderRadius:'50%',margin:'0 auto 12px'}}/>
-            <p style={{fontSize:13,color:'#94a3b8'}}>Fetching your tickets…</p>
+            <p style={{fontSize:13,color:'#94a3b8'}}>Fetching Your Tickets…</p>
           </div>
         )}
 
@@ -267,7 +267,7 @@ export default function MyTickets() {
                       <span style={{width:5,height:5,borderRadius:'50%',background:ss.dot}}/>
                       {t.status}
                     </span>
-                    <code style={{fontSize:10,fontFamily:'monospace',background:'#F1F5F9',padding:'2px 8px',borderRadius:5,color:'#64748b',border:`1px solid ${T.border}`}}>{t.ticketId}</code>
+                    <code style={{fontSize:10,fontFamily:'monospace',background:'#f1f5f9',padding:'2px 8px',borderRadius:5,color:'#64748b',border:`1px solid ${T.border}`}}>{t.ticketId}</code>
                   </div>
 
                   {/* subject */}
@@ -275,7 +275,7 @@ export default function MyTickets() {
 
                   {/* category + priority */}
                   <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:10}}>
-                    <span style={{fontSize:10,fontWeight:700,padding:'2px 9px',borderRadius:999,background:'#F1F5F9',color:'#475569',border:`1px solid ${T.border}`}}>{t.category}</span>
+                    <span style={{fontSize:10,fontWeight:700,padding:'2px 9px',borderRadius:999,background:'#f1f5f9',color:'#475569',border:`1px solid ${T.border}`}}>{t.category}</span>
                     <span style={{fontSize:10,fontWeight:700,padding:'2px 9px',borderRadius:999,background:ps.bg,color:ps.color,border:`1px solid ${ps.border}`}}>{t.priority}</span>
                   </div>
 
@@ -296,8 +296,8 @@ export default function MyTickets() {
             {filtered.length===0&&!loading&&(
               <div style={{gridColumn:'1/-1',padding:'52px 24px',textAlign:'center',background:'#fff',borderRadius:16,border:`1.5px dashed ${T.border}`}}>
                 <span style={{fontSize:36,display:'block',marginBottom:10}}>🔍</span>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>No tickets found</p>
-                <p style={{fontSize:12,color:'#94a3b8'}}>Try adjusting your filters or search term.</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>No Tickets Found</p>
+                <p style={{fontSize:12,color:'#94a3b8'}}>Try Adjusting Your Filters Or Search Term.</p>
               </div>
             )}
           </div>
@@ -307,36 +307,36 @@ export default function MyTickets() {
       {/* ── CREATE MODAL ── */}
       {showCreateModal&&(
         <div style={{position:'fixed',inset:0,zIndex:40,display:'flex',alignItems:'center',justifyContent:'center',padding:'20px'}}>
-          <div style={{position:'absolute',inset:0,background:'rgba(13,31,45,.5)',backdropFilter:'blur(4px)'}} onClick={()=>setShowCreateModal(false)}/>
+          <div style={{position:'absolute',inset:0,background:'Rgba(13,31,45,.5)',backdropFilter:'blur(4px)'}} onClick={()=>setShowCreateModal(false)}/>
           <div style={{position:'relative',zIndex:10,width:'100%',maxWidth:560,background:'#fff',borderRadius:20,border:`1.5px solid ${T.border}`,boxShadow:'0 20px 60px rgba(13,31,45,.2)',overflow:'hidden'}}>
             {/* modal header */}
             <div style={{background:`linear-gradient(135deg,${T.navy},${T.navyMid})`,padding:'16px 22px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
               <div>
-                <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.1em',marginBottom:2}}>SamayaHR · Support</p>
+                <p style={{fontSize:11,fontWeight:700,color:T.coral,textTransform:'uppercase',letterSpacing:'.1Em',marginBottom:2}}>Support</p>
                 <p className="fd" style={{fontSize:16,fontWeight:900,color:'#fff'}}>Raise New Ticket</p>
               </div>
-              <button onClick={()=>setShowCreateModal(false)} style={{width:30,height:30,borderRadius:8,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.1)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#fff'}}>
+              <button onClick={()=>setShowCreateModal(false)} style={{width:30,height:30,borderRadius:8,border:'1px solid rgba(255,255,255,.2)',background:'Rgba(255,255,255,.1)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#fff'}}>
                 <X size={14}/>
               </button>
             </div>
             <div style={{padding:'20px 22px',display:'flex',flexDirection:'column',gap:14}}>
               <div>
-                <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07em',display:'block',marginBottom:5}}>Subject <span style={{color:T.coral}}>*</span></label>
-                <input value={newSubject} onChange={e=>setNewSubject(e.target.value)} placeholder="Briefly describe your issue" className="mt-input"/>
+                <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07Em',display:'block',marginBottom:5}}>Subject <span style={{color:T.coral}}>*</span></label>
+                <input value={newSubject} onChange={e=>setNewSubject(e.target.value)} placeholder="Briefly Describe Your Issue" className="mt-input"/>
               </div>
               <div>
-                <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07em',display:'block',marginBottom:5}}>Description <span style={{color:T.coral}}>*</span></label>
-                <textarea value={newDescription} onChange={e=>setNewDescription(e.target.value)} rows={4} placeholder="Provide more details…" className="mt-input" style={{resize:'none'}}/>
+                <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07Em',display:'block',marginBottom:5}}>Description <span style={{color:T.coral}}>*</span></label>
+                <textarea value={newDescription} onChange={e=>setNewDescription(e.target.value)} rows={4} placeholder="Provide More Details…" className="mt-input" style={{resize:'none'}}/>
               </div>
               <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12}}>
                 <div>
-                  <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07em',display:'block',marginBottom:5}}>Category</label>
+                  <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07Em',display:'block',marginBottom:5}}>Category</label>
                   <select value={newCategory} onChange={e=>setNewCategory(e.target.value)} className="mt-input">
                     {['General','Access','Payroll','Hardware','HR','IT_SUPPORT'].map(o=><option key={o}>{o}</option>)}
                   </select>
                 </div>
                 <div style={{minWidth:130}}>
-                  <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07em',display:'block',marginBottom:5}}>Priority</label>
+                  <label style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.07Em',display:'block',marginBottom:5}}>Priority</label>
                   <select value={newPriority} onChange={e=>setNewPriority(e.target.value)} className="mt-input">
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
@@ -400,7 +400,7 @@ function ViewTicketModal({ ticket, onClose }) {
           </span>
 
           {/* description */}
-          <div style={{padding:'14px 16px',borderRadius:12,background:'#F8FAFF',border:`1.5px solid ${T.border}`}}>
+          <div style={{padding:'14px 16px',borderRadius:12,background:'#f8faff',border:`1.5px solid ${T.border}`}}>
             <p style={{fontSize:10,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07em',marginBottom:8}}>Description</p>
             <p style={{fontSize:13,color:'#374151',lineHeight:1.75}}>{ticket.description}</p>
           </div>
@@ -412,16 +412,16 @@ function ViewTicketModal({ ticket, onClose }) {
             </p>
             <div style={{display:'flex',flexDirection:'column',gap:8,maxHeight:220,overflowY:'auto',paddingRight:4}}>
               {(!ticket.comments||ticket.comments.length===0)&&(
-                <div style={{padding:'24px',textAlign:'center',borderRadius:10,background:'#F8FAFF',border:`1.5px dashed ${T.border}`}}>
-                  <p style={{fontSize:12,color:'#94a3b8'}}>No comments yet from support.</p>
+                <div style={{padding:'24px',textAlign:'center',borderRadius:10,background:'#f8faff',border:`1.5px dashed ${T.border}`}}>
+                  <p style={{fontSize:12,color:'#94a3b8'}}>No Comments Yet From Support.</p>
                 </div>
               )}
               {ticket.comments&&ticket.comments.map((c,i)=>(
-                <div key={i} style={{padding:'10px 14px',borderRadius:10,background:'#F8FAFF',border:`1.5px solid ${T.border}`}}>
+                <div key={i} style={{padding:'10px 14px',borderRadius:10,background:'#f8faff',border:`1.5px solid ${T.border}`}}>
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:5}}>
                     <p style={{fontSize:11,fontWeight:700,color:T.navy}}>{c.from}</p>
                     <p style={{fontSize:10,color:'#94a3b8'}}>
-                      {c.at ? new Date(c.at).toLocaleString('en-IN',{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—'}
+                      {c.at ? new Date(c.at).toLocaleString('En-In',{year:'numeric',month:'short',day:'2-Digit',hour:'2-Digit',minute:'2-Digit'}) : '—'}
                     </p>
                   </div>
                   <p style={{fontSize:12,color:'#374151',lineHeight:1.65}}>{c.text}</p>
