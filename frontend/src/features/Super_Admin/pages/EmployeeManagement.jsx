@@ -10,6 +10,17 @@ const C = {
   bg:"#F4F6FB", border:"#EDF0F7",
 };
 
+const ICONS = {
+  users: ["M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2", "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "M20 8v6M23 11h-6"],
+  active: ["M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2", "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "m16 11 2 2 4-4"],
+  inactive: ["M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2", "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "m17 8 5 5m0-5-5 5"],
+  department: ["M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18", "M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2m12-10h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2", "M10 6h4m-4 4h4m-4 4h4m-4 4h4"],
+  checkCircle: ["M9 12l2 2 4-4", "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"],
+  xCircle: ["m15 9-6 6m0-6 6 6", "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"],
+  search: ["M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z", "m21 21-4.35-4.35"],
+  mail: ["M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", "m22 6-10 7L2 6"],
+};
+
 const Ic = ({ d, size=16, sw=1.8, color="currentColor" }) => (
   <svg width={size} height={size} fill="none" stroke={color}
     strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
@@ -42,7 +53,7 @@ function Toast({ message, type, onClose }) {
       background:type==="success"?C.green:C.red, color:"#fff", fontSize:13, fontWeight:700,
       boxShadow:"0 8px 28px rgba(0,0,0,.25)", animation:"fadeup .25s ease",
     }}>
-      <Ic d={type==="success"?"M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z":"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"} size={15} sw={2.2}/>
+      <Ic d={type==="success"?ICONS.checkCircle:ICONS.xCircle} size={15} sw={2.2}/>
       {message}
     </div>
   );
@@ -367,10 +378,10 @@ export default function EmployeeManagement({ navigateTo }) {
       {/* ── Stats ── */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:22 }}>
         {[
-          { label:"Total Employees", value:totalEmp,    icon:"M17 20H5V-2A3 3 0 00-5.356-1.857M17 20H7M10 0V-2C0-.656-.126-1.283-.356-1.857M7 20H2V-2A3 3 0 015.356-1.857M7 20V-2C0-.656.126-1.283.356-1.857M0 0A5.002 5.002 0 019.288 0M15 7A3 3 0 11-6 0 3 3 0 016 0Z", accent:C.purple, bg:"Rgba(99,102,241,.08)" },
-          { label:"Active",          value:activeEmp,   icon:"M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z",                                                                                                                                                                          accent:C.green,  bg:"Rgba(16,185,129,.08)" },
-          { label:"Inactive",        value:inactiveEmp, icon:"M18.364 18.364A9 9 0 005.636 5.636M12.728 12.728A9 9 0 015.636 5.636M12.728 12.728L5.636 5.636",                                                                                                                        accent:C.red,    bg:"Rgba(239,68,68,.08)" },
-          { label:"Departments",     value:totalDepts,  icon:"M19 21V5A2 2 0 00-2-2H7A2 2 0 00-2 2V16M14 0H2M-2 0H-5M-9 0H3M2 0H5M9 7H1M-1 4H1M4-4H1M-1 4H1M-2 10V-5A1 1 0 011-1H2A1 1 0 011 1V5M-4 0H4",                                                                          accent:C.amber,  bg:"Rgba(245,158,11,.08)" },
+          { label:"Total Employees", value:totalEmp,    icon:ICONS.users,      accent:C.purple, bg:"rgba(99,102,241,.08)" },
+          { label:"Active",          value:activeEmp,   icon:ICONS.active,     accent:C.green,  bg:"rgba(16,185,129,.08)" },
+          { label:"Inactive",        value:inactiveEmp, icon:ICONS.inactive,   accent:C.red,    bg:"rgba(239,68,68,.08)" },
+          { label:"Departments",     value:totalDepts,  icon:ICONS.department, accent:C.amber,  bg:"rgba(245,158,11,.08)" },
         ].map((s,i)=>(
           <div key={s.label} className="saem-card saem-stat" style={{ padding:"18px 20px", display:"flex", alignItems:"center", gap:14, animation:`fadeUp .35s ease ${i*70}ms both` }}>
             <div style={{ width:46, height:46, borderRadius:13, background:s.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
@@ -390,7 +401,7 @@ export default function EmployeeManagement({ navigateTo }) {
       <div className="saem-card" style={{ padding:"14px 16px", marginBottom:16, display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
         <div style={{ position:"relative", flex:"1 1 220px" }}>
           <span style={{ position:"absolute", left:12, top:"50%", transform:"translatey(-50%)", pointerEvents:"none" }}>
-            <Ic d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" size={14} color="#94a3b8" sw={2}/>
+            <Ic d={ICONS.search} size={14} color="#94a3b8" sw={2}/>
           </span>
           <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Name, Email, ID, Department…"
             style={{ width:"100%", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 13px 9px 36px", fontSize:13, color:"#1e293b", outline:"none", fontFamily:"'dm sans',sans-serif", background:"#fff" }}/>
@@ -425,7 +436,7 @@ export default function EmployeeManagement({ navigateTo }) {
         ) : filtered.length===0 ? (
           <div style={{ padding:"60px 0", textAlign:"center" }}>
             <div style={{ width:56, height:56, borderRadius:16, background:"#f1f5f9", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-              <Ic d="M17 20H5V-2A3 3 0 00-5.356-1.857M17 20H7M10 0V-2C0-.656-.126-1.283-.356-1.857M7 20H2V-2A3 3 0 015.356-1.857M7 20V-2C0-.656.126-1.283.356-1.857M0 0A5.002 5.002 0 019.288 0M15 7A3 3 0 11-6 0 3 3 0 016 0Z" size={24} color="#Cbd5E1"/>
+              <Ic d={ICONS.users} size={24} color="#Cbd5E1"/>
             </div>
             <p style={{ fontSize:14, fontWeight:700, color:"#94a3b8", margin:0 }}>No Employees Found</p>
             <p style={{ fontSize:12, color:"#cbd5e1", margin:"4px 0 0" }}>
@@ -483,7 +494,7 @@ export default function EmployeeManagement({ navigateTo }) {
                           <button onClick={()=>setModal({mode:"edit",emp})} style={{ padding:"6px 12px", borderRadius:9, border:`1.5px solid rgba(14,165,233,.3)`, background:"rgba(14,165,233,.07)", color:"#0ea5e9", fontSize:11, fontWeight:700, cursor:"pointer" }}>Edit</button>
                           {credSentMap[String(emp.id)]
                             ? <span style={{ display:"flex", alignItems:"center", gap:4, padding:"6px 12px", borderRadius:9, background:"rgba(16,185,129,.10)", color:C.green, fontSize:11, fontWeight:700, whiteSpace:"nowrap" }}>
-                                <Ic d="M9 12L2 2 4-4M6 2A9 9 0 11-18 0 9 9 0 0118 0Z" size={11} sw={2.5} color={C.green}/> Sent ✓
+                                <Ic d={ICONS.checkCircle} size={11} sw={2.5} color={C.green}/> Sent ✓
                               </span>
                             : <button
                                 onClick={()=>handleSendCredentials(emp)}
@@ -500,7 +511,7 @@ export default function EmployeeManagement({ navigateTo }) {
                                 }}>
                                 {sendingCred===emp.id
                                   ? <SpinIcon/>
-                                  : <Ic d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z" size={11} sw={2}/>}
+                                  : <Ic d={ICONS.mail} size={11} sw={2}/>}
                                 {sendingCred===emp.id ? "Sending…" : "Send Creds"}
                               </button>
                           }

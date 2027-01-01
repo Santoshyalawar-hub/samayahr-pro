@@ -12,6 +12,7 @@ import GlobalAdminLayout from "../features/GlobalAdmin/Layout/GlobalAdminLayout.
 
 /* ── EMPLOYEE PAGES ──────────────────────────────────────────────────────── */
 import EmployeeDashboard            from "../features/Employee/pages/EmployeeDashboard.jsx";
+import WorkArrangementRequests      from "../features/Employee/pages/WorkArrangementRequests.jsx";
 import EmpAttendance                from "../features/Employee/pages/Attendance.jsx";
 import FinancehubEmp                from "../features/Employee/pages/Financehub.jsx";
 import Payslip                      from "../features/Employee/pages/Payslip.jsx";
@@ -98,6 +99,7 @@ const PAGE_REGISTRY = {
   // ── EMPLOYEE ──────────────────────────────────────────────────────────────
   em_home:       { component: EmployeeDashboard,            title: "My Dashboard",     role: "EMPLOYEE" },
   em_time:       { component: EmpAttendance,                title: "My Attendance",    role: "EMPLOYEE" },
+  em_work_requests: { component: WorkArrangementRequests,  title: "Work Requests",    role: "EMPLOYEE" },
   em_leave:      { component: EmployeeLeaveManagement,      title: "Leave Management", role: "EMPLOYEE" },
   em_finance:    { component: FinancehubEmp,                title: "Finance Hub",      role: "EMPLOYEE" },
   em_pay:        { component: Payslip,                      title: "My Payslips",      role: "EMPLOYEE" },

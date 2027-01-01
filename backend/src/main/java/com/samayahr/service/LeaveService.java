@@ -74,7 +74,7 @@ public class LeaveService {
      *  2. Calculate total days
      *  3. Check leave balance — throws if insufficient
      *     (unpaid/LOP leaves skip balance check)
-     *  4. Add to pending balance so available count reduces immediately
+     *  4. Validate accrued balance without reserving pending days
      *  5. Save leave record as PENDING
      */
     @Transactional
@@ -118,9 +118,8 @@ public class LeaveService {
             leave.setTotalDays((int) days);
         }
 
-        // ── Check and reserve balance ─────────────────────────────────────────
-        // addToPending throws RuntimeException if balance is insufficient
-        // so the leave will NOT be saved if balance check fails
+        // Validate the current accrued balance; a pending request does not
+        // reserve days or change the balance shown to the employee.
         if (leaveBalanceService == null) throw new IllegalStateException("Leave balance service is unavailable");
         leaveBalanceService.addToPending(leave);
 
@@ -134,8 +133,7 @@ public class LeaveService {
      *
      * Flow:
      *  1. Update leave status to APPROVED
-     *  2. Move days from pending → used in leave balance
-     *     (balance was already reserved when employee applied)
+     *  2. Deduct approved days from the accrued leave balance
      */
     @Transactional
     public Leave approveLeave(Long leaveId, Long reviewedBy) {
@@ -151,7 +149,7 @@ public class LeaveService {
 
         Leave saved = leaveRepository.save(leave);
 
-        // ── Move from pending → used ──────────────────────────────────────────
+        // ── Deduct approved leave ──────────────────────────────────────────────
         if (leaveBalanceService == null) throw new IllegalStateException("Leave balance service is unavailable");
         if (leaveBalanceService != null) {
             try {
@@ -204,22 +202,32 @@ public class LeaveService {
     // ── Delete leave ──────────────────────────────────────────────────────────
 
     /**
-     * Employee cancels / admin deletes a leave request.
-     * If leave was PENDING, restores the reserved balance.
+     * Employee cancels / admin deletes a request. An upcoming approved leave
+     * is reversed; an approved leave already underway or taken cannot be erased.
      */
     @Transactional
     public void deleteLeave(Long leaveId) {
         Leave leave = getLeaveById(leaveId);
-        if (leave.getStatus() != Leave.LeaveStatus.PENDING)
-            throw new IllegalStateException("Only pending leave requests can be cancelled");
+        boolean pending = leave.getStatus() == Leave.LeaveStatus.PENDING;
+        boolean approvedFuture = leave.getStatus() == Leave.LeaveStatus.APPROVED
+                && leave.getStartDate() != null
+                && leave.getStartDate().isAfter(java.time.LocalDate.now());
+        if (!pending && !approvedFuture)
+            throw new IllegalStateException("Only pending or future approved leave requests can be cancelled");
 
         // If still pending, restore the reserved balance
         if (leaveBalanceService == null) throw new IllegalStateException("Leave balance service is unavailable");
-        if (leave.getStatus() == Leave.LeaveStatus.PENDING) {
+        if (pending) {
             try {
                 leaveBalanceService.removeFromPending(leave);
             } catch (Exception e) {
                 throw new IllegalStateException("Could not update leave balance", e);
+            }
+        } else {
+            try {
+                leaveBalanceService.reverseApprovedLeave(leave);
+            } catch (Exception e) {
+                throw new IllegalStateException("Could not reverse the approved leave balance", e);
             }
         }
 

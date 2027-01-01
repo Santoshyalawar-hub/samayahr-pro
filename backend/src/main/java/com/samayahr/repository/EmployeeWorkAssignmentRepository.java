@@ -44,6 +44,8 @@ public interface EmployeeWorkAssignmentRepository extends JpaRepository<Employee
     List<EmployeeWorkAssignment> findByEmployeeIdAndTenantCodeAndCompanyIdOrderByEffectiveFromDesc(
             Long employeeId, String tenantCode, Long companyId);
 
+    Optional<EmployeeWorkAssignment> findByIdAndTenantCodeAndCompanyId(Long id, String tenantCode, Long companyId);
+
     Optional<EmployeeWorkAssignment> findFirstByEmployeeIdAndTenantCodeAndCompanyIdAndEffectiveToIsNullOrderByEffectiveFromDesc(
             Long employeeId, String tenantCode, Long companyId);
 

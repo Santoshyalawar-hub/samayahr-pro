@@ -161,10 +161,22 @@ public class AttendanceService {
             EmployeeWorkAssignment assignment, LocalDate date) {
         String mode = assignment.getWorkMode();
         Long dailyShiftId = assignment.getShiftId();
-        if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) {
-            try {
-                com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
-                        .readTree(assignment.getScheduleJson() == null ? "{}" : assignment.getScheduleJson());
+        try {
+            com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(assignment.getScheduleJson() == null ? "{}" : assignment.getScheduleJson());
+            boolean dateOverrideApplied = false;
+            for (com.fasterxml.jackson.databind.JsonNode override : schedule.path("dateOverrides")) {
+                LocalDate from = LocalDate.parse(override.path("from").asText());
+                LocalDate to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                        ? LocalDate.parse(override.path("to").asText()) : from;
+                if (!date.isBefore(from) && !date.isAfter(to)) {
+                    mode = override.path("workMode").asText(mode).toUpperCase(java.util.Locale.ROOT);
+                    if (override.hasNonNull("shiftId")) dailyShiftId = override.path("shiftId").asLong();
+                    dateOverrideApplied = true;
+                    break;
+                }
+            }
+            if (!dateOverrideApplied && ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode))) {
                 com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
                 String dailyMode;
                 if (rotation.isArray() && !rotation.isEmpty()) {
@@ -184,9 +196,9 @@ public class AttendanceService {
                 if (dailyMode.isBlank())
                     throw new IllegalStateException("Your daily work mode is missing from the assigned schedule.");
                 mode = dailyMode.toUpperCase(java.util.Locale.ROOT);
-            } catch (Exception ex) {
-                throw new IllegalStateException("The assigned work schedule is invalid. Ask HR to correct it.");
             }
+        } catch (Exception ex) {
+            throw new IllegalStateException("The assigned work schedule is invalid. Ask HR to correct it.");
         }
         session.setWorkAssignmentId(assignment.getId());
         session.setWorkMode(mode);
@@ -454,7 +466,18 @@ public class AttendanceService {
         if (employee == null) return false;
         EmployeeWorkAssignment assignment = assignmentRepository.findEffective(employeeId,
                 employee.getTenantCode(), employee.getCompanyId(), date).stream().findFirst().orElse(null);
-        if (assignment == null) return date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY;
+        if (assignment == null) return false;
+        Long shiftId = assignment.getShiftId();
+        try {
+            com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper().readTree(assignment.getScheduleJson());
+            for (com.fasterxml.jackson.databind.JsonNode override : schedule.path("dateOverrides")) {
+                LocalDate from = LocalDate.parse(override.path("from").asText());
+                LocalDate to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                        ? LocalDate.parse(override.path("to").asText()) : from;
+                if (!date.isBefore(from) && !date.isAfter(to))
+                    return "OFF".equalsIgnoreCase(override.path("workMode").asText());
+            }
+        } catch (Exception ignored) { }
         if ("HYBRID".equals(assignment.getWorkMode()) || "ROTATIONAL".equals(assignment.getWorkMode())) {
             try {
                 com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper().readTree(assignment.getScheduleJson());
@@ -468,11 +491,12 @@ public class AttendanceService {
                 } else {
                     com.fasterxml.jackson.databind.JsonNode day = schedule.path(date.getDayOfWeek().name());
                     daily = day.isObject() ? day.path("workMode").asText(day.path("mode").asText("")) : day.asText("");
+                    if (day.isObject() && day.hasNonNull("shiftId")) shiftId = day.path("shiftId").asLong();
                 }
                 if ("OFF".equalsIgnoreCase(daily)) return true;
+                if ("HYBRID".equals(assignment.getWorkMode()) && !daily.isBlank()) return false;
             } catch (Exception ignored) { return false; }
         }
-        Long shiftId = assignment.getShiftId();
         if ("ROTATIONAL".equals(assignment.getWorkMode())) {
             try {
                 com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper().readTree(assignment.getScheduleJson());
@@ -742,6 +766,8 @@ public class AttendanceService {
             day.put("date",      cur.toString());
             day.put("day",       cur.getDayOfMonth());
             day.put("dayOfWeek", cur.getDayOfWeek().toString());
+            Map<String, Object> arrangement = resolveArrangementForDate(employeeId, cur);
+            day.putAll(arrangement);
 
             boolean isWeekend = isWeeklyOff(employeeId, cur);
             CompanyHoliday holiday = companyHolidays.stream().filter(h -> h.getHolidayDate().equals(cur) || (h.isRepeatsAnnually()
@@ -793,7 +819,7 @@ public class AttendanceService {
 
             } else {
                 if      (holiday != null) { applyCalendarColors(day, "HOLIDAY"); day.put("holidayName", holiday.getHolidayName()); }
-                else if (isWeekend)                       applyCalendarColors(day, "HOLIDAY");
+                else if (isWeekend)                       applyCalendarColors(day, "WEEKLY_OFF");
                 else if (cur.isAfter(LocalDate.now()))     applyCalendarColors(day, "UPCOMING");
                 else                                       applyCalendarColors(day, "ABSENT");
             }
@@ -841,7 +867,7 @@ public class AttendanceService {
             List<Leave> leaves = safeGetApprovedLeaves(empId, startDate, endDate);
             Map<String, Object> summary =
                     buildMonthlyAttendanceSummary(sessions, leaves, year, month, startDate, endDate);
-            summary.put("dailyRecords", buildDailyRecords(sessions, leaves, startDate, endDate));
+            summary.put("dailyRecords", buildDailyRecords(empId, sessions, leaves, startDate, endDate));
             summary.put("employeeId", empId);
             userRepository.findById(empId).ifPresent(u -> {
                 summary.put("employeeName",  u.getFullName());
@@ -918,7 +944,7 @@ public class AttendanceService {
         Map<String, Object> summary =
                 buildMonthlyAttendanceSummary(sessions, leaves, year, month, startDate, endDate);
         summary.put("employeeId",   employeeId);
-        summary.put("dailyRecords", buildDailyRecords(sessions, leaves, startDate, endDate));
+        summary.put("dailyRecords", buildDailyRecords(employeeId, sessions, leaves, startDate, endDate));
         userRepository.findById(employeeId).ifPresent(u -> {
             summary.put("employeeName", u.getFullName());
             summary.put("department",   u.getDepartment());
@@ -1229,7 +1255,55 @@ public class AttendanceService {
         return s;
     }
 
-    private List<Map<String, Object>> buildDailyRecords(
+    private Map<String, Object> resolveArrangementForDate(Long employeeId, LocalDate date) {
+        User employee = userRepository.findByIdAndDeletedAtIsNull(employeeId).orElse(null);
+        if (employee == null || employee.getTenantCode() == null || employee.getCompanyId() == null) return Map.of();
+        EmployeeWorkAssignment assignment = assignmentRepository.findEffective(employeeId,
+                employee.getTenantCode(), employee.getCompanyId(), date).stream().findFirst().orElse(null);
+        if (assignment == null) return Map.of();
+        String mode = assignment.getWorkMode();
+        Long shiftId = assignment.getShiftId();
+        try {
+            com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(assignment.getScheduleJson());
+            boolean dateOverrideApplied = false;
+            for (com.fasterxml.jackson.databind.JsonNode override : schedule.path("dateOverrides")) {
+                LocalDate from = LocalDate.parse(override.path("from").asText());
+                LocalDate to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                        ? LocalDate.parse(override.path("to").asText()) : from;
+                if (!date.isBefore(from) && !date.isAfter(to)) {
+                    mode = override.path("workMode").asText(mode).toUpperCase(java.util.Locale.ROOT);
+                    if (override.hasNonNull("shiftId")) shiftId = override.path("shiftId").asLong();
+                    dateOverrideApplied = true;
+                    break;
+                }
+            }
+            if (!dateOverrideApplied && "HYBRID".equals(assignment.getWorkMode())) {
+                com.fasterxml.jackson.databind.JsonNode day = schedule.path(date.getDayOfWeek().name());
+                String dailyMode = day.isObject() ? day.path("workMode").asText(day.path("mode").asText("")) : day.asText("");
+                if (!dailyMode.isBlank()) mode = dailyMode.toUpperCase(java.util.Locale.ROOT);
+                if (day.isObject() && day.hasNonNull("shiftId")) shiftId = day.path("shiftId").asLong();
+            } else if (!dateOverrideApplied && "ROTATIONAL".equals(assignment.getWorkMode())) {
+                com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
+                if (rotation.isArray() && !rotation.isEmpty()) {
+                    LocalDate anchor = schedule.hasNonNull("anchorDate")
+                            ? LocalDate.parse(schedule.path("anchorDate").asText()) : assignment.getEffectiveFrom();
+                    com.fasterxml.jackson.databind.JsonNode entry = rotation.get(WorkArrangementService.weeklyRotationIndex(anchor, date, rotation.size()));
+                    mode = entry.path("workMode").asText(entry.path("mode").asText(mode)).toUpperCase(java.util.Locale.ROOT);
+                    if (entry.hasNonNull("shiftId")) shiftId = entry.path("shiftId").asLong();
+                } else {
+                    String dailyMode = schedule.path(date.getDayOfWeek().name()).asText("");
+                    if (!dailyMode.isBlank()) mode = dailyMode.toUpperCase(java.util.Locale.ROOT);
+                }
+            }
+        } catch (Exception ignored) { }
+        Map<String, Object> result = new HashMap<>();
+        result.put("workMode", mode);
+        if (shiftId != null) result.put("shiftId", shiftId);
+        return result;
+    }
+
+    private List<Map<String, Object>> buildDailyRecords(Long employeeId,
             List<AttendanceSession> sessions,
             List<Leave> approvedLeaves,
             LocalDate startDate, LocalDate endDate) {
@@ -1245,10 +1319,20 @@ public class AttendanceService {
 
         List<Map<String, Object>> records = new ArrayList<>();
         for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+            final LocalDate currentDate = d;
             Map<String, Object> rec = new HashMap<>();
             rec.put("date",      d.toString());
             rec.put("dayOfWeek", d.getDayOfWeek().toString());
-            boolean isWknd   = d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY;
+            rec.putAll(resolveArrangementForDate(employeeId, d));
+            User employee = userRepository.findByIdAndDeletedAtIsNull(employeeId).orElse(null);
+            if (employee != null && employee.getTenantCode() != null && employee.getCompanyId() != null) {
+                companyHolidayRepository.findByTenantCodeAndCompanyIdAndActiveTrue(employee.getTenantCode(), employee.getCompanyId())
+                        .stream().filter(h -> h.getHolidayDate().equals(currentDate) || (h.isRepeatsAnnually()
+                                && h.getHolidayDate().getMonth() == currentDate.getMonth()
+                                && h.getHolidayDate().getDayOfMonth() == currentDate.getDayOfMonth()))
+                        .findFirst().ifPresent(h -> rec.put("holidayName", h.getHolidayName()));
+            }
+            boolean isWknd   = isWeeklyOff(employeeId, d);
             boolean isFuture  = d.isAfter(LocalDate.now());
             final LocalDate fd = d;
             boolean isLeave   = approvedLeaves.stream().anyMatch(l ->
@@ -1310,6 +1394,7 @@ public class AttendanceService {
                     rec.put("type", "ABSENT"); rec.put("effectiveValue", 0.0);
                 }
             } else if (isLeave)  { rec.put("type", "LEAVE");   rec.put("effectiveValue", 0.0); }
+            else if (isCompanyHoliday(employeeId, d)) { rec.put("type", "HOLIDAY"); rec.put("effectiveValue", 0.0); }
             else if (isWknd)    { rec.put("type", "WEEKEND"); rec.put("effectiveValue", 0.0); }
             else if (isFuture)  { rec.put("type", "UPCOMING");rec.put("effectiveValue", 0.0); }
             else                { rec.put("type", "ABSENT");  rec.put("effectiveValue", 0.0); }
@@ -1329,6 +1414,7 @@ public class AttendanceService {
             case "COMPENSATION_OFF": set(m,"COMPENSATION_OFF", "#2563EB","#FFFFFF"); break;
             case "HOLIDAY_WORK":     set(m,"HOLIDAY_WORK",     "#7C3AED","#FFFFFF"); break;
             case "HOLIDAY":          set(m,"HOLIDAY",          "#374151","#FFFFFF"); break;
+            case "WEEKLY_OFF":       set(m,"WEEKLY_OFF",       "#CBD5E1","#475569"); break;
             case "UPCOMING":         set(m,"UPCOMING",         "#E5E7EB","#6B7280"); break;
             default:                 set(m,"ABSENT",           "#DC2626","#FFFFFF"); break;
         }

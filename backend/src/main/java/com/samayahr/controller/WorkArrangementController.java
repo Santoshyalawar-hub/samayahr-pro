@@ -191,4 +191,18 @@ public class WorkArrangementController {
     public ResponseEntity<ApiResponse<EmployeeWorkAssignment>> assign(@Valid @RequestBody WorkArrangementRequests.Assignment request) {
         return ResponseEntity.ok(ApiResponse.success("Employee Work Assignment Saved", service.assign(request)));
     }
+
+    @PutMapping("/assignments/{assignmentId}")
+    public ResponseEntity<ApiResponse<EmployeeWorkAssignment>> updateFutureAssignment(
+            @PathVariable Long assignmentId, @Valid @RequestBody WorkArrangementRequests.Assignment request) {
+        return ResponseEntity.ok(ApiResponse.success("Future Employee Work Assignment Updated",
+                service.updateFutureAssignment(assignmentId, request)));
+    }
+
+    @PutMapping("/assignments/{assignmentId}/end-date")
+    public ResponseEntity<ApiResponse<EmployeeWorkAssignment>> endAssignment(
+            @PathVariable Long assignmentId, @RequestBody java.util.Map<String, LocalDate> body) {
+        return ResponseEntity.ok(ApiResponse.success("Employee Work Arrangement End Date Saved",
+                service.endAssignment(assignmentId, body.get("effectiveTo"))));
+    }
 }

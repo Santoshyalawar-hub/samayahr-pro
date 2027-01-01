@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import api from "@/lib/apiClient";
 
 /* ── SamayaHR design tokens ── */
@@ -15,7 +15,6 @@ const CSS = `
 .rb-sec { padding:20px 22px; border-bottom:1.5px solid ${T.border}; }
 .rb-sec:last-child { border-bottom:none; }
 .rb-sec-head { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
-.rb-sec-ico { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
 
 .rb-label { display:block; font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.07em; margin-bottom:5px; }
 .rb-req { color:${T.coral}; }
@@ -59,36 +58,50 @@ const CSS = `
 
 const REIMB_TYPES = ["Travel","Food","Medical","Office Supplies","Client Meeting","Internet/Phone","Miscellaneous"];
 const PAYMENT_MODES = ["Bank Transfer","Salary Adjustment"];
-const DEPARTMENTS = ["IT","HR","Finance","Marketing","Other"];
-
-const SECTIONS = [
-  { emoji:"👤", label:"Staff Details",          accent:T.coral  },
-  { emoji:"🏷️", label:"Expense Category",        accent:"#6366F1" },
-  { emoji:"🧾", label:"Expense Details",          accent:T.teal   },
-  { emoji:"📎", label:"Supporting Documents",     accent:"#D97706" },
-  { emoji:"💳", label:"Reimbursement Method",     accent:"#7C3AED" },
-  { emoji:"📝", label:"Claim Justification",      accent:T.coral  },
-  { emoji:"📌", label:"Additional Information",   accent:"#64748b" },
-  { emoji:"✅", label:"Declaration",              accent:T.teal   },
-];
-
-const INIT_FORM = {
-  employeeName:localStorage.getItem("employeeName") || localStorage.getItem("fullName") || "",
-  employeeId:localStorage.getItem("employeeId") || "",
-  department:localStorage.getItem("department") || "",
-  designation:localStorage.getItem("position") || "",
+const createInitialForm = () => ({
+  employeeName:"",
+  employeeId:"",
+  department:"",
+  designation:"",
   requestDate:new Date().toISOString().slice(0,10),
   reimbursementType:"",expenseTitle:"",expenseDescription:"",expenseDate:"",expenseAmount:"",
   paymentMode:"",bankDetails:"",claimReason:"",projectName:"",managerName:"",
   travelDistance:"",gstNumber:"",declaration:false,
-};
+});
 
 export default function Reimbursements() {
-  const [formData, setFormData] = useState(INIT_FORM);
+  const [formData, setFormData] = useState(createInitialForm);
+  const [employeeReady, setEmployeeReady] = useState(false);
+  const [employeeError, setEmployeeError] = useState("");
   const [files, setFiles] = useState({ receipt:null, additionalProof:[] });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/api/users/me").then((response) => {
+      if (!active) return;
+      const employee = response.data?.data;
+      if (!employee?.id || String(employee.role || "").toUpperCase() !== "EMPLOYEE") {
+        setEmployeeError("Your employee profile is unavailable. Please contact your administrator.");
+        return;
+      }
+      setFormData((current) => ({
+        ...current,
+        employeeName: employee.fullName || "",
+        employeeId: employee.employeeId || "",
+        department: employee.department || "",
+        designation: employee.position || "",
+      }));
+      const hasRequiredIdentity = Boolean(employee.fullName?.trim() && employee.employeeId?.trim() && employee.department?.trim() && employee.position?.trim());
+      setEmployeeReady(hasRequiredIdentity);
+      if (!hasRequiredIdentity) setEmployeeError("Your employee profile is missing required details. Please contact your administrator before submitting a claim.");
+    }).catch(() => {
+      if (active) setEmployeeError("Unable to load your employee profile. Please sign in again and retry.");
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleChange = e => {
     const { name, value, type, checked } = e.target;
@@ -122,7 +135,13 @@ export default function Reimbursements() {
   };
 
   const handleReset = ({ keepStatus = false } = {}) => {
-    setFormData(INIT_FORM);
+    setFormData((current) => ({
+      ...createInitialForm(),
+      employeeName: current.employeeName,
+      employeeId: current.employeeId,
+      department: current.department,
+      designation: current.designation,
+    }));
     setFiles({receipt:null,additionalProof:[]});
     setErrors({});
     if (!keepStatus) setSubmitStatus(null);
@@ -131,7 +150,7 @@ export default function Reimbursements() {
   const handleSubmit = async e => {
     e.preventDefault();
     setSubmitStatus(null);
-    if(!validate()) return;
+    if(!employeeReady || !validate()) return;
     setSubmitting(true);
     try {
       const description = [
@@ -211,25 +230,20 @@ export default function Reimbursements() {
 
             {/* ── 1. STAFF DETAILS ── */}
             <div className="rb-sec">
-              <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(255,107,53,.1)"}}>👤</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral}}>1 &Nbsp;·&Nbsp; Staff Details</p>
-              </div>
+              <div className="rb-sec-head"><p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral,margin:0}}>Staff Details</p></div>
+              {employeeError && <p role="alert" style={{fontSize:12,color:"#b91c1c",margin:"-6px 0 14px"}}>{employeeError}</p>}
               <div className="rb-grid-2">
                 <Field label="Employee Name" required error={errors.employeeName}>
-                  <input name="employeeName" value={formData.employeeName} onChange={handleChange} placeholder="Enter Full Name" className={`rb-input${errors.employeeName?" err":""}`}/>
+                  <input name="employeeName" value={formData.employeeName} readOnly placeholder="Employee profile unavailable" className={`rb-input${errors.employeeName?" err":""}`}/>
                 </Field>
                 <Field label="Employee ID" required error={errors.employeeId}>
-                  <input name="employeeId" value={formData.employeeId} onChange={handleChange} placeholder="Emp001" className={`rb-input${errors.employeeId?" err":""}`}/>
+                  <input name="employeeId" value={formData.employeeId} readOnly placeholder="Employee ID unavailable" className={`rb-input${errors.employeeId?" err":""}`}/>
                 </Field>
                 <Field label="Department" required error={errors.department}>
-                  <select name="department" value={formData.department} onChange={handleChange} className={`rb-input${errors.department?" err":""}`}>
-                    <option value="">Select Department</option>
-                    {DEPARTMENTS.map(d=><option key={d}>{d}</option>)}
-                  </select>
+                  <input name="department" value={formData.department} readOnly placeholder="Department unavailable" className={`rb-input${errors.department?" err":""}`}/>
                 </Field>
                 <Field label="Designation" required error={errors.designation}>
-                  <input name="designation" value={formData.designation} onChange={handleChange} placeholder="E.G. Software Engineer" className={`rb-input${errors.designation?" err":""}`}/>
+                  <input name="designation" value={formData.designation} readOnly placeholder="Designation unavailable" className={`rb-input${errors.designation?" err":""}`}/>
                 </Field>
                 <Field label="Date Of Request" required error={errors.requestDate}>
                   <input type="date" name="requestDate" value={formData.requestDate} onChange={handleChange} className={`rb-input${errors.requestDate?" err":""}`}/>
@@ -240,8 +254,7 @@ export default function Reimbursements() {
             {/* ── 2. EXPENSE CATEGORY ── */}
             <div className="rb-sec">
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(99,102,241,.1)"}}>🏷️</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#6366f1"}}>2 &Nbsp;·&Nbsp; Expense Category <span style={{color:T.coral}}>*</span></p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#6366f1",margin:0}}>Expense Category <span style={{color:T.coral}}>*</span></p>
               </div>
               <div className="rb-grid-3">
                 {REIMB_TYPES.map(type=>(
@@ -257,8 +270,7 @@ export default function Reimbursements() {
             {/* ── 3. EXPENSE DETAILS ── */}
             <div className="rb-sec">
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(0,194,168,.1)"}}>🧾</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal}}>3 &Nbsp;·&Nbsp; Expense Details</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal,margin:0}}>Expense Details</p>
               </div>
               <div className="rb-grid-2">
                 <div className="rb-grid-2-full">
@@ -283,8 +295,7 @@ export default function Reimbursements() {
             {/* ── 4. DOCUMENTS ── */}
             <div className="rb-sec">
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(217,119,6,.1)"}}>📎</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#d97706"}}>4 &Nbsp;·&Nbsp; Supporting Documents</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#d97706",margin:0}}>Supporting Documents</p>
               </div>
               <div className="rb-grid-2">
                 <Field label="Primary Bill / Receipt (PDF, JPG, PNG)" required error={errors.receipt}>
@@ -303,8 +314,7 @@ export default function Reimbursements() {
             {/* ── 5. PAYMENT METHOD ── */}
             <div className="rb-sec">
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(124,58,237,.1)"}}>💳</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#7c3aed"}}>5 &Nbsp;·&Nbsp; Reimbursement Method</p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:"#7c3aed",margin:0}}>Reimbursement Method</p>
               </div>
               <div className="rb-grid-2" style={{marginBottom:14}}>
                 {PAYMENT_MODES.map(mode=>(
@@ -323,8 +333,7 @@ export default function Reimbursements() {
             {/* ── 6. CLAIM JUSTIFICATION ── */}
             <div className="rb-sec">
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(255,107,53,.1)"}}>📝</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral}}>6 &Nbsp;·&Nbsp; Claim Justification <span style={{fontFamily:"DM Sans",fontWeight:400,fontSize:11,color:"#94a3b8"}}>(1–2 Lines)</span></p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.coral,margin:0}}>Claim Justification <span style={{fontFamily:"DM Sans",fontWeight:400,fontSize:11,color:"#94a3b8"}}>(1–2 Lines)</span></p>
               </div>
               <Field label="" required error={errors.claimReason}>
                 <textarea rows={2} name="claimReason" value={formData.claimReason} onChange={handleChange}
@@ -336,9 +345,8 @@ export default function Reimbursements() {
             {/* ── 7. ADDITIONAL INFO ── */}
             <div className="rb-sec">
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(100,116,139,.1)"}}>📌</div>
                 <div>
-                  <p className="fd" style={{fontSize:13,fontWeight:800,color:"#64748b"}}>7 &Nbsp;·&Nbsp; Additional Information</p>
+                  <p className="fd" style={{fontSize:13,fontWeight:800,color:"#64748b",margin:0}}>Additional Information</p>
                   <p style={{fontSize:11,color:"#94a3b8",marginTop:2}}>Optional — Some Companies Require These Details.</p>
                 </div>
               </div>
@@ -361,8 +369,7 @@ export default function Reimbursements() {
             {/* ── 8. DECLARATION ── */}
             <div className="rb-sec" style={{borderBottom:"none"}}>
               <div className="rb-sec-head">
-                <div className="rb-sec-ico" style={{background:"rgba(0,194,168,.1)"}}>✅</div>
-                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal}}>8 &Nbsp;·&Nbsp; Declaration <span style={{color:T.coral}}>*</span></p>
+                <p className="fd" style={{fontSize:13,fontWeight:800,color:T.teal,margin:0}}>Declaration <span style={{color:T.coral}}>*</span></p>
               </div>
               <label style={{display:"flex",alignItems:"flex-start",gap:10,cursor:"pointer",padding:"12px 14px",borderRadius:12,background:formData.declaration?"rgba(0,194,168,.05)":"#f8faff",border:`1.5px solid ${formData.declaration?"rgba(0,194,168,.3)":T.border}`,transition:"all .15s"}}>
                 <input type="checkbox" name="declaration" checked={formData.declaration} onChange={handleChange} style={{accentColor:T.teal,width:16,height:16,marginTop:1,flexShrink:0}}/>
@@ -377,7 +384,7 @@ export default function Reimbursements() {
           {/* ── ACTIONS ── */}
           <div style={{display:"flex",justifyContent:"flex-end",gap:10,marginTop:18}}>
             <button type="button" onClick={handleReset} disabled={submitting} className="rb-btn-ghost">Discard</button>
-            <button type="submit" disabled={submitting} className="rb-btn-primary">
+            <button type="submit" disabled={submitting || !employeeReady} className="rb-btn-primary">
               {submitting?"Submitting…":"Submit Claim"}
             </button>
           </div>

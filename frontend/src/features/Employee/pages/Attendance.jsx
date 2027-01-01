@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import api from "@/lib/apiClient";
 
+const getDateWorkOverride = (schedule, dateKey) => (Array.isArray(schedule?.dateOverrides) ? schedule.dateOverrides : [])
+  .find(item => item?.from && dateKey >= item.from && dateKey <= (item.to || item.from));
+
 const requestAttendanceLocation = (required) => {
   if (!required) return Promise.resolve({});
   if (!navigator.geolocation) return Promise.reject(new Error("This device cannot provide GPS. Geofenced attendance requires location access."));
@@ -25,7 +28,7 @@ const attendanceNeedsOfficeLocation = (effective) => {
   const mode = String(effective?.effectiveWorkMode || effective?.workMode || "").toUpperCase();
   return mode !== "WFH" && mode !== "OFF";
 };
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 const monthNames = [
   "January","February","March","April","May","June",
@@ -84,17 +87,19 @@ const STATUS_CFG = {
 const getCodeInfo = (status) => {
   const s = String(status || "").toUpperCase().trim();
   if (s === "HALF_DAY" || s === "HALF" || s === "HALF DAY")
-    return { code: "HD", color: "#14b8a6", label: "Half Day" };
+    return { code: "HD", color: "#eab308", label: "Half Day" };
   if (s === "PRESENT" || s === "WORKING" || s === "FULL" ||
       s === "FULL_DAY" || s === "COMPLETED" || s === "ON_BREAK")
-    return { code: "P", color: "#0ea5e9", label: "Present" };
+    return { code: "P", color: "#16a34a", label: "Present" };
   if (s.includes("LEAVE") || s.includes("SICK"))
     return { code: "L", color: "#8b5cf6", label: "Leave" };
+  if (s === "WEEKLY_OFF" || s.includes("WEEKEND") || s.includes("WEEKLY_OFF"))
+    return { code: "H", color: "#94a3b8", label: "Weekly Off" };
   if (s === "HOLIDAY" || s === "PUBLIC_HOLIDAY" ||
-      s.includes("HOLIDAY") || s.includes("COMP") || s.includes("WEEKEND"))
-    return { code: "H", color: "#eab308", label: "Holiday" };
+      s.includes("HOLIDAY") || s.includes("COMP"))
+    return { code: "H", color: "#94a3b8", label: "Holiday" };
   if (s === "ABSENT" || s === "NOSHOW" || s === "NO_SHOW" || s.includes("ABSENT"))
-    return { code: "A", color: "#f97316", label: "Absent" };
+    return { code: "A", color: "#dc2626", label: "Absent" };
   return null;
 };
 
@@ -117,8 +122,15 @@ const CSS = `
   margin-bottom: 16px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0;
 }
+.attendance-identity { display:flex; align-items:center; gap:10px; flex:0 1 auto; min-width:0; }
+.attendance-avatar { position:relative; width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#f97316,#fb923c); display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; font-weight:900; flex:0 0 38px; overflow:hidden; }
+.attendance-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.attendance-employee-name { min-width:0; max-width:clamp(100px,24vw,260px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:900; color:#0f172a; }
+.attendance-actions { margin-left:18px; }
+.attendance-status, .attendance-status + .ctrl-divider, .attendance-present, .attendance-present-divider { display:none !important; }
 .ctrl-divider {
   width: 1.5px; background: #f1f5f9;
   align-self: stretch; margin: 0 16px; flex-shrink: 0;
@@ -216,6 +228,14 @@ const CSS = `
 @keyframes fadeUp  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 .anim  { animation: fadeUp .3s ease both; }
 .anim2 { animation: fadeUp .3s .06s ease both; }
+@media (max-width: 760px) {
+  .atd .ctrl-panel { row-gap:10px; column-gap:12px; }
+  .atd .attendance-actions { margin-left:0; }
+  .atd .ctrl-panel > .ctrl-divider { display:none; }
+  .atd .attendance-employee-name { max-width:clamp(100px,34vw,220px); }
+  .atd .employee-attendance-calendar { grid-template-columns: minmax(0, 1fr) !important; }
+  .atd .employee-attendance-calendar > aside { grid-column: 1; min-width: 0; }
+}
 `;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -229,6 +249,39 @@ function AttendanceModal({ children, onClose, title }) {
         </div>
         <div style={{ padding:"20px", overflowY:"auto", flex:1 }}>{children}</div>
       </div>
+    </div>
+  );
+}
+
+function notifyAttendance(message) {
+  window.dispatchEvent(new CustomEvent("attendance:notice", { detail: String(message || "Something went wrong.") }));
+}
+
+function AttendanceNotice({ message, onClose }) {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    if (!message) return undefined;
+    closeRef.current?.focus();
+    const handleKeyDown = event => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [message, onClose]);
+  if (!message) return null;
+  return (
+    <div role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }} style={{ position:"fixed", inset:0, zIndex:100, padding:20, background:"rgba(15,23,42,.48)", backdropFilter:"blur(5px)", display:"grid", placeItems:"center" }}>
+      <section role="alertdialog" aria-modal="true" aria-labelledby="attendance-notice-title" aria-describedby="attendance-notice-message" style={{ width:"min(100%,440px)", background:"#fff", border:"1px solid #e2e8f0", borderRadius:20, padding:24, boxShadow:"0 24px 70px rgba(15,23,42,.24)", animation:"fadeUp .18s ease both" }}>
+        <div style={{ display:"flex", alignItems:"flex-start", gap:14 }}>
+          <span style={{ flex:"0 0 42px", width:42, height:42, borderRadius:14, display:"grid", placeItems:"center", color:"#c2410c", background:"#fff7ed", border:"1px solid #fed7aa" }}><AlertTriangle size={21}/></span>
+          <div style={{ minWidth:0, flex:1 }}>
+            <h2 id="attendance-notice-title" style={{ margin:"2px 0 6px", color:"#0f172a", fontSize:17, fontWeight:800 }}>Attendance needs attention</h2>
+            <p id="attendance-notice-message" style={{ margin:0, color:"#475569", fontSize:14, lineHeight:1.6, overflowWrap:"anywhere" }}>{message}</p>
+          </div>
+          <button type="button" aria-label="Close notice" onClick={onClose} style={{ border:0, background:"transparent", color:"#64748b", padding:4, cursor:"pointer" }}><X size={19}/></button>
+        </div>
+        <div style={{ display:"flex", justifyContent:"flex-end", marginTop:22 }}>
+          <button ref={closeRef} type="button" onClick={onClose} style={{ minWidth:92, minHeight:42, padding:"0 18px", border:0, borderRadius:11, background:"linear-gradient(135deg,#f97316,#fb6b35)", color:"white", fontSize:13, fontWeight:800, cursor:"pointer", boxShadow:"0 5px 14px rgba(249,115,22,.22)" }}>Close</button>
+        </div>
+      </section>
     </div>
   );
 }
@@ -250,27 +303,26 @@ export default function Attendance() {
   const [workStartedToday, setWorkStartedToday] = useState(false);
   const [autoClockOutMsg,  setAutoClockOutMsg]  = useState(null);
   const [showDailyReport, setShowDailyReport] = useState(false);
+  const [attendanceNotice, setAttendanceNotice] = useState("");
   const [reportTasks, setReportTasks] = useState("");
   const [reportRemarks, setReportRemarks] = useState("");
   const [savingReport, setSavingReport] = useState(false);
   const [workAssignment, setWorkAssignment] = useState(null);
-  const [requestConfig, setRequestConfig] = useState({ policy: null, offices: [], shifts: [] });
-  const [changeRequests, setChangeRequests] = useState([]);
-  const [changeDraft, setChangeDraft] = useState({ requestType: "WORK_MODE_CHANGE", workMode: "", shiftId: "", primaryOfficeId: "", effectiveFrom: new Date().toISOString().slice(0, 10), scheduleJson: "{}", reason: "" });
-  const [requestBusy, setRequestBusy] = useState(false);
-  const [requestNotice, setRequestNotice] = useState("");
+  const [shiftOptions, setShiftOptions] = useState([]);
+
+  useEffect(() => {
+    const handleNotice = event => setAttendanceNotice(event.detail || "Something went wrong.");
+    window.addEventListener("attendance:notice", handleNotice);
+    return () => window.removeEventListener("attendance:notice", handleNotice);
+  }, []);
 
   useEffect(() => {
     Promise.all([
       api.get("/api/work-arrangements/me/effective"),
-      api.get("/api/work-arrangements/policy"),
-      api.get("/api/work-arrangements/offices"),
       api.get("/api/work-arrangements/shifts"),
-      api.get("/api/work-arrangements/requests/mine"),
-    ]).then(([assignment, policy, offices, shifts, requests]) => {
+    ]).then(([assignment, shifts]) => {
       setWorkAssignment(assignment.data?.data || null);
-      setRequestConfig({ policy: policy.data?.data, offices: offices.data?.data || [], shifts: shifts.data?.data || [] });
-      setChangeRequests(requests.data?.data || []);
+      setShiftOptions(shifts.data?.data || []);
     }).catch(() => {});
   }, []);
 
@@ -281,24 +333,6 @@ export default function Attendance() {
       .then(response=>setCalendarDetailRecords(response.data?.data?.dailyRecords||[]))
       .catch(()=>setCalendarDetailRecords([]));
   },[selectedYear,selectedMonth]);
-
-  const submitWorkChangeRequest = async (event) => {
-    event.preventDefault();
-    setRequestBusy(true); setRequestNotice("");
-    try {
-      const response = await api.post("/api/work-arrangements/requests", {
-        ...changeDraft,
-        shiftId: changeDraft.shiftId ? Number(changeDraft.shiftId) : null,
-        primaryOfficeId: changeDraft.primaryOfficeId ? Number(changeDraft.primaryOfficeId) : null,
-        scheduleJson: changeDraft.scheduleJson || null,
-      });
-      setChangeRequests((current) => [response.data.data, ...current]);
-      setRequestNotice("Your work arrangement request was submitted.");
-      setChangeDraft({ ...changeDraft, reason: "" });
-    } catch (error) {
-      setRequestNotice(error.response?.data?.message || "Could not submit your request.");
-    } finally { setRequestBusy(false); }
-  };
 
   const intervalRef  = useRef(null);
   const autoCheckRef = useRef(null);
@@ -313,7 +347,8 @@ export default function Attendance() {
   const [yearData,    setYearData]    = useState({});
   const [loadingYear, setLoadingYear] = useState(false);
 
-  const empName = localStorage.getItem("userName") || "Employee";
+  const empName = localStorage.getItem("employeeName") || localStorage.getItem("userName") || "Employee";
+  const empPhotoUrl = localStorage.getItem("employeePhotoUrl") || localStorage.getItem("profilePhotoUrl") || "";
 
   const getUserKey = (key) => {
     const uid = localStorage.getItem("userId");
@@ -396,9 +431,7 @@ export default function Attendance() {
     const dk      = `${mk}-${String(dayNum).padStart(2, "0")}`;
     const mdata   = yearData[mk] || {};
     const bd      = mdata[dk] || mdata.days?.find?.(x => x.date === dk);
-    const isWknd  = new Date(year, month, dayNum).getDay() % 6 === 0;
     if (bd?.status) return bd.status;
-    if (isWknd)     return "HOLIDAY";
     return null;
   };
 
@@ -563,9 +596,9 @@ export default function Attendance() {
 
   // ── Clock In ──────────────────────────────────────────────────────────────
   const startWork = async () => {
-    if (workStartedToday) { alert("Shift Already Started Today."); return; }
+    if (workStartedToday) { notifyAttendance("Shift Already Started Today."); return; }
     const uid  = Number(localStorage.getItem("userId"));
-    if (!uid) { alert("Not Logged In."); return; }
+    if (!uid) { notifyAttendance("Not Logged In."); return; }
     try {
       let location = {};
       const assignmentResponse = await api.get("/api/work-arrangements/me/effective").catch(() => null);
@@ -573,7 +606,7 @@ export default function Attendance() {
       location = await requestAttendanceLocation(attendanceNeedsOfficeLocation(effective));
       const r = await api.post("/api/attendance/start-work", { employeeId: uid, ...location });
       const parsed = r.data;
-      if (!parsed?.success && parsed?.message) { alert(parsed.message); return; }
+      if (!parsed?.success && parsed?.message) { notifyAttendance(parsed.message); return; }
       const ts = nowIST();
       setShiftStartTime(ts); setShiftDate(todayKey);
       setStatus("working"); setWorkStartedToday(true); setWorkSeconds(0);
@@ -585,19 +618,19 @@ export default function Attendance() {
       intervalRef.current = setInterval(() => setWorkSeconds(p => p + 1), 1000);
       fetchedYearRef.current = null;
       fetchYearData(selectedYear);
-    } catch (error) { alert(error.response?.data?.message || "Unable to start work. Please try again."); }
+    } catch (error) { notifyAttendance(error.response?.data?.message || "Unable to start work. Please try again."); }
   };
 
   // ── Clock Out ─────────────────────────────────────────────────────────────
   const endWork = async () => {
     const uid  = Number(localStorage.getItem("userId"));
-    if (!uid) { alert("Not Logged In."); return; }
+    if (!uid) { notifyAttendance("Not Logged In."); return; }
     try {
       const effective = workAssignment || (await api.get("/api/work-arrangements/me/effective")).data?.data;
       const location = await requestAttendanceLocation(attendanceNeedsOfficeLocation(effective));
       const r = await api.post("/api/attendance/end-work", { employeeId: uid, ...location });
       const parsed = r.data;
-      if (!parsed?.success && parsed?.message) { alert(parsed.message); return; }
+      if (!parsed?.success && parsed?.message) { notifyAttendance(parsed.message); return; }
       if (intervalRef.current)  { clearInterval(intervalRef.current);  intervalRef.current  = null; }
       if (autoCheckRef.current) { clearInterval(autoCheckRef.current); autoCheckRef.current = null; }
       const ts = nowIST();
@@ -608,7 +641,7 @@ export default function Attendance() {
       setShowDailyReport(true);
       fetchedYearRef.current = null;
       fetchYearData(selectedYear);
-    } catch (error) { alert(error?.response?.data?.message || error.message || "Network error."); }
+    } catch (error) { notifyAttendance(error?.response?.data?.message || error.message || "Network error."); }
   };
 
   const submitDailyReport = async () => {
@@ -621,7 +654,7 @@ export default function Attendance() {
       setReportTasks("");
       setReportRemarks("");
     } catch (e) {
-      alert(e?.response?.data?.message || "Unable to save the daily work report.");
+      notifyAttendance(e?.response?.data?.message || "Unable to save the daily work report.");
     } finally { setSavingReport(false); }
   };
 
@@ -643,7 +676,7 @@ export default function Attendance() {
       }
       fetchedYearRef.current = null;
       fetchYearData(selectedYear);
-    } catch (e) { alert(e?.response?.data?.message || "Unable to update break status."); }
+    } catch (e) { notifyAttendance(e?.response?.data?.message || "Unable to update break status."); }
     finally { setAttendanceActionBusy(false); }
   };
 
@@ -664,16 +697,16 @@ export default function Attendance() {
     const [sub, setSub]     = useState(false);
     const go = async () => {
       const reason = reasonRef.current?.value || "";
-      if (!start || !end || !reason.trim()) { alert("Fill All Fields."); return; }
+      if (!start || !end || !reason.trim()) { notifyAttendance("Fill All Fields."); return; }
       const eid = Number(localStorage.getItem("userId"));
-      if (!eid) { alert("Not Logged In."); return; }
+      if (!eid) { notifyAttendance("Not Logged In."); return; }
       setSub(true);
       try {
         const r = await api.post("/api/leaves/apply", { employeeId:eid, type, startDate:start, endDate:end, reason:reason.trim() });
         const res = r.data;
-        if (!res?.success && res?.message) { alert(res.message); setSub(false); return; }
-        alert("Leave Submitted!"); onSubmit({});
-      } catch { alert("Error."); } finally { setSub(false); }
+        if (!res?.success && res?.message) { notifyAttendance(res.message); setSub(false); return; }
+        onSubmit({});
+      } catch { notifyAttendance("Error."); } finally { setSub(false); }
     };
     return (
       <div style={{ display:"flex", flexDirection:"column", gap:13 }}>
@@ -706,16 +739,16 @@ export default function Attendance() {
     const [sub, setSub]   = useState(false);
     const go = async () => {
       const reason = reasonRef.current?.value || "";
-      if (!date || !reason.trim()) { alert("Fill All Fields."); return; }
+      if (!date || !reason.trim()) { notifyAttendance("Fill All Fields."); return; }
       const eid = Number(localStorage.getItem("userId"));
-      if (!eid) { alert("Not Logged In."); return; }
+      if (!eid) { notifyAttendance("Not Logged In."); return; }
       setSub(true);
       try {
         const r = await api.post("/api/attendance/correction-request", { employeeId:eid, date, reason:reason.trim(), action:"mark_present" });
         const res = r.data;
-        if (!res?.success && res?.message) { alert(res.message); setSub(false); return; }
-        alert("Request Sent!"); onSubmit({ date, reason });
-      } catch { alert("Error."); } finally { setSub(false); }
+        if (!res?.success && res?.message) { notifyAttendance(res.message); setSub(false); return; }
+        onSubmit({ date, reason });
+      } catch { notifyAttendance("Error."); } finally { setSub(false); }
     };
     return (
       <div style={{ display:"flex", flexDirection:"column", gap:13 }}>
@@ -734,28 +767,6 @@ export default function Attendance() {
     <div className="atd">
       <style>{CSS}</style>
 
-      {workAssignment?.assigned && <div className="anim" style={{ display:"flex", flexWrap:"wrap", gap:"8px 18px", padding:"12px 16px", marginBottom:12, background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:12, color:"#1e3a8a", fontSize:12, fontWeight:700 }}>
-        <span>Work mode: {workAssignment.workMode}</span>
-        {workAssignment.shiftName && <span>Shift: {workAssignment.shiftName}</span>}
-        {workAssignment.officeName && <span>Office: {workAssignment.officeName}</span>}
-        <span>Effective from {workAssignment.effectiveFrom}</span>
-      </div>}
-
-      {requestConfig.policy?.id && <details className="anim" style={{ marginBottom:12, padding:"13px 16px", background:"#fff", border:"1px solid #e2e8f0", borderRadius:12 }}>
-        <summary style={{ cursor:"pointer", fontWeight:800, color:"#334155" }}>Request A Work Mode, Shift, Or Office Change</summary>
-        <form onSubmit={submitWorkChangeRequest} style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:12, marginTop:14 }}>
-          <label style={{ fontSize:12, fontWeight:700, color:"#475569" }}>Request Type<select required value={changeDraft.requestType} onChange={(e)=>setChangeDraft({...changeDraft,requestType:e.target.value})}><option value="WORK_MODE_CHANGE">Work Mode Change</option><option value="SHIFT_CHANGE">Shift Change</option><option value="OFFICE_CHANGE">Office Change</option><option value="TEMPORARY_ARRANGEMENT">Temporary Arrangement</option></select></label>
-          <label style={{ fontSize:12, fontWeight:700, color:"#475569" }}>Requested Mode<select required value={changeDraft.workMode} onChange={(e)=>setChangeDraft({...changeDraft,workMode:e.target.value})}><option value="">Select Mode</option>{[["wfoEnabled","WFO"],["wfhEnabled","WFH"],["hybridEnabled","HYBRID"],["rotationalEnabled","ROTATIONAL"],["flexibleEnabled","FLEXIBLE"]].filter(([key])=>requestConfig.policy[key]).map(([,mode])=><option key={mode} value={mode}>{mode}</option>)}</select></label>
-          {changeDraft.workMode!=="FLEXIBLE"&&<label style={{ fontSize:12, fontWeight:700, color:"#475569" }}>Shift<select required value={changeDraft.shiftId} onChange={(e)=>setChangeDraft({...changeDraft,shiftId:e.target.value})}><option value="">Select Shift</option>{requestConfig.shifts.map((item)=><option key={item.id} value={item.id}>{item.shiftName}</option>)}</select></label>}
-          {["WFO","HYBRID","ROTATIONAL"].includes(changeDraft.workMode)&&<label style={{ fontSize:12, fontWeight:700, color:"#475569" }}>Office<select required value={changeDraft.primaryOfficeId} onChange={(e)=>setChangeDraft({...changeDraft,primaryOfficeId:e.target.value})}><option value="">Select Office</option>{requestConfig.offices.map((item)=><option key={item.id} value={item.id}>{item.officeName}</option>)}</select></label>}
-          <label style={{ fontSize:12, fontWeight:700, color:"#475569" }}>Effective Date<input required type="date" value={changeDraft.effectiveFrom} onChange={(e)=>setChangeDraft({...changeDraft,effectiveFrom:e.target.value})}/></label>
-          {["HYBRID","ROTATIONAL","FLEXIBLE"].includes(changeDraft.workMode)&&<label style={{ gridColumn:"1/-1", fontSize:12, fontWeight:700, color:"#475569" }}>Proposed Schedule<textarea required rows={4} value={changeDraft.scheduleJson} onChange={(e)=>setChangeDraft({...changeDraft,scheduleJson:e.target.value})}/><small>{changeDraft.workMode === "HYBRID" ? 'For each day use WFO, WFH, or OFF. Example: {"MONDAY":"WFO","TUESDAY":"WFH","WEDNESDAY":"WFO","THURSDAY":"WFH","FRIDAY":"WFO","SATURDAY":"OFF","SUNDAY":"OFF"}.' : "Use the schedule format described by your HR team."}</small></label>}
-          <label style={{ gridColumn:"1/-1", fontSize:12, fontWeight:700, color:"#475569" }}>Reason<textarea required maxLength={1000} rows={2} value={changeDraft.reason} onChange={(e)=>setChangeDraft({...changeDraft,reason:e.target.value})}/></label>
-          <div style={{ gridColumn:"1/-1", display:"flex", alignItems:"center", gap:12 }}><button className="punch-btn btn-green" disabled={requestBusy}>{requestBusy?"Sending…":"Submit request"}</button>{requestNotice&&<span role="status" style={{ fontSize:12, color:"#475569" }}>{requestNotice}</span>}</div>
-        </form>
-        {changeRequests.length>0&&<div style={{ marginTop:14, borderTop:"1px solid #e2e8f0", paddingTop:10 }}><strong style={{ fontSize:12 }}>Request History</strong>{changeRequests.slice(0,5).map((request)=><div key={request.id} style={{ fontSize:12, padding:"6px 0", color:"#475569" }}>{request.requestType.replaceAll("_"," ")} · {request.proposedWorkMode} · {request.status} · {request.effectiveFrom}</div>)}</div>}
-      </details>}
-
       {autoClockOutMsg && (
         <div className="auto-banner anim">
           <span>⏰</span>
@@ -768,16 +779,17 @@ export default function Attendance() {
       {/* ────── TOP CONTROL BAR ────── */}
       <div className="ctrl-panel anim">
 
-        <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
-          <div style={{ width:38, height:38, borderRadius:11, background:"linear-gradient(135deg,#f97316,#fb923c)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:15, fontWeight:900, flexShrink:0 }}>
-            {empName.charAt(0).toUpperCase()}
+        <div className="attendance-identity">
+          <div className="attendance-avatar">
+            <span>{empName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "E"}</span>
+            {empPhotoUrl && <img src={empPhotoUrl} alt="" onError={event => { event.currentTarget.style.display = "none"; }} />}
           </div>
-          <p style={{ fontSize:14, fontWeight:900, color:"#0f172a", whiteSpace:"nowrap" }}>{empName}</p>
+          <p className="attendance-employee-name" title={empName}>{empName}</p>
         </div>
 
         <div className="ctrl-divider" />
 
-        <div style={{ flexShrink:0 }}>
+        <div className="attendance-status" style={{ flexShrink:0 }}>
           <span style={{
             padding:"4px 12px", borderRadius:999, fontSize:11, fontWeight:800, whiteSpace:"nowrap",
             background: status==="working" ? "#fff7ed" : status==="completed" ? "#f0fdf4" : "#f8fafc",
@@ -810,9 +822,9 @@ export default function Attendance() {
           </>
         )}
 
-        <div className="ctrl-divider" />
+        <div className="ctrl-divider attendance-present-divider" />
 
-        <div className="time-stat" style={{ minWidth:90 }}>
+        <div className="time-stat attendance-present" style={{ minWidth:90 }}>
           <span className="time-label">Present</span>
           <span className="time-value" style={{ color:"#f97316", fontSize:16 }}>{yearStats.present}</span>
           <span style={{ fontSize:9, color:"#94a3b8", fontWeight:600, textTransform:"uppercase", letterSpacing:".05em" }}>
@@ -820,23 +832,23 @@ export default function Attendance() {
           </span>
         </div>
 
-        <div className="ctrl-divider" />
+        <div className="ctrl-divider attendance-present-divider" />
 
-        <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
+        <div className="attendance-actions" style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
           {status === "notstarted" && (
             <button className="punch-btn btn-green" onClick={startWork} disabled={workStartedToday}>
-              ▶ Clock In
+              ▶ Start Work
             </button>
           )}
           {status === "working" && (
             <>
-            <button className="punch-btn" onClick={() => changeBreakState("break")} disabled={attendanceActionBusy}>☕ Break</button>
+            <button className="punch-btn" onClick={() => changeBreakState("break")} disabled={attendanceActionBusy}>☕ Take Break</button>
             <button className="punch-btn btn-red" onClick={endWork} disabled={attendanceActionBusy}>
-              ⏹ Clock Out
+              ⏹ End Work
             </button>
             </>
           )}
-          {status === "on_break" && <button className="punch-btn btn-green" onClick={() => changeBreakState("resume")} disabled={attendanceActionBusy}>▶ Resume</button>}
+          {status === "on_break" && <button className="punch-btn btn-green" onClick={() => changeBreakState("resume")} disabled={attendanceActionBusy}>▶ Resume Work</button>}
           {status === "completed" && (
             <span style={{ fontSize:13, fontWeight:800, color:"#059669", background:"#f0fdf4", border:"1.5px solid #bbf7d0", padding:"6px 14px", borderRadius:10 }}>
               ✓ Done
@@ -846,7 +858,7 @@ export default function Attendance() {
       </div>
 
       {/* Employee calendar uses the same Monday-first month grid as Admin. */}
-      <section className="anim2" style={{ background:"#fff", border:"1px solid #e2e8f0", borderRadius:14, padding:16, overflowX:"auto", display:"grid", gridTemplateColumns:calendarDetailDate?"minmax(0,1.55fr) minmax(300px,.8fr)":"minmax(0,1fr)", gap:14, alignItems:"start" }}>
+      <section className="anim2 employee-attendance-calendar" style={{ background:"#fff", border:"1px solid #e2e8f0", borderRadius:14, padding:16, overflowX:"auto", display:"grid", gridTemplateColumns:calendarDetailDate?"minmax(0,1.55fr) minmax(300px,.8fr)":"minmax(0,1fr)", gap:14, alignItems:"start" }}>
         <header style={{ display:"flex", gridColumn:"1 / -1", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:0, flexWrap:"wrap" }}>
           <strong style={{ color:"#0f172a", fontSize:16 }}>Attendance Calendar</strong>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -854,7 +866,6 @@ export default function Attendance() {
             <b aria-live="polite" style={{ minWidth:145, textAlign:"center", color:"#0f172a", fontSize:14 }}>{new Date(selectedYear,selectedMonth,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</b>
             <button type="button" className="punch-btn" aria-label="Next Month" title="Next Month" style={{ width:38, height:38, padding:0, background:"#fff", color:"#334155", border:"1px solid #cbd5e1", boxShadow:"0 1px 3px rgba(15,23,42,.08)" }} onClick={() => { setCalendarDetailDate(""); if(selectedMonth===11){setSelectedYear(y=>y+1);setSelectedMonth(0);}else setSelectedMonth(m=>m+1); }}><ChevronRight size={19}/></button>
             <button type="button" className="punch-btn" style={{ height:38, padding:"0 13px", background:"#fff7ed", color:"#ea580c", border:"1px solid #fed7aa" }} onClick={() => {setCalendarDetailDate("");setSelectedYear(today.getFullYear());setSelectedMonth(today.getMonth());}}>Today</button>
-            <input aria-label="Choose Attendance Date" type="date" value={calendarDetailDate} onChange={event=>{setCalendarDetailDate(event.target.value);const parts=event.target.value.split("-").map(Number);if(parts.length===3){setSelectedYear(parts[0]);setSelectedMonth(parts[1]-1);}}} style={{height:38,padding:"0 9px",border:"1px solid #cbd5e1",borderRadius:9,color:"#334155"}}/>
           </div>
         </header>
         {loadingYear ? <div style={{padding:30,textAlign:"center",color:"#64748b"}}>Loading Attendance…</div> : <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(100px,1fr))",minWidth:700,gap:1,background:"#e2e8f0",borderRadius:10,overflow:"hidden"}}>
@@ -867,7 +878,21 @@ export default function Attendance() {
             const outsideMonth=dateMonth!==selectedMonth||dateYear!==selectedYear;
             const raw=getDayStatus(dateYear,dateMonth,day),info=getCodeInfo(raw),isToday=dt.toDateString()===today.toDateString(),isFuture=dt>today;
             const colors={PRESENT:"#16a34a",WORKING:"#16a34a",COMPLETED:"#16a34a",FULL_DAY:"#16a34a",HALF_DAY:"#eab308",LEAVE:"#8b5cf6",SICK_LEAVE:"#8b5cf6",ABSENT:"#dc2626",HOLIDAY:"#94a3b8",ON_BREAK:"#0ea5e9"},color=colors[String(raw||"").toUpperCase()]||info?.color||"#64748b";
-            const dateKey=String(dateYear)+"-"+String(dateMonth+1).padStart(2,"0")+"-"+String(day).padStart(2,"0"); let dailySchedule={}; try{dailySchedule=JSON.parse(workAssignment?.schedule||"{}");}catch{} const baseWorkMode=String(workAssignment?.workMode||"").toUpperCase(), weekdayName=dt.toLocaleDateString("en-US",{weekday:"long"}).toUpperCase(), assignmentInRange=workAssignment?.effectiveFrom&&dateKey>=workAssignment.effectiveFrom&&(!workAssignment.effectiveTo||dateKey<=workAssignment.effectiveTo); let dailyMode=["HYBRID","ROTATIONAL"].includes(baseWorkMode)?(dailySchedule[weekdayName]||baseWorkMode):workAssignment?.workMode, assignedShiftId=workAssignment?.shiftId; if(baseWorkMode==="ROTATIONAL"&&Array.isArray(dailySchedule.rotation)&&dailySchedule.rotation.length){const anchor=new Date((dailySchedule.anchorDate||workAssignment.effectiveFrom)+"T12:00:00"),week=Math.floor((dt-anchor)/604800000),entry=dailySchedule.rotation[((week%dailySchedule.rotation.length)+dailySchedule.rotation.length)%dailySchedule.rotation.length]||{};dailyMode=entry.workMode||entry.mode||baseWorkMode;assignedShiftId=entry.shiftId||assignedShiftId;} const assignedShift=requestConfig.shifts.find(item=>String(item.id)===String(assignedShiftId))||requestConfig.shifts.find(item=>item.shiftName===workAssignment?.shiftName); return <div key={dateKey} onClick={()=>{setCalendarDetailDate(dateKey);if(outsideMonth){setSelectedYear(dateYear);setSelectedMonth(dateMonth);}}} style={{minHeight:96,padding:9,background:calendarDetailDate===dateKey?"#fff7ed":isToday?"#fff7ed":outsideMonth?"#f8fafc":"#fff",outline:calendarDetailDate===dateKey?"2px solid #f97316":undefined,outlineOffset:"-2px"}}><b style={{fontSize:12,color:isToday?"#f97316":outsideMonth?"#94a3b8":"#0f172a",fontWeight:outsideMonth?600:800}}>{day}</b>{assignmentInRange&&dailyMode&&<div style={{marginTop:5,display:"inline-block",padding:"3px 6px",borderRadius:5,background:String(dailyMode).toUpperCase()==="OFF"?"#f1f5f9":"#eff6ff",color:String(dailyMode).toUpperCase()==="OFF"?"#64748b":"#2563eb",fontSize:9,fontWeight:800}}>{dailyMode}</div>}{assignmentInRange&&assignedShift&&String(dailyMode).toUpperCase()!=="OFF"&&<div style={{marginTop:3,fontSize:9,color:"#475569",fontWeight:700}}>{assignedShift.shiftName} · {assignedShift.startTime?.slice(0,5)}–{assignedShift.endTime?.slice(0,5)}</div>}{!isFuture&&info&&<div title={info.label} style={{marginTop:10,display:"inline-block",padding:"4px 7px",borderRadius:5,background:`${color}18`,color,borderLeft:`3px solid ${color}`,fontSize:10,fontWeight:800,opacity:outsideMonth ? 0.75 : 1}}>{info.label}</div>}</div>;
+            const dateKey=String(dateYear)+"-"+String(dateMonth+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+            const monthData=yearData[dateKey.slice(0,7)]||{}, calendarRecord=monthData[dateKey]||monthData.days?.find(item=>item.date===dateKey);
+            let dailySchedule={}; try { dailySchedule=JSON.parse(workAssignment?.schedule||"{}"); } catch {}
+            const baseWorkMode=String(workAssignment?.workMode||"").toUpperCase(), weekdayName=dt.toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();
+            const weeklyEntry=dailySchedule[weekdayName];
+            let dailyMode=["HYBRID","ROTATIONAL"].includes(baseWorkMode)?(typeof weeklyEntry==="object"?(weeklyEntry.workMode||weeklyEntry.mode||baseWorkMode):(weeklyEntry||baseWorkMode)):workAssignment?.workMode;
+            let assignedShiftId=workAssignment?.shiftId;
+            if(baseWorkMode==="HYBRID"&&weeklyEntry&&typeof weeklyEntry==="object"&&weeklyEntry.shiftId)assignedShiftId=weeklyEntry.shiftId;
+            const assignmentInRange=Boolean(calendarRecord?.workMode)||(workAssignment?.effectiveFrom&&dateKey>=workAssignment.effectiveFrom&&(!workAssignment.effectiveTo||dateKey<=workAssignment.effectiveTo));
+            if(baseWorkMode==="ROTATIONAL"&&Array.isArray(dailySchedule.rotation)&&dailySchedule.rotation.length){const anchor=new Date((dailySchedule.anchorDate||workAssignment.effectiveFrom)+"T12:00:00"),week=Math.floor((dt-anchor)/604800000),entry=dailySchedule.rotation[((week%dailySchedule.rotation.length)+dailySchedule.rotation.length)%dailySchedule.rotation.length]||{};dailyMode=entry.workMode||entry.mode||baseWorkMode;assignedShiftId=entry.shiftId||assignedShiftId;}
+            const dateOverride=getDateWorkOverride(dailySchedule,dateKey);
+            dailyMode=calendarRecord?.workMode||dateOverride?.workMode||dailyMode;
+            assignedShiftId=calendarRecord?.shiftId||dateOverride?.shiftId||assignedShiftId;
+            const assignedShift=shiftOptions.find(item=>String(item.id)===String(assignedShiftId))||shiftOptions.find(item=>item.shiftName===workAssignment?.shiftName);
+            return <div key={dateKey} onClick={()=>{setCalendarDetailDate(dateKey);if(outsideMonth){setSelectedYear(dateYear);setSelectedMonth(dateMonth);}}} style={{minHeight:96,padding:9,position:"relative",background:"#fff",outline:calendarDetailDate===dateKey?"2px solid #f97316":undefined,outlineOffset:"-2px"}}><b style={{fontSize:12,color:isToday?"#f97316":outsideMonth?"#94a3b8":"#0f172a",fontWeight:outsideMonth?600:800}}>{day}</b>{assignmentInRange&&dailyMode&&<div style={{marginTop:5,display:"inline-block",padding:"3px 6px",borderRadius:5,background:String(dailyMode).toUpperCase()==="OFF"?"#f1f5f9":"#eff6ff",color:String(dailyMode).toUpperCase()==="OFF"?"#64748b":"#2563eb",fontSize:9,fontWeight:800}}>{String(dailyMode).toUpperCase()==="OFF"?"Weekly Off":dailyMode}</div>}{assignmentInRange&&assignedShift&&String(dailyMode).toUpperCase()!=="OFF"&&<div style={{marginTop:3,fontSize:9,color:"#475569",fontWeight:700}}>{assignedShift.shiftName} · {assignedShift.startTime?.slice(0,5)}–{assignedShift.endTime?.slice(0,5)}</div>}{!isFuture&&info&&<span title={info.label} aria-label={info.label} style={{position:"absolute",top:9,right:9,width:4,height:17,borderRadius:4,background:color,opacity:outsideMonth ? 0.75 : 1}}/>}</div>;
           })}
         </div>}
         {calendarDetailDate && (() => {
@@ -876,17 +901,20 @@ export default function Attendance() {
           const future=key>todayKey, code=getCodeInfo(record?.status||record?.attendanceStatus);
           let schedule={};try{schedule=JSON.parse(workAssignment?.schedule||"{}");}catch{schedule={};}
           const baseMode=String(workAssignment?.workMode||"").toUpperCase(),weekday=new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();
-          let mode=["HYBRID","ROTATIONAL"].includes(baseMode)?(schedule[weekday]||baseMode):(workAssignment?.workMode||"Not assigned"),shiftId=workAssignment?.shiftId;
+          const weeklyEntry=schedule[weekday];
+          let mode=["HYBRID","ROTATIONAL"].includes(baseMode)?(typeof weeklyEntry==="object"?(weeklyEntry?.workMode||weeklyEntry?.mode||baseMode):(weeklyEntry||baseMode)):(workAssignment?.workMode||"Not assigned"),shiftId=workAssignment?.shiftId;
+          if(baseMode==="HYBRID"&&weeklyEntry&&typeof weeklyEntry==="object"&&weeklyEntry.shiftId)shiftId=weeklyEntry.shiftId;
           if(baseMode==="ROTATIONAL"&&Array.isArray(schedule.rotation)&&schedule.rotation.length){const date=new Date(y,m-1,d),anchor=new Date((schedule.anchorDate||workAssignment?.effectiveFrom)+"T12:00:00"),week=Math.floor((date-anchor)/604800000),entry=schedule.rotation[((week%schedule.rotation.length)+schedule.rotation.length)%schedule.rotation.length]||{};mode=entry.workMode||entry.mode||baseMode;shiftId=entry.shiftId||shiftId;}
-          mode=record?.workMode||mode;
-          const shift=requestConfig.shifts.find(item=>String(item.id)===String(record?.shiftId||shiftId))||requestConfig.shifts.find(item=>item.shiftName===workAssignment?.shiftName);
+          const dateOverride=getDateWorkOverride(schedule,key);
+          mode=record?.workMode||dateOverride?.workMode||mode;
+            const shift=shiftOptions.find(item=>String(item.id)===String(record?.shiftId||dateOverride?.shiftId||shiftId))||shiftOptions.find(item=>item.shiftName===workAssignment?.shiftName);
           return <aside style={{padding:14,border:"1px solid #e2e8f0",borderRadius:12,background:"#fbfdff",maxHeight:620,overflowY:"auto"}}>
-            <strong style={{fontSize:13,color:"#0f172a"}}>Attendance details · {new Date(y,m-1,d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</strong>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:10}}><strong style={{fontSize:13,color:"#0f172a"}}>Attendance details · {new Date(y,m-1,d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</strong><button type="button" onClick={()=>setCalendarDetailDate("")} aria-label="Close attendance details" title="Close attendance details" style={{width:32,height:32,display:"grid",placeItems:"center",flexShrink:0,border:"1px solid #cbd5e1",borderRadius:8,background:"#fff",color:"#475569",cursor:"pointer"}}><X size={17}/></button></div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10,marginTop:10,fontSize:11,color:"#475569"}}>
               <span><b>Shift</b><br/>{shift?shift.shiftName:"No assigned shift returned"}{shift&&<><br/>{shift.startTime?.slice(0,5)}–{shift.endTime?.slice(0,5)}</>}</span>
               <span><b>Work Mode</b><br/>{mode}</span>
               <span><b>Status</b><br/>{future?"Upcoming schedule":code?.label||record?.displayText||"No attendance record"}</span>
-              <span><b>Clock In / Out</b><br/>{future?"Not applicable":(fmtTimeIST(record?.startTime)||"—")+" / "+(fmtTimeIST(record?.endTime)||"—")}</span>
+              <span><b>Start Work / Out</b><br/>{future?"Not applicable":(fmtTimeIST(record?.startTime)||"—")+" / "+(fmtTimeIST(record?.endTime)||"—")}</span>
               <span><b>Working Hours</b><br/>{future?"Not applicable":record?.internalWorkHours!=null?Number(record.internalWorkHours).toFixed(2)+" hours":"—"}</span>
               <span><b>Break Duration</b><br/>{future?"Not applicable":record?.breakSeconds!=null?Math.floor(record.breakSeconds/3600)+"h "+Math.floor((record.breakSeconds%3600)/60)+"m":"—"}</span>
               <span><b>Breaks</b><br/>{future?"Not applicable":record?.breaks?.length?record.breaks.map(item=>(fmtTimeIST(item.start)||"—")+"–"+(fmtTimeIST(item.end)||"ongoing")).join(", "):"No break events returned"}</span>
@@ -1037,6 +1065,7 @@ export default function Attendance() {
           </div>
         </AttendanceModal>
       )}
+      <AttendanceNotice message={attendanceNotice} onClose={() => setAttendanceNotice("")} />
     </div>
   );
 }

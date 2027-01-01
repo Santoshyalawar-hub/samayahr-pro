@@ -321,7 +321,7 @@ public class UserService {
             String oldPublicId = user.getProfilePhotoPublicId();
             StorageCoordinator.UploadedAsset result = storageCoordinator.uploadCompanyFile(
                     user.getCompanyId(), StoragePathResolver.Category.EMPLOYEE_PROFILE,
-                    file, 10L * 1024 * 1024, StorageCoordinator.Access.PUBLIC);
+                    file, 2L * 1024 * 1024, StorageCoordinator.Access.PUBLIC);
             user.setProfilePhotoUrl(result.secureUrl());
             user.setProfilePhotoPublicId(result.publicId());
             user.setUpdatedAt(LocalDateTime.now());
@@ -514,14 +514,29 @@ public class UserService {
     private void validateImageFile(MultipartFile file) {
         if (file == null || file.isEmpty())
             throw new RuntimeException("Please select a file to upload");
-        if (file.getSize() > 5 * 1024 * 1024)
-            throw new RuntimeException("File size must be less than 5MB");
+        if (file.getSize() > 2 * 1024 * 1024)
+            throw new RuntimeException("File size must be 2 MB or smaller");
         String ct = file.getContentType();
-        if (ct == null
-                || (!ct.equals("image/jpeg") && !ct.equals("image/jpg")
-                        && !ct.equals("image/png") && !ct.equals("image/gif")))
-            throw new RuntimeException(
-                    "Only JPEG, PNG, and GIF images are allowed");
+        if (ct == null || !(ct.equalsIgnoreCase("image/jpeg")
+                || ct.equalsIgnoreCase("image/jpg") || ct.equalsIgnoreCase("image/png")))
+            throw new RuntimeException("Only JPG and PNG images are allowed");
+        try (var input = file.getInputStream()) {
+            byte[] header = input.readNBytes(8);
+            boolean jpeg = header.length >= 3
+                    && (header[0] & 0xFF) == 0xFF
+                    && (header[1] & 0xFF) == 0xD8
+                    && (header[2] & 0xFF) == 0xFF;
+            boolean png = header.length == 8
+                    && (header[0] & 0xFF) == 0x89
+                    && header[1] == 0x50 && header[2] == 0x4E
+                    && header[3] == 0x47 && header[4] == 0x0D
+                    && header[5] == 0x0A && header[6] == 0x1A
+                    && header[7] == 0x0A;
+            if (!jpeg && !png)
+                throw new RuntimeException("The uploaded file is not a valid JPG or PNG image");
+        } catch (java.io.IOException exception) {
+            throw new RuntimeException("Unable to validate the uploaded image");
+        }
     }
 
     private User getAuthenticatedUser() {

@@ -477,8 +477,11 @@ public class WorkArrangementService {
             throw new IllegalArgumentException("A shift is required for this work mode");
         if (("WFO".equals(mode) || "HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) && request.primaryOfficeId() == null)
             throw new IllegalArgumentException("An office is required for this work mode");
-        if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode) || "FLEXIBLE".equals(mode))
+        if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode) || "FLEXIBLE".equals(mode)) {
             validateSchedule(mode, request.scheduleJson(), employee.getTenantCode(), employee.getCompanyId());
+            validateDateOverrideModes(request.scheduleJson(), policy, mode);
+            validateDateOverrideBounds(request.scheduleJson(), request.effectiveFrom(), request.effectiveTo());
+        }
         if (request.shiftId() != null) shiftRepository
                 .findByIdAndTenantCodeAndCompanyId(request.shiftId(), employee.getTenantCode(), employee.getCompanyId())
                 .filter(CompanyShift::isActive)
@@ -543,10 +546,20 @@ public class WorkArrangementService {
 
     private String resolveDailyMode(EmployeeWorkAssignment assignment, LocalDate date) {
         String mode = assignment.getWorkMode();
-        if (!"HYBRID".equals(mode) && !"ROTATIONAL".equals(mode)) return mode;
         try {
             com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
                     .readTree(assignment.getScheduleJson());
+            com.fasterxml.jackson.databind.JsonNode dateOverrides = schedule.path("dateOverrides");
+            if (dateOverrides.isArray()) {
+                for (com.fasterxml.jackson.databind.JsonNode override : dateOverrides) {
+                    LocalDate from = LocalDate.parse(override.path("from").asText());
+                    LocalDate to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                            ? LocalDate.parse(override.path("to").asText()) : from;
+                    if (!date.isBefore(from) && !date.isAfter(to))
+                        return override.path("workMode").asText(mode).toUpperCase(java.util.Locale.ROOT);
+                }
+            }
+            if (!"HYBRID".equals(mode) && !"ROTATIONAL".equals(mode)) return mode;
             com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
             if ("ROTATIONAL".equals(mode) && rotation.isArray() && !rotation.isEmpty()) {
                 LocalDate anchor = schedule.hasNonNull("anchorDate")
@@ -565,10 +578,25 @@ public class WorkArrangementService {
     }
 
     private Long resolveDailyShiftId(EmployeeWorkAssignment assignment, LocalDate date) {
-        if (!"ROTATIONAL".equals(assignment.getWorkMode())) return assignment.getShiftId();
         try {
             com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper()
                     .readTree(assignment.getScheduleJson());
+            com.fasterxml.jackson.databind.JsonNode dateOverrides = schedule.path("dateOverrides");
+            if (dateOverrides.isArray()) {
+                for (com.fasterxml.jackson.databind.JsonNode override : dateOverrides) {
+                    LocalDate from = LocalDate.parse(override.path("from").asText());
+                    LocalDate to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                            ? LocalDate.parse(override.path("to").asText()) : from;
+                    if (!date.isBefore(from) && !date.isAfter(to) && override.hasNonNull("shiftId"))
+                        return override.path("shiftId").asLong();
+                }
+            }
+            if ("HYBRID".equals(assignment.getWorkMode())) {
+                com.fasterxml.jackson.databind.JsonNode day = schedule.path(date.getDayOfWeek().name());
+                if (day.isObject() && day.hasNonNull("shiftId")) return day.path("shiftId").asLong();
+                return assignment.getShiftId();
+            }
+            if (!"ROTATIONAL".equals(assignment.getWorkMode())) return assignment.getShiftId();
             com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
             if (!rotation.isArray() || rotation.isEmpty()) return assignment.getShiftId();
             LocalDate anchor = schedule.hasNonNull("anchorDate")
@@ -588,9 +616,75 @@ public class WorkArrangementService {
     }
 
     @Transactional
+    public EmployeeWorkAssignment updateFutureAssignment(Long assignmentId, WorkArrangementRequests.Assignment request) {
+        User actor = requireTenantManager();
+        EmployeeWorkAssignment assignment = assignmentRepository
+                .findByIdAndTenantCodeAndCompanyId(assignmentId, actor.getTenantCode(), actor.getCompanyId())
+                .orElseThrow(() -> new IllegalArgumentException("Work assignment not found in your company"));
+        requireEmployeeInCompany(assignment.getEmployeeId(), actor);
+        if (!assignment.getEmployeeId().equals(request.employeeId()))
+            throw new IllegalArgumentException("Assignment employee cannot be changed");
+        if (!assignment.getEffectiveFrom().isAfter(LocalDate.now()))
+            throw new IllegalArgumentException("Current and historical arrangements are versioned; only future arrangements can be edited in place");
+        if (request.effectiveFrom().isBefore(LocalDate.now()))
+            throw new IllegalArgumentException("An assignment cannot be moved into the past");
+        if (request.effectiveTo() != null && request.effectiveTo().isBefore(request.effectiveFrom()))
+            throw new IllegalArgumentException("Assignment end date must not precede its start date");
+        String mode = request.workMode().trim().toUpperCase(java.util.Locale.ROOT);
+        TenantWorkPolicy policy = policyRepository.findByTenantCodeAndCompanyId(actor.getTenantCode(), actor.getCompanyId())
+                .orElseThrow(() -> new IllegalStateException("Configure company work policy before assigning employees"));
+        if (!isEnabled(policy, mode)) throw new IllegalArgumentException("Work mode is not enabled for this company");
+        if (!"FLEXIBLE".equals(mode) && request.shiftId() == null)
+            throw new IllegalArgumentException("A shift is required for this work mode");
+        if (("WFO".equals(mode) || "HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) && request.primaryOfficeId() == null)
+            throw new IllegalArgumentException("An office is required for this work mode");
+        if (request.scheduleJson() != null && !request.scheduleJson().isBlank()) {
+            validateSchedule(mode, request.scheduleJson(), actor.getTenantCode(), actor.getCompanyId());
+            validateDateOverrideModes(request.scheduleJson(), policy, mode);
+            validateDateOverrideBounds(request.scheduleJson(), request.effectiveFrom(), request.effectiveTo());
+        }
+        if (request.primaryOfficeId() != null) officeRepository.findByIdAndTenantCodeAndCompanyId(
+                request.primaryOfficeId(), actor.getTenantCode(), actor.getCompanyId()).filter(OfficeLocation::isActive)
+                .orElseThrow(() -> new IllegalArgumentException("Active office not found in your company"));
+        if (request.shiftId() != null) shiftRepository.findByIdAndTenantCodeAndCompanyId(
+                request.shiftId(), actor.getTenantCode(), actor.getCompanyId()).filter(CompanyShift::isActive)
+                .orElseThrow(() -> new IllegalArgumentException("Active shift not found in your company"));
+        if (assignmentRepository.existsOverlapping(assignment.getEmployeeId(), actor.getTenantCode(), actor.getCompanyId(),
+                request.effectiveFrom(), request.effectiveTo(), assignmentId))
+            throw new IllegalArgumentException("Assignment dates overlap another assignment");
+        assignment.setWorkMode(mode);
+        assignment.setShiftId(request.shiftId());
+        assignment.setPrimaryOfficeId(request.primaryOfficeId());
+        assignment.setEffectiveFrom(request.effectiveFrom());
+        assignment.setEffectiveTo(request.effectiveTo());
+        assignment.setScheduleJson(request.scheduleJson());
+        return assignmentRepository.save(assignment);
+    }
+
+    @Transactional
+    public EmployeeWorkAssignment endAssignment(Long assignmentId, LocalDate effectiveTo) {
+        User actor = requireTenantManager();
+        EmployeeWorkAssignment assignment = assignmentRepository
+                .findByIdAndTenantCodeAndCompanyId(assignmentId, actor.getTenantCode(), actor.getCompanyId())
+                .orElseThrow(() -> new IllegalArgumentException("Work assignment not found in your company"));
+        requireEmployeeInCompany(assignment.getEmployeeId(), actor);
+        if (effectiveTo == null || effectiveTo.isBefore(LocalDate.now()))
+            throw new IllegalArgumentException("An arrangement can only be ended today or on a future date");
+        if (effectiveTo.isBefore(assignment.getEffectiveFrom()))
+            throw new IllegalArgumentException("End date cannot precede the assignment start date");
+        if (assignmentRepository.existsOverlapping(assignment.getEmployeeId(), actor.getTenantCode(), actor.getCompanyId(),
+                assignment.getEffectiveFrom(), effectiveTo, assignmentId))
+            throw new IllegalArgumentException("Another assignment overlaps this end date");
+        assignment.setEffectiveTo(effectiveTo);
+        return assignmentRepository.save(assignment);
+    }
+
+    @Transactional
     public EmployeeWorkAssignment assign(WorkArrangementRequests.Assignment request) {
         User actor = requireTenantManager();
         User employee = requireEmployeeInCompany(request.employeeId(), actor);
+        if (request.effectiveFrom().isBefore(LocalDate.now()))
+            throw new IllegalArgumentException("An assignment cannot be created for a past date");
         if (request.effectiveTo() != null && request.effectiveTo().isBefore(request.effectiveFrom()))
             throw new IllegalArgumentException("Assignment end date must not precede its start date");
         String mode = request.workMode().trim().toUpperCase();
@@ -602,8 +696,11 @@ public class WorkArrangementService {
             throw new IllegalArgumentException("A shift is required for this work mode");
         if (("WFO".equals(mode) || "HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) && request.primaryOfficeId() == null)
             throw new IllegalArgumentException("An office is required for this work mode");
-        if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode) || "FLEXIBLE".equals(mode))
+        if (request.scheduleJson() != null && !request.scheduleJson().isBlank()) {
             validateSchedule(mode, request.scheduleJson(), actor.getTenantCode(), actor.getCompanyId());
+            validateDateOverrideModes(request.scheduleJson(), policy, mode);
+            validateDateOverrideBounds(request.scheduleJson(), request.effectiveFrom(), request.effectiveTo());
+        }
         if (request.primaryOfficeId() != null) officeRepository
                 .findByIdAndTenantCodeAndCompanyId(request.primaryOfficeId(), actor.getTenantCode(), actor.getCompanyId())
                 .filter(OfficeLocation::isActive)
@@ -700,6 +797,44 @@ public class WorkArrangementService {
         }
         if (schedule == null || !schedule.isObject())
             throw new IllegalArgumentException("Schedule must be a JSON object");
+        com.fasterxml.jackson.databind.JsonNode dateOverrides = schedule.path("dateOverrides");
+        if (!dateOverrides.isMissingNode() && !dateOverrides.isArray())
+            throw new IllegalArgumentException("dateOverrides must be an array");
+        for (com.fasterxml.jackson.databind.JsonNode override : dateOverrides) {
+            if (!override.isObject() || !override.hasNonNull("from"))
+                throw new IllegalArgumentException("Each date override needs a start date and work mode");
+            LocalDate from;
+            LocalDate to;
+            try {
+                from = LocalDate.parse(override.path("from").asText());
+                to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                        ? LocalDate.parse(override.path("to").asText()) : from;
+            } catch (java.time.DateTimeException ex) {
+                throw new IllegalArgumentException("Date overrides must use YYYY-MM-DD");
+            }
+            if (to.isBefore(from)) throw new IllegalArgumentException("Date override end must not precede its start");
+            String overrideMode = override.path("workMode").asText("").toUpperCase(java.util.Locale.ROOT);
+            if (!java.util.Set.of("WFO", "WFH", "HYBRID", "ROTATIONAL", "FLEXIBLE", "OFF").contains(overrideMode))
+                throw new IllegalArgumentException("Date override work mode is not supported");
+            if (override.hasNonNull("shiftId")) {
+                Long overrideShiftId = override.path("shiftId").asLong();
+                shiftRepository.findByIdAndTenantCodeAndCompanyId(overrideShiftId, tenantCode, companyId)
+                        .filter(CompanyShift::isActive)
+                        .orElseThrow(() -> new IllegalArgumentException("Date override shift must be active and belong to this company"));
+            }
+        }
+        for (int left = 0; left < dateOverrides.size(); left++) {
+            com.fasterxml.jackson.databind.JsonNode a = dateOverrides.get(left);
+            LocalDate aFrom = LocalDate.parse(a.path("from").asText());
+            LocalDate aTo = a.hasNonNull("to") && !a.path("to").asText().isBlank() ? LocalDate.parse(a.path("to").asText()) : aFrom;
+            for (int right = left + 1; right < dateOverrides.size(); right++) {
+                com.fasterxml.jackson.databind.JsonNode b = dateOverrides.get(right);
+                LocalDate bFrom = LocalDate.parse(b.path("from").asText());
+                LocalDate bTo = b.hasNonNull("to") && !b.path("to").asText().isBlank() ? LocalDate.parse(b.path("to").asText()) : bFrom;
+                if (!aTo.isBefore(bFrom) && !bTo.isBefore(aFrom))
+                    throw new IllegalArgumentException("Date overrides cannot overlap");
+            }
+        }
         com.fasterxml.jackson.databind.JsonNode rotation = schedule.path("rotation");
         if ("ROTATIONAL".equals(mode) && rotation.isArray()) {
             if (rotation.isEmpty()) throw new IllegalArgumentException("Rotation must contain at least one weekly shift.");
@@ -712,18 +847,23 @@ public class WorkArrangementService {
                 String dailyMode = entry.path("workMode").asText(entry.path("mode").asText("")).toUpperCase(java.util.Locale.ROOT);
                 if (!java.util.Set.of("WFO", "WFH", "OFF").contains(dailyMode))
                     throw new IllegalArgumentException("Each rotation week needs WFO, WFH, or OFF workMode.");
-                if (!entry.hasNonNull("shiftId") || !entry.path("shiftId").canConvertToLong())
-                    throw new IllegalArgumentException("Each rotation week needs a configured company shiftId.");
-                Long shiftId = entry.path("shiftId").asLong();
-                shiftRepository.findByIdAndTenantCodeAndCompanyId(shiftId, tenantCode, companyId)
-                        .filter(CompanyShift::isActive)
-                        .orElseThrow(() -> new IllegalArgumentException("Every rotation shift must be active and belong to this company."));
+                if (entry.hasNonNull("shiftId")) {
+                    if (!entry.path("shiftId").canConvertToLong())
+                        throw new IllegalArgumentException("Rotation shift IDs must be numeric.");
+                    Long shiftId = entry.path("shiftId").asLong();
+                    shiftRepository.findByIdAndTenantCodeAndCompanyId(shiftId, tenantCode, companyId)
+                            .filter(CompanyShift::isActive)
+                            .orElseThrow(() -> new IllegalArgumentException("Every rotation shift must be active and belong to this company."));
+                }
             }
             return;
         }
         if ("HYBRID".equals(mode) || "ROTATIONAL".equals(mode)) {
             for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
-                String dayMode = schedule.path(day.name()).asText("").toUpperCase(java.util.Locale.ROOT);
+                com.fasterxml.jackson.databind.JsonNode entry = schedule.path(day.name());
+                String dayMode = (entry.isObject()
+                        ? entry.path("workMode").asText(entry.path("mode").asText(""))
+                        : entry.asText("")).toUpperCase(java.util.Locale.ROOT);
                 if (!java.util.Set.of("WFO", "WFH", "OFF").contains(dayMode))
                     throw new IllegalArgumentException("Provide WFO, WFH, or OFF for each weekday in the schedule");
             }
@@ -745,6 +885,64 @@ public class WorkArrangementService {
             } catch (java.time.format.DateTimeParseException ex) {
                 throw new IllegalArgumentException("Flexible schedule times must use HH:mm format");
             }
+        }
+    }
+
+    private void validateDateOverrideModes(String scheduleJson, TenantWorkPolicy policy, String assignmentMode) {
+        try {
+            com.fasterxml.jackson.databind.JsonNode schedule = new com.fasterxml.jackson.databind.ObjectMapper().readTree(scheduleJson);
+            if ("HYBRID".equals(assignmentMode)) {
+                for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
+                    com.fasterxml.jackson.databind.JsonNode entry = schedule.path(day.name());
+                    String dailyMode = entry.isObject()
+                            ? entry.path("workMode").asText(entry.path("mode").asText("")).toUpperCase(java.util.Locale.ROOT)
+                            : entry.asText("").toUpperCase(java.util.Locale.ROOT);
+                    if (dailyMode.isBlank()) continue;
+                    boolean hybridDayMode = "HYBRID".equals(assignmentMode) && policy.isHybridEnabled()
+                            && ("WFO".equals(dailyMode) || "WFH".equals(dailyMode));
+                    if (!"OFF".equals(dailyMode) && !isEnabled(policy, dailyMode) && !hybridDayMode)
+                        throw new IllegalArgumentException(day + " work mode is not enabled for this company");
+                    if (entry.isObject() && entry.hasNonNull("shiftId")) {
+                        long shiftId = entry.path("shiftId").asLong();
+                        shiftRepository.findByIdAndTenantCodeAndCompanyId(shiftId, policy.getTenantCode(), policy.getCompanyId())
+                                .filter(CompanyShift::isActive)
+                                .orElseThrow(() -> new IllegalArgumentException(day + " shift must be active and belong to this company"));
+                    }
+                }
+            }
+            if ("ROTATIONAL".equals(assignmentMode)) {
+                for (com.fasterxml.jackson.databind.JsonNode entry : schedule.path("rotation")) {
+                    String dailyMode = entry.path("workMode").asText(entry.path("mode").asText("")).toUpperCase(java.util.Locale.ROOT);
+                    if (!"OFF".equals(dailyMode) && !isEnabled(policy, dailyMode))
+                        throw new IllegalArgumentException("Rotation work mode is not enabled for this company");
+                }
+            }
+            for (com.fasterxml.jackson.databind.JsonNode override : schedule.path("dateOverrides")) {
+                String mode = override.path("workMode").asText("").toUpperCase(java.util.Locale.ROOT);
+                boolean hybridDateMode = "HYBRID".equals(assignmentMode) && policy.isHybridEnabled()
+                        && ("WFO".equals(mode) || "WFH".equals(mode));
+                if (!"OFF".equals(mode) && !isEnabled(policy, mode) && !hybridDateMode)
+                    throw new IllegalArgumentException("Date override work mode is not enabled for this company");
+            }
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalArgumentException("Schedule must be valid JSON");
+        }
+    }
+
+    private void validateDateOverrideBounds(String scheduleJson, LocalDate effectiveFrom, LocalDate effectiveTo) {
+        try {
+            com.fasterxml.jackson.databind.JsonNode overrides = new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(scheduleJson).path("dateOverrides");
+            for (com.fasterxml.jackson.databind.JsonNode override : overrides) {
+                LocalDate from = LocalDate.parse(override.path("from").asText());
+                LocalDate to = override.hasNonNull("to") && !override.path("to").asText().isBlank()
+                        ? LocalDate.parse(override.path("to").asText()) : from;
+                if (from.isBefore(effectiveFrom) || (effectiveTo != null && (from.isAfter(effectiveTo) || to.isAfter(effectiveTo))))
+                    throw new IllegalArgumentException("Date assignments must stay within the arrangement's effective dates.");
+                if (to.isBefore(from)) throw new IllegalArgumentException("Date assignment end must not precede its start.");
+            }
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalArgumentException("Schedule must be valid JSON");
         }
     }
 }

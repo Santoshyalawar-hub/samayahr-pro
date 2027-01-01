@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -60,21 +61,28 @@ public class LeaveBalanceService {
                 lb.setCompanyId(employee.getCompanyId());
                 lb.setLeaveType(type);
                 lb.setYear(year);
-                lb.setTotalEntitled(entitlementFor(employee, type, year, entitled));
+                lb.setTotalEntitled(entitled);
                 lb.setUsed(0.0);
                 lb.setPending(0.0);
                 lb.setCarriedForward(0.0);
                 balanceRepo.save(lb);
             } else {
-                // Update untouched system defaults for current-year hires so
-                // their entitlement starts from their joining month. Preserve
-                // any balance an admin has explicitly changed.
+                // Store the annual policy amount; accrued-to-date is calculated
+                // separately for reads. Migrate untouched legacy prorated rows.
                 balanceRepo.findByUserIdAndLeaveTypeAndYear(employee.getId(), type, year)
-                        .filter(existing -> isUnmodifiedDefault(existing.getTotalEntitled(), type, entitled))
+                        .filter(existing -> isUnmodifiedDefault(existing.getTotalEntitled(), type, entitled)
+                                || isLegacyProratedDefault(existing.getTotalEntitled(), employee, type, year, entitled))
                         .ifPresent(existing -> {
-                            double prorated = entitlementFor(employee, type, year, entitled);
-                            if (Double.compare(nvl(existing.getTotalEntitled()), prorated) != 0) {
-                                existing.setTotalEntitled(prorated);
+                            if (Double.compare(nvl(existing.getTotalEntitled()), entitled) != 0) {
+                                existing.setTotalEntitled(entitled);
+                                balanceRepo.save(existing);
+                            }
+                        });
+                balanceRepo.findByUserIdAndLeaveTypeAndYear(employee.getId(), type, year)
+                        .ifPresent(existing -> {
+                            if (nvl(existing.getPending()) != 0 || nvl(existing.getCarriedForward()) != 0) {
+                                existing.setPending(0.0);
+                                existing.setCarriedForward(0.0);
                                 balanceRepo.save(existing);
                             }
                         });
@@ -85,28 +93,28 @@ public class LeaveBalanceService {
     // ── Read ──────────────────────────────────────────────────────────────────
 
     public List<LeaveBalance> getBalancesForEmployee(Long userId) {
-        return balanceRepo.findByUserIdAndYear(
-                userId, LocalDate.now().getYear());
+        return attachAccruedEntitlement(balanceRepo.findByUserIdAndYear(
+                userId, LocalDate.now().getYear()));
     }
 
     public Optional<LeaveBalance> getBalance(Long userId,
                                               LeaveBalance.LeaveType type) {
         return balanceRepo.findByUserIdAndLeaveTypeAndYear(
-                userId, type, LocalDate.now().getYear());
+                userId, type, LocalDate.now().getYear()).map(this::attachAccruedEntitlement);
     }
 
     public List<LeaveBalance> getAllBalancesForTenant(String tenantCode,
                                                        Long companyId,
                                                        int year) {
-        return balanceRepo.findByTenantCompanyAndYear(
-                tenantCode, companyId, year);
+        return attachAccruedEntitlement(balanceRepo.findByTenantCompanyAndYear(
+                tenantCode, companyId, year));
     }
 
     // ── Called from LeaveService.applyLeave() ─────────────────────────────────
 
     /**
-     * Reserves balance when employee submits a leave request.
-     * Throws RuntimeException if balance is insufficient — blocks the apply.
+     * Validates current accrued balance without reserving it. Pending requests
+     * do not reduce the employee's displayed available balance.
      */
     @Transactional
     public void addToPending(Leave leave) {
@@ -121,11 +129,10 @@ public class LeaveBalanceService {
             double days = ChronoUnit.DAYS.between(cursor, segmentEnd) + 1;
             LeaveBalance balance = balanceRepo.findByUserIdAndLeaveTypeAndYear(leave.getUserId(), type, year)
                     .orElseGet(() -> createDefaultBalance(leave.getUserId(), type, year));
-            if (days > balance.getAvailable())
+            attachAccruedEntitlement(balance);
+            if (year <= LocalDate.now().getYear() && days > balance.getAvailable())
                 throw new RuntimeException("Insufficient " + type.name() + " leave balance for " + year
                         + ". Available: " + balance.getAvailable() + " days, Requested: " + (int) days + " days.");
-            balance.setPending(nvl(balance.getPending()) + days);
-            balanceRepo.save(balance);
             cursor = segmentEnd.plusDays(1);
         }
     }
@@ -133,7 +140,7 @@ public class LeaveBalanceService {
     // ── Called from LeaveService.approveLeave() ───────────────────────────────
 
     /**
-     * Moves days from pending → used when leave is approved.
+     * Deducts approved leave from the employee's used balance.
      */
     @Transactional
     public void deductOnApproval(Leave leave) {
@@ -141,8 +148,8 @@ public class LeaveBalanceService {
         if (type == LeaveBalance.LeaveType.UNPAID) return;
         validateLeaveDates(leave);
         processYearSegments(leave, (balance, days) -> {
-            balance.setPending(Math.max(0, nvl(balance.getPending()) - days));
             balance.setUsed(nvl(balance.getUsed()) + days);
+            balance.setPending(0.0);
             balanceRepo.save(balance);
         }, type);
     }
@@ -158,7 +165,20 @@ public class LeaveBalanceService {
         if (type == LeaveBalance.LeaveType.UNPAID) return;
         validateLeaveDates(leave);
         processYearSegments(leave, (balance, days) -> {
-            balance.setPending(Math.max(0, nvl(balance.getPending()) - days));
+            if (nvl(balance.getPending()) != 0) {
+                balance.setPending(0.0);
+                balanceRepo.save(balance);
+            }
+        }, type);
+    }
+
+    @Transactional
+    public void reverseApprovedLeave(Leave leave) {
+        LeaveBalance.LeaveType type = resolveType(leave.getLeaveType());
+        if (type == LeaveBalance.LeaveType.UNPAID) return;
+        validateLeaveDates(leave);
+        processYearSegments(leave, (balance, days) -> {
+            balance.setUsed(Math.max(0, nvl(balance.getUsed()) - days));
             balanceRepo.save(balance);
         }, type);
     }
@@ -186,7 +206,7 @@ public class LeaveBalanceService {
                 .orElseGet(() -> createDefaultBalance(userId, type, year));
 
         balance.setTotalEntitled(days);
-        return balanceRepo.save(balance);
+        return attachAccruedEntitlement(balanceRepo.save(balance));
     }
 
     // ── Year-end carry forward ────────────────────────────────────────────────
@@ -201,9 +221,6 @@ public class LeaveBalanceService {
         int nextYear = fromYear + 1;
 
         for (LeaveBalance old : earnedBalances) {
-            double carryForward = Math.min(old.getAvailable(), 30.0);
-            if (carryForward <= 0) continue;
-
             LeaveBalance next = balanceRepo
                     .findByUserIdAndLeaveTypeAndYear(
                             old.getUserId(),
@@ -214,7 +231,7 @@ public class LeaveBalanceService {
                             LeaveBalance.LeaveType.EARNED,
                             nextYear));
 
-            next.setCarriedForward(carryForward);
+            next.setCarriedForward(0.0);
             balanceRepo.save(next);
         }
     }
@@ -234,21 +251,56 @@ public class LeaveBalanceService {
         lb.setCompanyId(user.getCompanyId());
         lb.setLeaveType(type);
         lb.setYear(year);
-        lb.setTotalEntitled(entitlementFor(user, type, year,
-                DEFAULT_ENTITLEMENTS.getOrDefault(type, 0.0)));
+        lb.setTotalEntitled(DEFAULT_ENTITLEMENTS.getOrDefault(type, 0.0));
         lb.setUsed(0.0);
         lb.setPending(0.0);
         lb.setCarriedForward(0.0);
         return balanceRepo.save(lb);
     }
 
-    private double entitlementFor(User employee, LeaveBalance.LeaveType type,
-                                  int year, double annualEntitlement) {
-        if (annualEntitlement <= 0 || !isOrdinaryAccruedLeave(type)) return annualEntitlement;
-        LocalDate joiningDate = parseJoiningDate(employee.getJoiningDate());
-        if (joiningDate == null || joiningDate.getYear() != year) return annualEntitlement;
-        int eligibleMonths = 13 - joiningDate.getMonthValue();
-        return Math.round(annualEntitlement * eligibleMonths / 12.0 * 100.0) / 100.0;
+    private List<LeaveBalance> attachAccruedEntitlement(List<LeaveBalance> balances) {
+        LocalDate today = LocalDate.now();
+        Map<Long, User> employees = new HashMap<>();
+        for (LeaveBalance balance : balances) {
+            double accrued = nvl(balance.getTotalEntitled());
+            balance.setPending(0.0);
+            balance.setCarriedForward(0.0);
+            if (isOrdinaryAccruedLeave(balance.getLeaveType())) {
+                User employee = employees.computeIfAbsent(balance.getUserId(), id -> userRepo.findById(id).orElse(null));
+                LocalDate joiningDate = employee == null ? null : parseJoiningDate(employee.getJoiningDate());
+                accrued = accruedToDate(balance, joiningDate, today);
+            }
+            balance.setAccruedEntitlement(accrued);
+        }
+        return balances;
+    }
+
+    private LeaveBalance attachAccruedEntitlement(LeaveBalance balance) {
+        attachAccruedEntitlement(List.of(balance));
+        return balance;
+    }
+
+    double accruedToDate(LeaveBalance balance, LocalDate joiningDate, LocalDate today) {
+        int year = balance.getYear();
+        if (year > today.getYear()) return 0.0;
+        double annual = nvl(balance.getTotalEntitled());
+        if (annual <= 0) return 0.0;
+        LocalDate start = LocalDate.of(year, 1, 1);
+        if (joiningDate != null && joiningDate.isAfter(start)) start = joiningDate;
+        LocalDate end = year < today.getYear() ? LocalDate.of(year, 12, 31) : today.withDayOfMonth(today.lengthOfMonth());
+        if (start.isAfter(end) || LocalDate.of(year, 1, 1).isAfter(today)) return 0.0;
+        double monthlyRate = annual / 12.0;
+        double accrued = 0.0;
+        LocalDate month = start.withDayOfMonth(1);
+        while (!month.isAfter(end)) {
+            LocalDate monthEnd = month.withDayOfMonth(month.lengthOfMonth());
+            LocalDate eligibleStart = start.isAfter(month) ? start : month;
+            LocalDate eligibleEnd = monthEnd.isBefore(end) ? monthEnd : end;
+            long eligibleDays = ChronoUnit.DAYS.between(eligibleStart, eligibleEnd) + 1;
+            accrued += monthlyRate * eligibleDays / month.lengthOfMonth();
+            month = month.plusMonths(1);
+        }
+        return Math.round(accrued * 100.0) / 100.0;
     }
 
     private boolean isOrdinaryAccruedLeave(LeaveBalance.LeaveType type) {
@@ -265,6 +317,16 @@ public class LeaveBalanceService {
         return (type == LeaveBalance.LeaveType.SICK || type == LeaveBalance.LeaveType.CASUAL)
                 && Double.compare(nvl(current), 7.0) == 0
                 && Double.compare(currentDefault, 6.0) == 0;
+    }
+
+    private boolean isLegacyProratedDefault(Double current, User employee,
+                                             LeaveBalance.LeaveType type, int year,
+                                             double annualDefault) {
+        if (!isOrdinaryAccruedLeave(type) || annualDefault <= 0) return false;
+        LocalDate joiningDate = parseJoiningDate(employee.getJoiningDate());
+        if (joiningDate == null || joiningDate.getYear() != year) return false;
+        double legacy = Math.round(annualDefault * (13 - joiningDate.getMonthValue()) / 12.0 * 100.0) / 100.0;
+        return Math.abs(nvl(current) - legacy) < 0.011;
     }
 
     private LocalDate parseJoiningDate(String value) {

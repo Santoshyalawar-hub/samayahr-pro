@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import api from "@/lib/apiClient";
 import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
 import { FEATURE_BY_PAGE } from "@/app/subscriptionFeatures";
+import useSidebarCollapse from "@/layout/useSidebarCollapse";
+import SidebarBrandButton from "@/layout/SidebarBrandButton";
 
 /* ── SVG icon helper ── */
 const Icon = ({ d, size = 18, strokeWidth = 1.8 }) => (
@@ -107,9 +109,7 @@ function CompanyLogo({ logoUrl, companyName, size = 42, radius = 12 }) {
    MAIN AdminSidebar — identical to your original except MENU above
 ═══════════════════════════════════════════════════════════ */
 export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
-  const [localCollapsed, setLocalCollapsed] = useState(false);
-  const collapsed = layoutCollapsed ?? localCollapsed;
-  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
+  const { collapsed, expanded, toggle, onMouseEnter, onMouseLeave, onFocus, onBlur } = useSidebarCollapse(layoutCollapsed, onLayoutCollapseChange);
   const [hovered,   setHovered]   = useState(null);
   const [entitlements, setEntitlements] = useState(null);
 
@@ -284,21 +284,21 @@ export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed,
         }
       `}</style>
 
-      <aside className={`sb-root sb-aside ${collapsed ? "closed" : "open"}`}>
+      <aside className={`sb-root sb-aside ${expanded ? "open" : "closed"}`} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onFocus={onFocus} onBlur={onBlur}>
 
         {/* Collapse Toggle */}
-        <button className="sb-toggle" onClick={() => setCollapsed(c => !c)} title="Collapse Sidebar" aria-label="Collapse Sidebar">
-          <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6"/></svg>
-        </button>
+
 
         {/* Header — Company Logo */}
         <div className="sb-header">
-          <CompanyLogo logoUrl={logoUrl} companyName={companyName} size={collapsed ? 32 : 38} radius={collapsed ? 9 : 11} />
-          <div className="sb-brand"><div className="sb-brand-name" title={companyName}>{companyName}</div></div>
+          <SidebarBrandButton collapsed={collapsed} expanded={expanded} onClick={toggle}>
+            <CompanyLogo logoUrl={logoUrl} companyName={companyName} size={expanded ? 38 : 32} radius={expanded ? 11 : 9} />
+            {expanded && <span className="sb-brand-name" title={companyName}>{companyName}</span>}
+          </SidebarBrandButton>
         </div>
 
         {/* Company badge (expanded only) */}
-        {!collapsed && (
+        {expanded && (
           <div className="sb-company">
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="sb-company-plan">Pro Plan · Active</div>
@@ -315,8 +315,7 @@ export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed,
             const items = availableMenu.filter(m => m.group === group);
             return (
               <div key={group}>
-                {!collapsed && <div className="sb-group-label">{group}</div>}
-                {collapsed  && <div style={{ height: 8 }} />}
+                {expanded && <div className="sb-group-label">{group}</div>}
                 {items.map(item => {
                   const active = currentPage === item.id;
                   return (
@@ -326,14 +325,15 @@ export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed,
                       onClick={() => navigateTo(item.id)}
                       onMouseEnter={() => setHovered(item.id)}
                       onMouseLeave={() => setHovered(null)}
-                      style={{ justifyContent: collapsed ? "center" : "flex-start" }}
+                      title={collapsed ? item.label : undefined}
+                      style={{ justifyContent: expanded ? "flex-start" : "center" }}
                     >
                       {active && <div className="sb-active-bar" />}
                       <div className="sb-icon-wrap">
                         <Icon d={ICONS[item.icon]} size={17} strokeWidth={active ? 2.2 : 1.8} />
                       </div>
-                      {!collapsed && <span className="sb-label">{item.label}</span>}
-                      {collapsed && hovered === item.id && (
+                      {expanded && <span className="sb-label">{item.label}</span>}
+                      {!expanded && hovered === item.id && (
                         <div className="sb-tooltip">{item.label}</div>
                       )}
                     </button>
@@ -348,7 +348,7 @@ export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed,
         <div className="sb-footer">
           <div className="sb-footer-live">
             <div className="sb-live-dot" />
-            {!collapsed && (
+            {expanded && (
               <div className="sb-footer-text">
                 System <strong>Online</strong>
               </div>

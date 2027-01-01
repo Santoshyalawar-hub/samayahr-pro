@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { ChevronLeft } from "lucide-react";
 import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
+import useSidebarCollapse from "@/layout/useSidebarCollapse";
+import SidebarBrandButton from "@/layout/SidebarBrandButton";
 
 /* Company logo — image or initials fallback */
 function CompanyLogo({ logoUrl, companyName, size = 38 }) {
@@ -154,16 +155,14 @@ const CSS = `
 `;
 
 export default function SuperAdminSidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
-  const [localCollapsed, setLocalCollapsed] = useState(false);
-  const collapsed = layoutCollapsed ?? localCollapsed;
-  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
+  const { collapsed, expanded, toggle, onMouseEnter, onMouseLeave, onFocus, onBlur } = useSidebarCollapse(layoutCollapsed, onLayoutCollapseChange);
 
   const { companyName, logoUrl } = useCompanyBranding();
 
   return (
-    <aside className={`sasb${collapsed ? " is-collapsed" : ""}`} style={{
+    <aside className={`sasb${expanded ? "" : " is-collapsed"}`} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onFocus={onFocus} onBlur={onBlur} style={{
       position: "sticky", top: 0, height: "100vh",
-      width: collapsed ? 72 : 260,
+      width: expanded ? 260 : 72,
       background: "#fff",
       borderRight: `1.5px solid ${T.border}`,
       display: "flex", flexDirection: "column",
@@ -182,15 +181,10 @@ export default function SuperAdminSidebar({ currentPage, navigateTo, layoutColla
         flexShrink: 0,
         background: "linear-gradient(180deg,rgba(255,255,255,1) 0%,rgba(250,251,253,1) 100%)",
       }}>
-        <CompanyLogo logoUrl={logoUrl} companyName={companyName} size={collapsed ? 32 : 38} />
-        <span className="sasb-brand-name" title={companyName}>{companyName}</span>
-      </div>
-
-      {/* COLLAPSE TOGGLE */}
-      <div style={{ position: "relative", height: 0, flexShrink: 0 }}>
-        <button className="sasb-collapse-btn" onClick={() => setCollapsed(c => !c)} title="Collapse Sidebar">
-          <ChevronLeft size={17} />
-        </button>
+        <SidebarBrandButton collapsed={collapsed} expanded={expanded} onClick={toggle}>
+          <CompanyLogo logoUrl={logoUrl} companyName={companyName} size={expanded ? 38 : 32} />
+          {expanded && <span className="sasb-brand-name" title={companyName}>{companyName}</span>}
+        </SidebarBrandButton>
       </div>
 
       {/* NAV */}
@@ -198,17 +192,17 @@ export default function SuperAdminSidebar({ currentPage, navigateTo, layoutColla
         <style>{`.sasb nav::-webkit-scrollbar{display:none}`}</style>
         {NAV_SECTIONS.map(section => (
           <div key={section.label} style={{ marginBottom: 6 }}>
-            {!collapsed && <span className="sasb-section-label">{section.label}</span>}
+            {expanded && <span className="sasb-section-label">{section.label}</span>}
             {section.items.map(({ key, label, icon }) => {
               const active = currentPage === key;
               return (
                 <button key={key} onClick={() => navigateTo(key)} title={collapsed ? label : undefined}
-                  className={`sasb-link${active ? " active" : ""}${collapsed ? " collapsed-link" : ""}`}>
+                  className={`sasb-link${active ? " active" : ""}${expanded ? "" : " collapsed-link"}`}>
                   <span className="sasb-icon-wrap">
                     <Ic d={ICONS[icon]} size={15} strokeWidth={active ? 2.2 : 1.8} />
                   </span>
-                  {!collapsed && <span style={{ flex: 1 }}>{label}</span>}
-                  {!collapsed && active && (
+                  {expanded && <span style={{ flex: 1 }}>{label}</span>}
+                  {expanded && active && (
                     <span style={{ width: 6, height: 6, borderRadius: "50%", background: T.coral, flexShrink: 0, boxShadow: "0 0 0 4px rgba(255,107,53,.10)" }} />
                   )}
                 </button>
@@ -220,10 +214,10 @@ export default function SuperAdminSidebar({ currentPage, navigateTo, layoutColla
 
       {/* FOOTER */}
       <div style={{ padding: "8px 8px 16px", borderTop: `1px solid ${T.border}`, background: "rgba(250,251,253,.8)", flexShrink: 0 }}>
-        {!collapsed && (
+        {expanded && (
           <p style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600, margin: "0 4px 4px" }}>Company Workspace</p>
         )}
-        {!collapsed && (
+        {expanded && (
           <p style={{ fontSize: 10, color: "#cbd5e1", fontWeight: 500, margin: "0 4px" }}>Super Admin Portal</p>
         )}
       </div>

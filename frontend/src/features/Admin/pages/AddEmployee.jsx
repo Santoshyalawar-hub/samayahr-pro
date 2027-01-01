@@ -661,6 +661,7 @@ const SVG_EYE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" str
 
 function DocCard({ docMeta, fileEntry, onUpload, onRemove }) {
   const inputRef = useRef();
+  const [previewOpen, setPreviewOpen] = useState(false);
   const uploaded = !!fileEntry;
   const isPdf    = fileEntry?.file?.type==="application/pdf";
 
@@ -696,7 +697,7 @@ function DocCard({ docMeta, fileEntry, onUpload, onRemove }) {
       <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
         {uploaded ? (
           <>
-            <button title="View" onClick={()=>window.open(fileEntry.url,"_blank")}
+            <button title="View" onClick={()=>setPreviewOpen(true)}
               style={{ width:30,height:30,borderRadius:8,border:"1px solid #c7d2fe",background:"#eef2ff",color:"#4f46e5",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center" }}
               dangerouslySetInnerHTML={{ __html:SVG_EYE }} />
             <button title="Re-Upload" onClick={()=>inputRef.current.click()}
@@ -716,6 +717,12 @@ function DocCard({ docMeta, fileEntry, onUpload, onRemove }) {
         )}
         <input ref={inputRef} type="file" accept={docMeta.accept} onChange={handleChange} style={{ display:"none" }} />
       </div>
+      {previewOpen && fileEntry?.url && <div role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setPreviewOpen(false);}} style={{position:"fixed",inset:0,zIndex:1000,background:"rgba(15,23,42,.72)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+        <section role="dialog" aria-modal="true" aria-label={`${docMeta.label} preview`} style={{width:"min(900px,100%)",height:"min(760px,90vh)",background:"#fff",borderRadius:14,overflow:"hidden",display:"flex",flexDirection:"column",boxShadow:"0 24px 70px rgba(0,0,0,.3)"}}>
+          <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"12px 16px",borderBottom:"1px solid #e2e8f0"}}><strong>{docMeta.label}</strong><button type="button" onClick={()=>setPreviewOpen(false)} style={{border:"1px solid #cbd5e1",borderRadius:8,background:"#fff",padding:"7px 11px",cursor:"pointer"}}>Close</button></header>
+          {isPdf ? <iframe title={`${docMeta.label} preview`} src={fileEntry.url} style={{flex:1,width:"100%",border:0}} /> : <img src={fileEntry.url} alt={`${docMeta.label} preview`} style={{flex:1,minHeight:0,width:"100%",objectFit:"contain",background:"#f8fafc"}} />}
+        </section>
+      </div>}
     </div>
   );
 }
@@ -1497,7 +1504,7 @@ export default function AddEmployee({ navigateTo }) {
             <ArrowLeft size={15}/> Previous step
           </button>
           <div className="ae-actions-right">
-            {step > 1 && Step < STEPS.length && !((step === 5) && workSetup.policy) && <button className="ae-action-button ae-action-secondary" onClick={next} disabled={saving}>Skip Optional Step</button>}
+            {step > 1 && step < STEPS.length && !((step === 5) && workSetup.policy) && <button className="ae-action-button ae-action-secondary" onClick={next} disabled={saving}>Skip Optional Step</button>}
             {step < STEPS.length ? (
               <button className="ae-action-button ae-action-primary" onClick={next} disabled={saving}>
                 {step===4 ? "Review Details" : "Next Step"} <ArrowRight size={15}/>

@@ -1,443 +1,200 @@
-import React, { useEffect, useState, useRef } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import api, { API_BASE_URL } from "@/lib/apiClient";
-import { Calendar, Clock, Activity, Camera, Upload, X, Check, TrendingUp, Lock } from "lucide-react";
+import { Check, Lock, Upload, X } from "lucide-react";
 
 const cleanBase = API_BASE_URL.replace(/\/+$/, "");
-const T = { navy:"#0D1F2D", coral:"#FF6B35", teal:"#00C2A8", navyMid:"#1E3448", bg:"#F5F7FB", border:"#E8ECF2" };
+const T = { navy: "#0D1F2D", coral: "#FF6B35", teal: "#00C2A8", border: "#E8ECF2", bg: "#F5F7FB" };
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
 .edb * { font-family:'DM Sans',sans-serif; box-sizing:border-box; }
 .edb .fd { font-family:'Sora',sans-serif; }
-.edb-card { background:#fff; border:1.5px solid #E8ECF2; border-radius:18px; box-shadow:0 2px 12px rgba(13,31,45,.05); transition:box-shadow .2s; }
-.edb-card:hover { box-shadow:0 4px 20px rgba(13,31,45,.09); }
-.edb-stat-chip { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:5px 12px; font-size:11px; font-weight:600; border:1.5px solid; }
-.edb-avatar-ring { border-radius:50%; overflow:hidden; cursor:pointer; position:relative; background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(0,194,168,.15)); border:3px solid rgba(255,107,53,.3); transition:all .2s; }
-.edb-avatar-ring:hover { border-color:#FF6B35; }
-.edb-avatar-ring .cam-overlay { position:absolute; inset:0; background:rgba(0,0,0,0); display:flex; align-items:center; justify-content:center; opacity:0; transition:all .2s; }
-.edb-avatar-ring:hover .cam-overlay { background:rgba(0,0,0,.45); opacity:1; }
-@keyframes edbFadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
-.edb-animate { animation:edbFadeUp .4s ease both; }
-@keyframes spin { to{transform:rotate(360deg)} }
-.edb-action-card { background:#fff; border:1.5px solid #E8ECF2; border-radius:14px; padding:14px 16px; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:12px; }
-.edb-action-card:hover { border-color:#FF6B35; box-shadow:0 4px 16px rgba(255,107,53,.12); transform:translateY(-1px); }
-@media(max-width:640px){.edb-mini-grid{grid-template-columns:1fr!important}}
+.edb-card { background:#fff; border:1.5px solid ${T.border}; border-radius:18px; box-shadow:0 2px 12px rgba(13,31,45,.05); }
+.edb-profile-grid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,7fr); gap:24px; align-items:stretch; }
+.edb-info-row { display:grid; grid-template-columns:minmax(150px,.55fr) minmax(0,1fr); gap:18px; min-height:60px; padding:16px 0; border-bottom:1px solid ${T.border}; align-items:center; }
+.edb-info-row:last-child { border-bottom:0; padding-bottom:0; }
+.edb-photo { width:180px; height:180px; flex:0 0 180px; border-radius:50%; overflow:hidden; border:3px solid rgba(255,107,53,.2); background:linear-gradient(135deg,rgba(255,107,53,.18),rgba(0,194,168,.18)); }
+.edb-photo img { width:100%; height:100%; display:block; object-fit:cover; }
+.edb-btn { min-height:44px; border:1px solid ${T.border}; border-radius:10px; padding:9px 13px; background:#fff; color:${T.navy}; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.edb-btn-primary { background:linear-gradient(135deg,${T.coral},#ff8c5a); border-color:transparent; color:#fff; }
+@media(max-width:900px){ .edb-profile-grid { grid-template-columns:1fr; gap:16px; } }
+@media(max-width:700px){ .edb-info-row { grid-template-columns:minmax(120px,.6fr) minmax(0,1fr); } }
+@media(max-width:700px){ .edb { padding-left:16px !important; padding-right:16px !important; } }
+@media(max-width:420px){ .edb-info-row { grid-template-columns:1fr; gap:4px; } }
 `;
 
 function fixPhotoUrl(raw) {
   if (!raw || typeof raw !== "string") return "";
   const url = raw.trim();
   if (url.startsWith("blob:")) return url;
-  if (url.includes("cloudinary.com")||url.includes("amazonaws.com")||url.includes("googleapis.com")||url.includes("firebasestorage")) return url;
-  if (url.includes("localhost")||url.includes("127.0.0.1")) { const m=url.match(/https?:\/\/[^/]+(\/.*)/); if(m) return `${cleanBase}${m[1]}`; }
+  if (url.includes("localhost") || url.includes("127.0.0.1")) {
+    const match = url.match(/https?:\/\/[^/]+(\/.*)/);
+    if (match) return `${cleanBase}${match[1]}`;
+  }
   if (url.startsWith("/")) return `${cleanBase}${url}`;
   return url;
 }
 
-function Avatar({ src, name }) {
-  const [err, setErr] = useState(false);
-  useEffect(() => { setErr(false); }, [src]);
-  const initials = (name||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
-  if (src && !err) return <img src={src} alt={name||"Profile"} style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}} onError={()=>setErr(true)} />;
-  return <div style={{width:"100%",height:"100%",display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,rgba(255,107,53,.18),rgba(0,194,168,.18))",color:"#ff6b35",fontFamily:"'Sora',sans-serif",fontWeight:800,fontSize:22}}>{initials}</div>;
+function getInitials(name) {
+  return String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
 }
 
 export default function EmployeeDashboard({ navigateTo }) {
   const fileInputRef = useRef(null);
-
-  const [employeeName,  setEmployeeName]  = useState(localStorage.getItem("employeeName")||"");
-  const [employeeRole,  setEmployeeRole]  = useState("Employee");
-  const [employeeEmail, setEmployeeEmail] = useState(localStorage.getItem("userEmail")||"");
-  const [employeeId,    setEmployeeId]    = useState(localStorage.getItem("employeeId")||"");
-  const [photoUrl,      setPhotoUrl]      = useState("");
-  const [photoKey,      setPhotoKey]      = useState(0);
-  const [loading,       setLoading]       = useState(true);
-  const [loadError,     setLoadError]     = useState("");
-  const [uploading,     setUploading]     = useState(false);
-  const [uploadMsg,     setUploadMsg]     = useState({type:"",text:""});
-  const [showModal,     setShowModal]     = useState(false);
-  const [pwdSummary,    setPwdSummary]    = useState(null);
-  const [stats, setStats] = useState({
-    todayStatus:null, performanceStatus:null, attendancePct:null,
-    totalEntitlement:null, usedLeaveDays:null,
-    remainingDays:null, pendingLeaves:0
-  });
-
-  const storePhoto = raw => {
-    if (!raw) return;
-    const f = fixPhotoUrl(raw);
-    if (!f) return;
-    setPhotoUrl(f);
-    setPhotoKey(k => k + 1);
-    if (!f.startsWith("blob:")) {
-      localStorage.setItem("employeePhotoUrl", f);
-    }
-  };
-
-  const showMsg = (type, text) => {
-    setUploadMsg({type, text});
-    setTimeout(() => setUploadMsg({type:"",text:""}), type==="success" ? 2500 : 4000);
-  };
-
-  const getCurrentMonthYear = () => {
-    const n = new Date();
-    return { month: String(n.getMonth()+1).padStart(2,"0"), year: String(n.getFullYear()) };
-  };
-
-  const handleFileSelect = e => {
-    const file = e.target.files?.[0];
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { showMsg("error","Please select an image file"); return; }
-    if (file.size > 5*1024*1024) { showMsg("error","File too large — max 5 MB"); return; }
-    doUpload(file);
-  };
-
-  const doUpload = async file => {
-    setUploading(true);
-    setUploadMsg({type:"",text:""});
-
-    // Immediate local preview
-    const blobUrl = URL.createObjectURL(file);
-    setPhotoUrl(blobUrl);
-    setPhotoKey(k => k + 1);
-
-    try {
-      const fd = new FormData();
-      fd.append("photo", file);
-
-      // ✅ KEY FIX: No custom Content-Type header at all.
-      // Axios + browser must set "multipart/form-data; boundary=----XYZ"
-      // automatically. Passing "Content-Type": undefined, null, or the string
-      // "multipart/form-data" all strip the boundary, making Spring's
-      // MultipartResolver unable to parse the body → 400 Bad Request.
-      const res = await api.post("/api/users/me/upload-photo", fd);
-
-      const json = res.data;
-
-      if (json?.success) {
-        const serverUrl = json.data?.photoUrl || json.photoUrl || "";
-        if (serverUrl) {
-          URL.revokeObjectURL(blobUrl);
-          storePhoto(serverUrl);
-        }
-        showMsg("success","Photo updated!");
-        setTimeout(() => setShowModal(false), 2000);
-      } else {
-        URL.revokeObjectURL(blobUrl);
-        const prevUrl = localStorage.getItem("employeePhotoUrl") || "";
-        setPhotoUrl(prevUrl);
-        setPhotoKey(k => k + 1);
-        showMsg("error", json?.message || "Upload failed");
-      }
-    } catch (e) {
-      URL.revokeObjectURL(blobUrl);
-      const prevUrl = localStorage.getItem("employeePhotoUrl") || "";
-      setPhotoUrl(prevUrl);
-      setPhotoKey(k => k + 1);
-      const msg = e.response?.data?.message || e.response?.data?.error || e.message || "Network error";
-      showMsg("error", msg);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!window.confirm("Remove Your Profile Photo?")) return;
-    setUploading(true);
-    try {
-      const res = await api.delete("/api/users/me/photo");
-      const json = res.data;
-      if (json?.success) {
-        setPhotoUrl("");
-        setPhotoKey(k => k + 1);
-        localStorage.removeItem("employeePhotoUrl");
-        showMsg("success","Photo removed");
-        setTimeout(() => setShowModal(false), 2000);
-      } else {
-        showMsg("error", json?.message || "Delete failed");
-      }
-    } catch(e) {
-      showMsg("error", e.response?.data?.message || "Network error");
-    } finally {
-      setUploading(false);
-    }
-  };
+  const [employee, setEmployee] = useState(null);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [pendingPhoto, setPendingPhoto] = useState(null);
+  const [pendingPhotoUrl, setPendingPhotoUrl] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [profileError, setProfileError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState("");
+  const [showPhotoPreview, setShowPhotoPreview] = useState(false);
+  const [passwordSummary, setPasswordSummary] = useState(null);
+  const [passwordSummaryLoading, setPasswordSummaryLoading] = useState(true);
 
   useEffect(() => {
-    const cachedPhoto = localStorage.getItem("employeePhotoUrl");
-    if (cachedPhoto) storePhoto(cachedPhoto);
-
-    (async () => {
-      setLoading(true);
-
-      let userId = localStorage.getItem("userId")||localStorage.getItem("user_id")||localStorage.getItem("id")||"";
-
-      if (!userId) {
-        for (const endpoint of ["/api/auth/me","/api/users/me"]) {
-          try {
-            const r = await api.get(endpoint);
-            const u = r.data?.data||r.data?.user||r.data||{};
-            const id = String(u.id||u.userId||"");
-            if (id) {
-              userId = id;
-              localStorage.setItem("userId", id);
-              if (u.email) { localStorage.setItem("userEmail",u.email); setEmployeeEmail(u.email); }
-              const n = u.fullName||u.full_name||u.name||"";
-              if (n) { localStorage.setItem("employeeName",n); setEmployeeName(n); }
-              if (u.profilePhotoUrl) storePhoto(u.profilePhotoUrl);
-              if (u.employeeId) { localStorage.setItem("employeeId",u.employeeId); setEmployeeId(u.employeeId); }
-              break;
-            }
-          } catch {}
-        }
+    let active = true;
+    Promise.all([
+      api.get("/api/users/me"),
+      api.get("/api/login-access/password-summary").catch(() => null),
+    ]).then(([profileResponse, passwordResponse]) => {
+      if (!active) return;
+      const record = profileResponse.data?.data;
+      if (!record?.id || String(record.role || "").toUpperCase() !== "EMPLOYEE") {
+        throw new Error("The signed-in account is not linked to an employee profile.");
       }
-
-      try {
-        if (userId) {
-          try {
-            const r = await api.get(`/api/users/${userId}`);
-            const u = r.data?.data||r.data||{};
-            const n = u.fullName||u.full_name||u.name||"";
-            if (n) { setEmployeeName(n); localStorage.setItem("employeeName",n); }
-            const em = u.email||"";
-            if (em) { setEmployeeEmail(em); localStorage.setItem("userEmail",em); }
-            const pos = u.position||u.designation||u.jobTitle||"";
-            if (pos) setEmployeeRole(pos);
-            if (u.profilePhotoUrl) storePhoto(u.profilePhotoUrl);
-          } catch {
-            try {
-              const r2 = await api.get("/api/users/me");
-              const u2 = r2.data?.data||r2.data||{};
-              const n2 = u2.fullName||u2.full_name||u2.name||"";
-              if (n2) { setEmployeeName(n2); localStorage.setItem("employeeName",n2); }
-              const em2 = u2.email||"";
-              if (em2) { setEmployeeEmail(em2); localStorage.setItem("userEmail",em2); }
-              if (u2.profilePhotoUrl) storePhoto(u2.profilePhotoUrl);
-            } catch {}
-          }
-        }
-
-        try {
-          const r = await api.get("/api/login-access/password-summary");
-          const j = r.data; if (j.success) setPwdSummary(j.data);
-        } catch {}
-
-        let balanceFetched = false;
-        try {
-          const r = await api.get("/api/leaves/my-balance");
-          const balances = Array.isArray(r.data?.data) ? r.data.data : [];
-          const eligible = balances.filter(b => ["EARNED","ANNUAL","CASUAL","SICK","COMPENSATORY"].includes(String(b.leaveType||"").toUpperCase()));
-          const byType = Object.fromEntries(eligible.map(b=>[String(b.leaveType||"").toUpperCase(),b]));
-          const legacy26DayDefault = Number(byType.EARNED?.totalEntitled)===12 && Number(byType.CASUAL?.totalEntitled)===7 && Number(byType.SICK?.totalEntitled)===7
-            && [byType.EARNED,byType.CASUAL,byType.SICK].every(b=>Number(b?.carriedForward||0)===0);
-          const entitlement = b => legacy26DayDefault && ["CASUAL","SICK"].includes(String(b.leaveType||"").toUpperCase()) ? 6 : Number(b.totalEntitled||0);
-          const total = eligible.reduce((sum,b)=>sum+entitlement(b)+Number(b.carriedForward||0),0);
-          const used = eligible.reduce((sum,b)=>sum+Number(b.used||0),0);
-          const remaining = eligible.reduce((sum,b)=>sum+Math.max(0,entitlement(b)+Number(b.carriedForward||0)-Number(b.used||0)-Number(b.pending||0)),0);
-          const pending = eligible.reduce((sum,b)=>sum+Number(b.pending||0),0);
-          setStats(p=>({...p,totalEntitlement:total,usedLeaveDays:used,remainingDays:remaining,pendingLeaves:pending}));
-          balanceFetched = true;
-        } catch {}
-
-        if (!balanceFetched) {
-          try {
-            const r = await api.get("/api/leaves/my-leaves");
-            const leaves   = r.data?.data||[];
-            const pending  = leaves.filter(l=>(l.status||"").toUpperCase()==="PENDING").length;
-            setStats(p=>({...p,pendingLeaves:pending}));
-          } catch {}
-        }
-
-        if (userId) {
-          try {
-            const r = await api.get(`/api/attendance/today/${userId}`);
-            const d = r.data?.data||{};
-            setStats(p=>({...p,todayStatus:d.status||d.attendanceStatus||"—"}));
-          } catch {}
-        }
-
-        if (userId) {
-          try {
-            const {month,year} = getCurrentMonthYear();
-            const r = await api.get(`/api/attendance/monthly?employeeId=${userId}&year=${year}&month=${month}`);
-            const d = r.data?.data||{};
-            const pct = d.totalDays>0 ? Math.round((d.presentDays/d.totalDays)*1000)/10 : null;
-            setStats(p=>({...p,attendancePct:pct}));
-          } catch {}
-        }
-
-        try {
-          const r = await api.get("/api/performance/me");
-          const d = r.data?.data||{};
-          setStats(p=>({...p,performanceStatus:d.status||d.performanceStatus||"Good"}));
-        } catch {}
-
-        setLoadError("");
-      } catch { setLoadError("Failed to load some data."); }
-      finally { setLoading(false); }
-    })();
+      setEmployee(record);
+      setPhotoUrl(fixPhotoUrl(record.profilePhotoUrl));
+      const summary = passwordResponse?.data;
+      if (summary?.success && summary.data) setPasswordSummary(summary.data);
+      setPasswordSummaryLoading(false);
+    }).catch((error) => {
+      if (!active) return;
+      setProfileError(error.response?.data?.message || error.message || "Unable to load your employee profile.");
+      setPasswordSummaryLoading(false);
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
-  const displayName = employeeName||localStorage.getItem("employeeName")||"Employee";
-  const {month,year} = getCurrentMonthYear();
-  const leaveColor = stats.remainingDays>10
-    ? {bg:"#ECFDF5",border:"#A7F3D0"}
-    : stats.remainingDays>0
-      ? {bg:"#FFFBEB",border:"#FDE68A"}
-      : {bg:"#FEF2F2",border:"#FECACA"};
-  const pwdUsed      = pwdSummary?.usedThisMonth??null;
-  const pwdLimit     = pwdSummary?.monthlyLimit??2;
-  const pwdLimitHit  = pwdUsed!==null&&pwdUsed>=pwdLimit;
-  const pwdBadgeColor = pwdLimitHit?"#dc2626":pwdUsed===1?"#d97706":"#16a34a";
-  const pwdBadgeBg    = pwdLimitHit?"#fef2f2":pwdUsed===1?"#fffbeb":"#f0fdf4";
-  const pwdBorderClr  = pwdLimitHit?"#fecaca":pwdUsed===1?"#fde68a":"#bbf7d0";
+  const cancelPhotoPreview = () => {
+    if (pendingPhotoUrl) URL.revokeObjectURL(pendingPhotoUrl);
+    setPendingPhoto(null);
+    setPendingPhotoUrl("");
+    setPhotoNotice("");
+    setShowPhotoPreview(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
-  const FeedbackBanner = () => uploadMsg.text ? (
-    <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",borderRadius:10,fontSize:13,width:"100%",
-      background:uploadMsg.type==="success"?"#ecfdf5":"#fef2f2",
-      border:`1px solid ${uploadMsg.type==="success"?"#a7f3d0":"#fecaca"}`,
-      color:uploadMsg.type==="success"?"#065f46":"#991b1b"}}>
-      {uploadMsg.type==="success"?<Check size={14}/>:<X size={14}/>}{uploadMsg.text}
-    </div>
-  ) : null;
+  const handleFileSelect = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const acceptedTypes = new Set(["image/jpeg", "image/jpg", "image/png"]);
+    if (!acceptedTypes.has(String(file.type || "").toLowerCase())) {
+      setPhotoNotice("Choose a JPG or PNG image.");
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoNotice("The photo must be 2 MB or smaller.");
+      return;
+    }
+    if (pendingPhotoUrl) URL.revokeObjectURL(pendingPhotoUrl);
+    const previewUrl = URL.createObjectURL(file);
+    setPendingPhoto(file);
+    setPendingPhotoUrl(previewUrl);
+    setPhotoNotice("");
+    setShowPhotoPreview(true);
+  };
 
-  return (
-    <div className="edb" style={{minHeight:"100vh",background:T.bg,padding:"0 0 40px"}}>
-      <style>{CSS}</style>
+  const savePhoto = async () => {
+    if (!pendingPhoto || uploading) return;
+    setUploading(true);
+    setPhotoNotice("");
+    try {
+      const body = new FormData();
+      body.append("photo", pendingPhoto);
+      const response = await api.post("/api/users/me/upload-photo", body);
+      const savedUrl = response.data?.data?.photoUrl || response.data?.photoUrl;
+      if (!response.data?.success || !savedUrl) throw new Error(response.data?.message || "Photo upload did not return a saved image.");
+      const storedUrl = fixPhotoUrl(savedUrl);
+      setPhotoUrl(storedUrl);
+      setEmployee(current => current ? { ...current, profilePhotoUrl: savedUrl } : current);
+      URL.revokeObjectURL(pendingPhotoUrl);
+      setPendingPhoto(null);
+      setPendingPhotoUrl("");
+      setShowPhotoPreview(false);
+    } catch (error) {
+      setPhotoNotice(error.response?.data?.message || error.message || "Photo upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
-      {/* Root-level hidden file input — always mounted, ref always valid */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/jpg,image/png,image/gif"
-        onChange={handleFileSelect}
-        style={{display:"none",position:"absolute"}}
-      />
+  const openFilePicker = () => {
+    setPhotoNotice("");
+    fileInputRef.current?.click();
+  };
 
-      {/* ── PHOTO MODAL ── */}
-      {showModal && (
-        <div style={{position:"fixed",inset:0,background:"Rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}>
-          <div style={{background:"#fff",borderRadius:20,maxWidth:400,width:"100%",padding:24,boxShadow:"0 20px 60px rgba(0,0,0,.2)"}}>
-            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
-              <span className="fd" style={{fontSize:16,fontWeight:800,color:T.navy}}>Profile Photo</span>
-              <button onClick={()=>setShowModal(false)} style={{background:"none",border:"none",cursor:"pointer",color:"#9ca3af"}}><X size={18}/></button>
-            </div>
-            <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:16}}>
-              <div style={{width:120,height:120,borderRadius:"50%",overflow:"hidden",border:`4px solid ${T.border}`,position:"relative",flexShrink:0}}>
-                <Avatar key={`modal-${photoKey}`} src={photoUrl} name={displayName}/>
-                {uploading && (
-                  <div style={{position:"absolute",inset:0,background:"Rgba(0,0,0,.6)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:6}}>
-                    <div style={{width:24,height:24,borderRadius:"50%",border:"2px solid #fff",borderTopColor:"transparent",animation:"Spin 0.8S Linear Infinite"}}/>
-                    <span style={{color:"#fff",fontSize:11,fontWeight:600}}>Uploading…</span>
-                  </div>
-                )}
-              </div>
+  const passwordUsed = Number(passwordSummary?.usedThisMonth ?? 0);
+  const passwordLimit = Number(passwordSummary?.monthlyLimit ?? 2);
+  const identity = employee || {};
+  const fullName = String(identity.fullName || "").trim();
+  const initials = getInitials(fullName) || "?";
+  const details = [
+    ["Employee ID", identity.employeeId],
+    ["Email", identity.email],
+    ["Phone", identity.phone || identity.mobile],
+    ["Date of birth", identity.dob],
+    ["Joining date", identity.joiningDate],
+  ].filter(([, value]) => value != null && String(value).trim() !== "");
 
-              <div style={{display:"flex",gap:8,width:"100%"}}>
-                <button
-                  onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                  disabled={uploading}
-                  style={{flex:1,padding:"10px 16px",background:T.coral,color:"#fff",border:"none",borderRadius:10,fontWeight:600,fontFamily:"inherit",cursor:uploading?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:6,opacity:uploading?0.6:1,fontSize:13}}
-                >
-                  <Upload size={14}/>{uploading ? "Uploading…" : photoUrl ? "Change Photo" : "Upload Photo"}
-                </button>
-                {photoUrl && !uploading && (
-                  <button
-                    onClick={handleDelete}
-                    style={{padding:"10px 14px",background:"#fee2e2",color:"#dc2626",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"inherit",fontSize:13}}
-                  >
-                    <X size={14}/> Remove
-                  </button>
-                )}
-              </div>
-              <p style={{fontSize:11,color:"#9ca3af",margin:0}}>JPG, PNG Or Gif · Max 5 Mb</p>
-              <FeedbackBanner/>
-            </div>
+  if (loading) return <div className="edb" style={{ minHeight: "100vh", background: T.bg, padding: 24 }}><style>{CSS}</style><div className="edb-card" role="status" style={{ maxWidth: 900, margin: "auto", padding: 24, color: "#64748b" }}>Loading your employee profile…</div></div>;
+  if (profileError || !employee) return <div className="edb" style={{ minHeight: "100vh", background: T.bg, padding: 24 }}><style>{CSS}</style><div className="edb-card" role="alert" style={{ maxWidth: 900, margin: "auto", padding: 24, color: "#b91c1c" }}>{profileError || "Your employee profile is unavailable."}</div></div>;
+
+  return <main className="edb" style={{ minHeight: "100vh", width: "100%", background: T.bg, padding: "24px 28px 40px", color: T.navy, overflowX: "hidden" }}>
+    <style>{CSS}</style>
+    <input ref={fileInputRef} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={handleFileSelect} style={{ display: "none" }} />
+
+    <div style={{ width: "100%", maxWidth: "none", margin: 0 }}>
+      <h1 className="fd" style={{ fontSize: 32, fontWeight: 800, margin: "0 0 18px" }}>My Profile</h1>
+      <div className="edb-profile-grid">
+        <section className="edb-card" aria-label="Employee profile" style={{ minHeight: 420, padding: "32px 24px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center" }}>
+          <div className="edb-photo" style={{ display: "grid", placeItems: "center", marginBottom: 18 }}>
+            {photoUrl ? <img src={photoUrl} alt={`${fullName || "Employee"} profile`} onError={() => setPhotoUrl("")} /> : <span className="fd" style={{ fontSize: 52, color: "#b54708", fontWeight: 800 }}>{initials}</span>}
           </div>
-        </div>
-      )}
+          <button type="button" className="edb-btn" onClick={openFilePicker} disabled={uploading} style={{ marginBottom: 18 }}>Change photo</button>
+          {identity.department && <p style={{ color: T.coral, fontSize: 16, fontWeight: 700, margin: "0 0 10px" }}>{identity.department}</p>}
+          {fullName && <h2 className="fd" style={{ fontSize: 26, margin: "0 0 8px", color: T.navy }}>{fullName}</h2>}
+          {identity.position && <p style={{ color: "#64748b", fontSize: 16, margin: 0 }}>{identity.position}</p>}
+          {photoNotice && !showPhotoPreview && <p role="alert" style={{ color: "#b91c1c", fontSize: 12, margin: "12px 0 0" }}>{photoNotice}</p>}
+        </section>
 
-      {/* ── MAIN CONTENT ── */}
-      <div style={{padding:"20px 24px"}}>
-        <div className="edb-card edb-animate" style={{padding:20,position:"relative",overflow:"hidden"}}>
-          <div style={{position:"absolute",top:-20,right:-20,width:100,height:100,borderRadius:"50%",background:"rgba(255,107,53,.06)",pointerEvents:"none"}}/>
-
-          <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:18,flexWrap:"wrap"}}>
-            <div className="edb-avatar-ring" style={{width:68,height:68,flexShrink:0}} onClick={()=>setShowModal(true)}>
-              <Avatar key={`hero-${photoKey}`} src={photoUrl} name={displayName}/>
-              <div className="cam-overlay"><Camera size={16} color="#fff"/></div>
-            </div>
-            <div>
-              <p style={{fontSize:10,fontWeight:700,color:T.coral,textTransform:"uppercase",letterSpacing:".1em",marginBottom:2}}>Welcome Back</p>
-              <h2 className="fd" style={{fontSize:20,fontWeight:900,color:T.navy,margin:0}}>{displayName}</h2>
-              <p style={{fontSize:12,color:"#64748b",marginTop:2}}>
-                {employeeRole||"Employee"}
-                {employeeId&&<span style={{marginLeft:8,color:"#94a3b8"}}>· {employeeId}</span>}
-              </p>
-            </div>
-          </div>
-
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:14}} className="edb-mini-grid">
-            <div style={{background:"#f8faff",border:`1.5px solid ${T.border}`,borderRadius:12,padding:"10px 12px"}}>
-              <p style={{fontSize:10,color:"#64748b",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em"}}>{month}/{year} Attendance</p>
-              <p className="fd" style={{fontSize:20,fontWeight:900,color:T.navy}}>{stats.attendancePct!=null?`${stats.attendancePct}%`:"—"}</p>
-              <p style={{fontSize:10,color:T.teal,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Activity size={10}/> Monthly Avg</p>
-            </div>
-            <div
-              onClick={()=>navigateTo&&navigateTo("em_leave")}
-              style={{background:leaveColor.bg,border:`1.5px solid ${leaveColor.border}`,borderRadius:12,padding:"10px 12px",cursor:navigateTo?"pointer":"default",transition:"all .2s ease"}}
-            >
-              <p style={{fontSize:10,color:"#64748b",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em"}}>Leave Balance</p>
-              <p className="fd" style={{fontSize:20,fontWeight:900,color:T.navy}}>{stats.remainingDays}</p>
-              <p style={{fontSize:10,color:"#64748b",marginTop:2,display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}>
-                <Calendar size={10}/>{stats.remainingDays == null ? "Balance Unavailable" : `${stats.usedLeaveDays} used · ${stats.remainingDays} of ${stats.totalEntitlement} left`}
-                {stats.pendingLeaves>0&&` · ${stats.pendingLeaves} pending`}
-              </p>
-            </div>
-          </div>
-
-          <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-            <span className="edb-stat-chip" style={{background:"#ebf8ff",color:"#0369a1",borderColor:"#bae6fd"}}><Clock size={10}/> Today: {stats.todayStatus||"—"}</span>
-            <span className="edb-stat-chip" style={{background:"#ecfdf5",color:"#065f46",borderColor:"#a7f3d0"}}><TrendingUp size={10}/> {stats.performanceStatus||"Good"}</span>
-            {stats.pendingLeaves>0&&(
-              <span className="edb-stat-chip" style={{background:"#fffbeb",color:"#92400e",borderColor:"#fde68a"}}>
-                <Calendar size={10}/> {stats.pendingLeaves} leave{stats.pendingLeaves>1?"s":""} pending
-              </span>
-            )}
-          </div>
-          {loadError&&<p style={{fontSize:11,color:"#f87171",marginTop:8}}>{loadError}</p>}
-        </div>
-
-        <div style={{marginTop:14}}>
-          <p style={{fontSize:10,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".08em",marginBottom:10}}>Quick Actions</p>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}} className="edb-mini-grid">
-            <div
-              className="edb-action-card"
-              onClick={()=>navigateTo&&navigateTo("em_change_pwd")}
-              style={{background:pwdLimitHit?"#fef2f2":"#fff",border:`1.5px solid ${pwdLimitHit?"#fecaca":T.border}`}}
-            >
-              <div style={{width:36,height:36,borderRadius:10,flexShrink:0,background:pwdLimitHit?"linear-gradient(135deg,#fee2e2,#fecaca)":"linear-gradient(135deg,rgba(255,107,53,.12),rgba(0,194,168,.12))",display:"flex",alignItems:"center",justifyContent:"center"}}>
-                <Lock size={16} color={pwdLimitHit?"#dc2626":T.coral}/>
-              </div>
-              <div style={{flex:1,minWidth:0}}>
-                <p style={{fontSize:13,fontWeight:700,color:T.navy,margin:0}}>Change Password</p>
-                {pwdSummary!==null ? (
-                  <div style={{marginTop:4,display:"flex",alignItems:"center",gap:5}}>
-                    <div style={{display:"inline-flex",alignItems:"center",gap:4,padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700,background:pwdBadgeBg,color:pwdBadgeColor,border:`1px solid ${pwdBorderClr}`}}>
-                      {pwdUsed} / {pwdLimit} this month
-                    </div>
-                    {pwdLimitHit&&<span style={{fontSize:10,color:"#dc2626",fontWeight:600}}>Limit Reached</span>}
-                  </div>
-                ) : (
-                  <p style={{fontSize:10,color:"#94a3b8",margin:"3px 0 0"}}>Max 2 Changes/Month</p>
-                )}
-              </div>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </div>
-          </div>
-        </div>
+        <section className="edb-card" aria-labelledby="employee-information-title" style={{ minHeight: 420, padding: "28px 30px" }}>
+          <h2 id="employee-information-title" className="fd" style={{ fontSize: 22, margin: "0 0 10px", color: T.navy }}>Employee information</h2>
+          {details.length ? details.map(([label, value]) => <div className="edb-info-row" key={label}>
+            <span style={{ fontSize: 16, color: "#64748b" }}>{label}</span>
+            <span style={{ fontSize: 16, color: T.navy, fontWeight: 600, overflowWrap: "anywhere" }}>{String(value)}</span>
+          </div>) : <p style={{ fontSize: 13, color: "#64748b" }}>No additional employee information is available.</p>}
+        </section>
       </div>
+
+      <button type="button" className="edb-card" onClick={() => navigateTo?.("em_change_pwd")} style={{ width: "100%", minHeight: 96, marginTop: 24, padding: "20px 24px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", cursor: "pointer", color: T.navy }}>
+        <span style={{ width: 38, height: 38, flex: "0 0 38px", display: "grid", placeItems: "center", borderRadius: 11, background: "rgba(255,107,53,.1)", color: T.coral }}><Lock size={17}/></span>
+        <span style={{ flex: 1 }}><strong style={{ display: "block", fontSize: 14 }}>Change password</strong><span style={{ display: "block", marginTop: 4, fontSize: 11, color: "#64748b" }}>{passwordSummaryLoading ? "Loading monthly limit…" : `${passwordUsed} / ${passwordLimit} changes this month`}</span></span>
+        <span aria-hidden="true" style={{ color: "#94a3b8", fontSize: 20 }}>›</span>
+      </button>
     </div>
-  );
+
+    {showPhotoPreview && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !uploading) cancelPhotoPreview(); }} style={{ position: "fixed", inset: 0, zIndex: 90, padding: 16, background: "rgba(15,23,42,.5)", display: "grid", placeItems: "center" }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="photo-preview-title" className="edb-card" style={{ width: "min(100%,400px)", padding: 22, textAlign: "center" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}><h2 id="photo-preview-title" className="fd" style={{ fontSize: 16, margin: 0 }}>Preview photo</h2><button type="button" className="edb-btn" aria-label="Close preview" onClick={cancelPhotoPreview} disabled={uploading} style={{ padding: 7 }}><X size={16}/></button></div>
+        <img src={pendingPhotoUrl} alt="Preview of selected profile photo" style={{ width: 140, height: 140, borderRadius: "50%", objectFit: "cover", border: `3px solid ${T.border}` }}/>
+        <p style={{ color: "#64748b", fontSize: 12, margin: "12px 0 16px" }}>JPG or PNG · Up to 2 MB</p>
+        {photoNotice && <p role="alert" style={{ color: "#b91c1c", fontSize: 12 }}>{photoNotice}</p>}
+        <div style={{ display: "flex", gap: 9 }}><button type="button" className="edb-btn" onClick={cancelPhotoPreview} disabled={uploading} style={{ flex: 1 }}>Cancel</button><button type="button" className="edb-btn edb-btn-primary" onClick={savePhoto} disabled={uploading || !pendingPhoto} style={{ flex: 1, opacity: uploading ? .7 : 1 }}>{uploading ? "Saving…" : <><Check size={15}/> Save photo</>}</button></div>
+      </section>
+    </div>}
+  </main>;
 }

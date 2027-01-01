@@ -66,18 +66,20 @@ public class LeaveBalance {
     @Column(name = "carried_forward")
     private Double carriedForward = 0.0;
 
+    /** Year-to-date accrued entitlement. Set by LeaveBalanceService on API reads. */
+    @Transient
+    private Double accruedEntitlement;
+
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // ── Computed: available = entitled + carried - used - pending ─────────────
+    // ── Computed: available = accrued entitlement - approved leave used ───────
     @Transient
     public double getAvailable() {
         return Math.max(0,
-                nvl(totalEntitled)
-                + nvl(carriedForward)
-                - nvl(used)
-                - nvl(pending));
+                nvl(accruedEntitlement != null ? accruedEntitlement : totalEntitled)
+                - nvl(used));
     }
 
     private double nvl(Double v) {
@@ -132,6 +134,11 @@ public class LeaveBalance {
     public Double getCarriedForward() { return carriedForward; }
     public void setCarriedForward(Double carriedForward) {
         this.carriedForward = carriedForward;
+    }
+
+    public Double getAccruedEntitlement() { return accruedEntitlement; }
+    public void setAccruedEntitlement(Double accruedEntitlement) {
+        this.accruedEntitlement = accruedEntitlement;
     }
 
     public LocalDateTime getUpdatedAt() { return updatedAt; }

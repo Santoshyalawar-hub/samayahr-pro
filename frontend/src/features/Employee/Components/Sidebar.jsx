@@ -2,9 +2,11 @@ import React, { useState, useEffect } from "react";
 import api from "@/lib/apiClient";
 import { FEATURE_BY_PAGE } from "@/app/subscriptionFeatures";
 import { useCompanyBranding } from "@/features/shared/useCompanyBranding";
+import useSidebarCollapse from "@/layout/useSidebarCollapse";
+import SidebarBrandButton from "@/layout/SidebarBrandButton";
 import {
-  Home, Clock4, Bell, HelpCircle, FileText, ScrollText,
-  IndianRupee, ChevronLeft, BarChart3,
+  Home, Clock4, Bell, HelpCircle, FileText, ScrollText, CalendarClock,
+  IndianRupee, BarChart3,
   Laptop, LogOut, Receipt, CalendarDays, Network,
 } from "lucide-react";
 
@@ -113,6 +115,7 @@ const NAV_SECTIONS = [
     items: [
       { key: "em_home",    label: "Dashboard",      Icon: Home         },
       { key: "em_time",    label: "Attendance",     Icon: Clock4       },
+      { key: "em_work_requests", label: "Work Requests", Icon: CalendarClock },
       { key: "em_leave",   label: "Leave",          Icon: CalendarDays },
       { key: "em_perf",    label: "Performance",    Icon: BarChart3    },
     ],
@@ -143,9 +146,7 @@ const NAV_SECTIONS = [
 ];
 
 export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
-  const [localCollapsed, setLocalCollapsed] = useState(false);
-  const collapsed = layoutCollapsed ?? localCollapsed;
-  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
+  const { collapsed, expanded, toggle, onMouseEnter, onMouseLeave, onFocus, onBlur } = useSidebarCollapse(layoutCollapsed, onLayoutCollapseChange);
   const [entitlements, setEntitlements] = useState(null);
   const { companyName, logoUrl } = useCompanyBranding();
   useEffect(() => {
@@ -156,9 +157,9 @@ export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollaps
   }, []);
 
   return (
-    <aside className={`esb${collapsed ? " is-collapsed" : ""}`} style={{
+    <aside className={`esb${expanded ? "" : " is-collapsed"}`} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onFocus={onFocus} onBlur={onBlur} style={{
       position: "sticky", top: 0, height: "100vh",
-      width: collapsed ? 72 : 248,
+      width: expanded ? 248 : 72,
       background: "#fff",
       borderRight: `1.5px solid ${T.border}`,
       display: "flex", flexDirection: "column",
@@ -174,24 +175,18 @@ export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollaps
         padding: "8px 42px 8px 12px",
         borderBottom: `1px solid ${T.border}`,
         display: "flex", flexDirection: "row", alignItems: "center", gap: 9,
-        justifyContent: "center",
+        justifyContent: "flex-start",
         flexShrink: 0,
         background: "linear-gradient(180deg,#fff 0%,#fafbfd 100%)",
       }}>
-        <CompanyLogoMark size={collapsed ? 32 : 38} logoUrl={logoUrl} companyName={companyName} />
-        <span className="esb-brand-name" title={companyName}>{companyName}</span>
+        <SidebarBrandButton collapsed={collapsed} expanded={expanded} onClick={toggle}>
+          <CompanyLogoMark size={expanded ? 38 : 32} logoUrl={logoUrl} companyName={companyName} />
+          {expanded && <span className="esb-brand-name" title={companyName}>{companyName}</span>}
+        </SidebarBrandButton>
       </div>
 
       {/* ── COLLAPSE TOGGLE ── */}
-      <div style={{ position: "relative", height: 0, flexShrink: 0 }}>
-        <button
-          className="esb-collapse-btn"
-          onClick={() => setCollapsed(c => !c)}
-          title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-        >
-          <ChevronLeft size={17} />
-        </button>
-      </div>
+
 
       {/* ── NAV SECTIONS ── */}
       <nav style={{
@@ -203,7 +198,7 @@ export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollaps
 
         {NAV_SECTIONS.map(section => ({ ...section, items: section.items.filter(item => !FEATURE_BY_PAGE[item.key] || entitlements === null || entitlements[FEATURE_BY_PAGE[item.key]] === true) })).filter(section => section.items.length > 0).map(section => (
           <div key={section.label} style={{ marginBottom: 8 }}>
-            {!collapsed && (
+            {expanded && (
               <span className="esb-section-label">{section.label}</span>
             )}
             {section.items.map(({ key, label, Icon }) => {
@@ -216,12 +211,12 @@ export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollaps
                   className={[
                     "esb-link",
                     active    ? "active"        : "",
-                    collapsed ? "collapsed-link" : "",
+                    !expanded ? "collapsed-link" : "",
                   ].filter(Boolean).join(" ")}
                 >
                   <span className="esb-icon-wrap"><Icon size={15} /></span>
-                  {!collapsed && <span>{label}</span>}
-                  {!collapsed && active && (
+                  {expanded && <span>{label}</span>}
+                  {expanded && active && (
                     <span style={{
                       marginLeft: "auto", width: 6, height: 6,
                       borderRadius: "50%", background: T.coral, flexShrink: 0,
@@ -245,7 +240,7 @@ export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollaps
         <button
           onClick={() => navigateTo("em_offboard")}
           title={collapsed ? "Exit Portal" : undefined}
-          className={`esb-exit-btn${collapsed ? " collapsed-link" : ""}`}
+          className={`esb-exit-btn${expanded ? "" : " collapsed-link"}`}
         >
           <span style={{
             width: 30, height: 30, borderRadius: 10,
@@ -255,7 +250,7 @@ export default function EmployeeSidebar({ currentPage, navigateTo, layoutCollaps
           }}>
             <LogOut size={15} color="#DC2626" />
           </span>
-          {!collapsed && <span>Exit Portal</span>}
+          {expanded && <span>Exit Portal</span>}
         </button>
       </div>
     </aside>

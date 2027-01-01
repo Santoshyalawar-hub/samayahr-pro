@@ -126,28 +126,14 @@ export default function EmployeeLeaves() {
   };
 
   /* ── leave summary logic ── */
-  const approvedRequests = leaves.filter((l) => l.status === "APPROVED");
   const pending = leaves.filter((l) => l.status === "PENDING").length;
   const rejected = leaves.filter((l) => l.status === "REJECTED").length;
-  const approved = approvedRequests.length;
 
   // The planner's general balance covers ordinary annual, casual, sick, and
   // compensatory leave. Maternity/paternity are separate event-based policies
   // and must not inflate the employee's everyday leave balance.
   const paidBalances = balances.filter(balance => ["EARNED", "CASUAL", "SICK", "COMPENSATORY"].includes(String(balance.leaveType || "").toUpperCase()));
-  const balanceByType = Object.fromEntries(paidBalances.map(balance => [String(balance.leaveType || "").toUpperCase(), balance]));
-  const legacy26DayDefault = Number(balanceByType.EARNED?.totalEntitled) === 12
-    && Number(balanceByType.CASUAL?.totalEntitled) === 7
-    && Number(balanceByType.SICK?.totalEntitled) === 7
-    && [balanceByType.EARNED, balanceByType.CASUAL, balanceByType.SICK].every(balance => Number(balance?.carriedForward || 0) === 0);
-  const effectiveEntitlement = balance => {
-    const type = String(balance.leaveType || "").toUpperCase();
-    const raw = Number(balance.totalEntitled) || 0;
-    return legacy26DayDefault && (type === "CASUAL" || type === "SICK") ? 6 : raw;
-  };
-  const usedLeaveDays = paidBalances.reduce((sum, balance) => sum + (Number(balance.used) || 0), 0);
-  const totalEntitlement = paidBalances.reduce((sum, balance) => sum + effectiveEntitlement(balance) + (Number(balance.carriedForward) || 0), 0);
-  const available = paidBalances.reduce((sum, balance) => Math.max(0, sum + effectiveEntitlement(balance) + (Number(balance.carriedForward) || 0) - (Number(balance.used) || 0) - (Number(balance.pending) || 0)), 0);
+  const available = paidBalances.reduce((sum, balance) => sum + Number(balance.available ?? 0), 0);
   const availableTypes = balances.map(balance => balance.leaveType).filter(Boolean);
   const requestTypes = LEAVE_TYPES.filter(type => type.val === "UNPAID" || availableTypes.includes(type.val));
 
@@ -158,8 +144,6 @@ export default function EmployeeLeaves() {
 
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
-  const consumedPercentage = totalEntitlement > 0 ? Math.min(100, (usedLeaveDays / totalEntitlement) * 100) : 0;
-
   /* ── loading skeleton ── */
   if (loading) {
     return (
@@ -489,7 +473,7 @@ export default function EmployeeLeaves() {
           className="lv-kpi-grid lv-animate"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4,1fr)",
+            gridTemplateColumns: "repeat(3,1fr)",
             gap: "14px",
             animationDelay: ".04s",
           }}
@@ -498,20 +482,6 @@ export default function EmployeeLeaves() {
 
           {[
             {
-              label: "Total Requests",
-              val: leaves.length,
-              accent: T.coral,
-              bg: "Rgba(255,107,53,.08)",
-              icon: "📋",
-            },
-            {
-              label: "Approved",
-              val: approved,
-              accent: "#10B981",
-              bg: "Rgba(16,185,129,.08)",
-              icon: "✅",
-            },
-            {
               label: "Under Review",
               val: pending,
               accent: "#F59E0B",
@@ -519,11 +489,18 @@ export default function EmployeeLeaves() {
               icon: "⏳",
             },
             {
-              label: "Days Remaining",
+              label: "Remaining Leave",
               val: available,
               accent: T.teal,
               bg: "Rgba(0,194,168,.08)",
               icon: "🗓️",
+            },
+            {
+              label: "Declined",
+              val: rejected,
+              accent: "#EF4444",
+              bg: "Rgba(239,68,68,.08)",
+              icon: "↩",
             },
           ].map((k) => (
             <div
@@ -777,48 +754,6 @@ export default function EmployeeLeaves() {
           </div>
         </div>
 
-        <div className="lv-card lv-animate" style={{ padding: "16px 20px", animationDelay: ".12s" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: 10,
-              flexWrap: "wrap",
-              gap: 8,
-            }}
-          >
-            <p style={{ fontSize: 12, fontWeight: 700, color: T.navy }}>
-              Current Year Leave Balance
-            </p>
-            <p style={{ fontSize: 12, color: "#94a3b8" }}>
-              <span style={{ fontWeight: 800, color: T.coral }}>{usedLeaveDays}</span> used ·{" "}
-              <span style={{ fontWeight: 800, color: T.teal }}>{available}</span> remaining of{" "}
-              {totalEntitlement}
-            </p>
-          </div>
-
-          <div style={{ height: 8, borderRadius: 6, background: T.border, overflow: "hidden" }}>
-            <div
-              style={{
-                height: "100%",
-                borderRadius: 6,
-                background: `linear-gradient(90deg,${T.coral},${T.teal})`,
-                width: `${consumedPercentage}%`,
-                transition: "width .6s ease",
-              }}
-            />
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, flexWrap: "wrap", gap: 8 }}>
-            <p style={{ fontSize: 10, color: "#94a3b8" }}>
-              {Math.round(consumedPercentage)}% consumed
-            </p>
-            <p style={{ fontSize: 10, color: "#94a3b8" }}>
-              {rejected > 0 ? `${rejected} declined` : "No Declined Requests"}
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   );

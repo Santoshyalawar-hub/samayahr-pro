@@ -8,9 +8,8 @@ export default function PerformancePage() {
       {/* ======================= NAVBAR======================= */}
       <header className="bg-white border-b border-slate-200 py-4 px-6 flex items-center justify-between sticky top-0 z-50">
          <div className="flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity">
-            <img src="/assets/Zlabs-Logo.png" alt="Truerize Logo" className="h-20 w-auto object-contain" />
+            <img src="/SamayaHR.png" alt="SamayaHR" className="h-20 w-auto object-contain" />
             <div className="flex flex-col leading-none">
-               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Zlabs</span>
               <span className="font-extrabold text-xl tracking-tight" style={{ color: '#000080' }}>SamayaHR</span>
             </div>
           </div>

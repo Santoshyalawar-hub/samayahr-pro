@@ -770,7 +770,7 @@ export default function LoginPage() {
                       </label>
                       <div style={{ position: "relative" }}>
                         <div aria-hidden="true" style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#9ca3af", pointerEvents: "none", display: "flex" }}>
-                          <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8L7.89 5.26A2 2 0 002.22 0L21 8M5 19H14A2 2 0 002-2V7A2 2 0 00-2-2H5A2 2 0 00-2 2V10A2 2 0 002 2Z" /></svg>
+                          <Mail size={15} strokeWidth={1.8} />
                         </div>
                         <input type="email" name="email" className="lg-input"
                           placeholder={activeTab === "Company" ? "Admin@Company.Com" : "You@Company.Com"}
@@ -789,7 +789,7 @@ export default function LoginPage() {
                         </div>
                         <div style={{ position: "relative" }}>
                           <div style={{ position: "absolute", left: 13, top: "50%", transform: "translatey(-50%)", color: "#9ca3af" }}>
-                            <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5A2 2 0 00-2-2H7A2 2 0 00-2 2V16M14 0H2M-2 0H-5M-9 0H3M2 0H5M9 7H1M-1 4H1M4-4H1M-1 4H1M-5 10V-5A1 1 0 011-1H2A1 1 0 011 1V5M-4 0H4" /></svg>
+                            <KeyRound size={15} strokeWidth={1.8} />
                           </div>
                           <input type="password" autoComplete="off" name="companyKey" className="lg-input"
                             placeholder="Enter Company Access Key"
@@ -809,7 +809,7 @@ export default function LoginPage() {
                         </div>
                         <div style={{ position: "relative" }}>
                           <div style={{ position: "absolute", left: 13, top: "50%", transform: "translatey(-50%)", color: "#9ca3af" }}>
-                            <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15V2M-6 4H12A2 2 0 002-2V-6A2 2 0 00-2-2H6A2 2 0 00-2 2V6A2 2 0 002 2Zm10-10V7A4 4 0 00-8 0V4H8Z" /></svg>
+                            <LockKeyhole size={15} strokeWidth={1.8} />
                           </div>
                           <input type={showPass ? "text" : "password"} name="password" className="lg-input"
                             placeholder="••••••••" style={{ paddingRight: 42 }}

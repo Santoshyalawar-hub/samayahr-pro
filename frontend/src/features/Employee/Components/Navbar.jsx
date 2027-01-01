@@ -77,6 +77,8 @@ export default function EmployeeNavbar({ onLogout, navigateTo, pageOptions }) {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
         .en-nav { font-family: 'DM Sans', sans-serif; }
+        .en-nav-left { display:flex; align-items:center; gap:14px; min-width:0; }
+        .en-nav-right { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-shrink:0; }
         .en-logout:hover {
           background: linear-gradient(135deg,#E85A24,#FF6B35) !important;
           box-shadow: 0 10px 22px rgba(255,107,53,.38) !important;
@@ -86,9 +88,12 @@ export default function EmployeeNavbar({ onLogout, navigateTo, pageOptions }) {
         @media (max-width: 720px) {
           .en-nav { padding-inline:10px !important; gap:8px !important; }
           .en-nav > h1 { position:static !important; transform:none !important; flex:1 1 auto; min-width:0; max-width:none !important; font-size:13px !important; text-align:center; }
-          .en-nav > div:first-child { min-width:0; flex:0 1 auto; }
-          .en-nav > div:first-child > div:first-child { width:36px !important; height:36px !important; }
-          .en-nav > div:first-child > div:last-child { max-width:90px !important; }
+          .en-nav-left { min-width:0; flex:0 1 auto; gap:8px; }
+          .en-nav-left > div:first-child { min-width:0; flex:0 1 auto; }
+          .en-nav-left > div:first-child > div:first-child { width:36px !important; height:36px !important; }
+          .en-nav-left > div:first-child > div:last-child { max-width:90px !important; }
+          .en-nav-right { gap:8px; }
+          .en-nav-right .en-notification-button { width:36px !important; height:36px !important; flex:0 0 36px; }
           .en-logout { width:40px; height:40px; padding:0 !important; justify-content:center; font-size:0 !important; flex:0 0 40px; }
         }
       `}</style>
@@ -106,12 +111,13 @@ export default function EmployeeNavbar({ onLogout, navigateTo, pageOptions }) {
       }}>
 
         {/* LEFT — company brand */}
-        <LogoBrand />
+        <div className="en-nav-left"><LogoBrand /></div>
 
         <RolePageSearch pages={pageOptions} navigateTo={navigateTo} />
 
-        {/* RIGHT — logout */}
-        <NotificationBell roleGroup="EMPLOYEE" navigateTo={navigateTo} className="en-notification-button" style={{ width: 40, height: 40, display: "grid", placeItems: "center", border: `1px solid ${T.border}`, borderRadius: 10, background: "#fff", color: T.navy, cursor: "pointer" }} />
+        {/* RIGHT — notifications and logout */}
+        <div className="en-nav-right">
+        <NotificationBell roleGroup="EMPLOYEE" navigateTo={navigateTo} className="en-notification-button" style={{ width: 40, height: 40, display: "grid", placeItems: "center", border: `1px solid ${T.border}`, borderRadius: 10, background: "#fff", color: T.navy, cursor: "pointer", flexShrink: 0 }} />
         <button
           className="en-logout"
           onClick={onLogout}
@@ -133,6 +139,7 @@ export default function EmployeeNavbar({ onLogout, navigateTo, pageOptions }) {
           </svg>
           Logout
         </button>
+        </div>
       </nav>
     </>
   );

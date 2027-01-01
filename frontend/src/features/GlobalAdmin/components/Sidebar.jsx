@@ -1,33 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   LayoutDashboard, Building2, CreditCard, UserCog, BarChart3,
-  Lock, Headphones, FileText, Settings, ChevronLeft, Receipt, SlidersHorizontal,
+  Lock, Headphones, FileText, Settings, Receipt, SlidersHorizontal,
   Wrench, Mail,
 } from "lucide-react";
-
-/* SamayaHR sidebar icon (square mark) */
-function SamayaIcon({ size = 44 }) {
-  const [err, setErr] = useState(false);
-  if (err) {
-    return (
-      <div style={{
-        width: size, height: size, borderRadius: 12,
-        background: "linear-gradient(135deg,#FF6B35,#FF8C5A)",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        color: "#fff", fontSize: Math.round(size * 0.38), fontWeight: 900,
-        flexShrink: 0, fontFamily: "'Sora',sans-serif",
-        boxShadow: "0 6px 16px rgba(255,107,53,.3)",
-      }}>S</div>
-    );
-  }
-  return (
-    <img src="/SamayaHRSidebar.png" alt="SamayaHR"
-      onError={() => setErr(true)}
-      style={{ width: size, height: size, borderRadius: 12, objectFit: "contain", flexShrink: 0,
-        boxShadow: "0 4px 14px rgba(0,0,0,.12)" }}
-    />
-  );
-}
+import useSidebarCollapse from "@/layout/useSidebarCollapse";
+import SidebarBrandButton from "@/layout/SidebarBrandButton";
 
 const T = {
   coral:  "#FF6B35",
@@ -132,14 +110,12 @@ const CSS = `
 `;
 
 export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLayoutCollapseChange }) {
-  const [localCollapsed, setLocalCollapsed] = useState(false);
-  const collapsed = layoutCollapsed ?? localCollapsed;
-  const setCollapsed = next => { const value = typeof next === "function" ? next(collapsed) : next; setLocalCollapsed(value); onLayoutCollapseChange?.(value); };
+  const { collapsed, expanded, toggle, onMouseEnter, onMouseLeave, onFocus, onBlur } = useSidebarCollapse(layoutCollapsed, onLayoutCollapseChange);
 
   return (
-    <aside className={`gasb${collapsed ? " is-collapsed" : ""}`} style={{
+    <aside className={`gasb${expanded ? "" : " is-collapsed"}`} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onFocus={onFocus} onBlur={onBlur} style={{
       position:"sticky", top:0, height:"100vh",
-      width: collapsed ? 72 : 260,
+      width: expanded ? 260 : 72,
       background:"#fff",
       borderRight:`1.5px solid ${T.border}`,
       display:"flex", flexDirection:"column",
@@ -158,15 +134,10 @@ export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLa
         flexShrink:0,
         background:"linear-gradient(180deg,rgba(255,255,255,1) 0%,rgba(250,251,253,1) 100%)",
       }}>
-        {collapsed ? <SamayaIcon size={32} /> : <img src="/SamayaHR.png" alt="SamayaHR" style={{ width: 38, height: 38, objectFit: "contain", flexShrink: 0 }} />}
-        <span className="gasb-brand-name" title="SamayaHR">SamayaHR</span>
-      </div>
-
-      {/* COLLAPSE TOGGLE */}
-      <div style={{ position:"relative", height:0, flexShrink:0 }}>
-        <button className="gasb-collapse-btn" onClick={() => setCollapsed(c => !c)} title="Collapse Sidebar">
-          <ChevronLeft size={17} />
-        </button>
+        <SidebarBrandButton collapsed={collapsed} expanded={expanded} onClick={toggle}>
+          <img src="/SamayaHR.png" alt="SamayaHR" style={{ width: expanded ? 38 : 32, height: expanded ? 38 : 32, objectFit: "contain", flexShrink: 0 }} />
+          {expanded && <span className="gasb-brand-name" title="SamayaHR">SamayaHR</span>}
+        </SidebarBrandButton>
       </div>
 
       {/* NAV */}
@@ -174,15 +145,15 @@ export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLa
         <style>{`.gasb nav::-webkit-scrollbar{display:none}`}</style>
         {NAV_SECTIONS.map(section => (
           <div key={section.label} style={{ marginBottom:6 }}>
-            {!collapsed && <span className="gasb-section-label">{section.label}</span>}
+            {expanded && <span className="gasb-section-label">{section.label}</span>}
             {section.items.map(({ key, label, Icon }) => {
               const active = currentPage === key;
               return (
                 <button key={key} onClick={() => navigateTo(key)} title={collapsed ? label : undefined}
-                  className={`gasb-link${active ? " active" : ""}$}${collapsed ? " collapsed-link" : ""}`}>
+                  className={`gasb-link${active ? " active" : ""}${expanded ? "" : " collapsed-link"}`}>
                   <span className="gasb-icon-wrap"><Icon size={15} strokeWidth={active ? 2.2 : 1.8} /></span>
-                  {!collapsed && <span style={{ flex:1 }}>{label}</span>}
-                  {!collapsed && active && (
+                  {expanded && <span style={{ flex:1 }}>{label}</span>}
+                  {expanded && active && (
                     <span style={{ width:6, height:6, borderRadius:"50%", background:T.coral, flexShrink:0, boxShadow:"0 0 0 4px rgba(255,107,53,.10)" }} />
                   )}
                 </button>
@@ -194,7 +165,7 @@ export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLa
 
       {/* FOOTER */}
       <div style={{
-        padding: collapsed ? "12px 8px" : "10px 12px 14px",
+        padding: expanded ? "10px 12px 14px" : "12px 8px",
         borderTop: `1px solid ${T.border}`,
         flexShrink: 0,
         background: "rgba(250,251,253,.8)",
@@ -202,15 +173,15 @@ export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLa
         {/* Service health is shown only when it is backed by a health endpoint. */}
         <div style={{
           display: "flex", alignItems: "center",
-          gap: collapsed ? 0 : 8,
-          justifyContent: collapsed ? "center" : "flex-start",
-          padding: collapsed ? "8px 0" : "8px 10px",
+          gap: expanded ? 8 : 0,
+          justifyContent: expanded ? "flex-start" : "center",
+          padding: expanded ? "8px 10px" : "8px 0",
           borderRadius: 12,
-          background: collapsed ? "transparent" : "#f5f7fb",
-          border: collapsed ? "none" : `1px solid ${T.border}`,
-          marginBottom: collapsed ? 0 : 8,
+          background: expanded ? "#f5f7fb" : "transparent",
+          border: expanded ? `1px solid ${T.border}` : "none",
+          marginBottom: expanded ? 8 : 0,
         }}>
-          {!collapsed && (
+          {expanded && (
             <span style={{ fontSize: 11, fontWeight: 600, color: T.soft, whiteSpace: "nowrap" }}>
               Global administration workspace
             </span>
@@ -218,9 +189,9 @@ export default function Sidebar({ currentPage, navigateTo, layoutCollapsed, onLa
         </div>
 
         {/* Version */}
-        {!collapsed && (
+        {expanded && (
           <p style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600, margin: 0, textAlign: "center", letterSpacing: ".04Em" }}>
-            v2.0.1 · © {new Date().getFullYear()} ZlabsHR
+            v2.0.1 · © {new Date().getFullYear()} SamayaHR
           </p>
         )}
 
