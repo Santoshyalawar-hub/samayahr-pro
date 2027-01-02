@@ -77,8 +77,6 @@ public class TemporaryWorkLocationService {
         if (actor.getRole() != User.Role.SUPER_ADMIN && actor.getRole() != User.Role.COMPANY_ADMIN
                 && actor.getRole() != User.Role.ADMIN)
             throw new AccessDeniedException("Company HR administration access is required.");
-        if (actor.getRole() == User.Role.ADMIN && !actor.isCanManageWorkArrangements())
-            throw new AccessDeniedException("Your Super Admin has not granted work arrangement permissions.");
         if (actor.getTenantCode() == null || actor.getTenantCode().isBlank() || actor.getCompanyId() == null)
             throw new AccessDeniedException("Company tenant context is missing.");
         return actor;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import api from "@/lib/apiClient";
 import EmployeeWorkArrangementEditor from "@/features/shared/EmployeeWorkArrangementEditor";
 import TemporaryWorkLocationEditor from "@/features/shared/TemporaryWorkLocationEditor";
+import { PageHeader } from "@/components/ui/DesignSystem";
 
 const MODES = [
   ["wfoEnabled", "Work from office"], ["wfhEnabled", "Work from home"],
@@ -41,6 +42,11 @@ export default function WorkArrangementSettings() {
   const [employeeLoading, setEmployeeLoading] = useState(false);
   const [employeeError, setEmployeeError] = useState("");
   const [employeeReload, setEmployeeReload] = useState(0);
+  const [departments, setDepartments] = useState([]);
+  const [selectedEmployees, setSelectedEmployees] = useState([]);
+  const [selectedDepartments, setSelectedDepartments] = useState([]);
+  const [bulkDraft, setBulkDraft] = useState({ workMode: "", shiftId: "", primaryOfficeId: "", effectiveFrom: new Date().toLocaleDateString("en-CA"), effectiveTo: "" });
+  const [bulkPreview, setBulkPreview] = useState(false);
   const [office, setOffice] = useState(emptyOffice);
   const [shift, setShift] = useState(emptyShift);
   const [officeId, setOfficeId] = useState(null);
@@ -72,6 +78,38 @@ export default function WorkArrangementSettings() {
   }, [isSuperAdmin]);
 
   useEffect(() => { load().catch((error) => setNotice(error.response?.data?.message || "Could Not Load Company Work Settings.")); }, [load]);
+
+  useEffect(() => {
+    api.get("/api/work-arrangements/departments")
+      .then((response) => setDepartments(response.data?.data || []))
+      .catch(() => setDepartments([]));
+  }, [employeeReload]);
+
+  const bulkEmployeeCount = departments.filter((item) => selectedDepartments.includes(item.name)).reduce((sum, item) => sum + Number(item.employeeCount || 0), 0);
+  const saveBulkAssignment = async () => {
+    if (!bulkDraft.workMode) { setNotice("Select a work mode for the bulk assignment."); return; }
+    if (bulkDraft.effectiveTo && bulkDraft.effectiveTo < bulkDraft.effectiveFrom) { setNotice("End date must be on or after start date."); return; }
+    if (bulkDraft.workMode !== "FLEXIBLE" && !bulkDraft.shiftId) { setNotice("Select a shift for this work mode."); return; }
+    if (["WFO", "HYBRID", "ROTATIONAL"].includes(bulkDraft.workMode) && !bulkDraft.primaryOfficeId) { setNotice("Select an office for this work mode."); return; }
+    setBusy(true); setNotice("");
+    try {
+      const result = await api.post("/api/work-arrangements/assignments/bulk", {
+        employeeIds: selectedEmployees,
+        departments: selectedDepartments,
+        workMode: bulkDraft.workMode,
+        shiftId: bulkDraft.shiftId ? Number(bulkDraft.shiftId) : null,
+        primaryOfficeId: bulkDraft.primaryOfficeId ? Number(bulkDraft.primaryOfficeId) : null,
+        effectiveFrom: bulkDraft.effectiveFrom,
+        effectiveTo: bulkDraft.effectiveTo || null,
+        scheduleJson: null,
+      });
+      const assignedCount = result.data?.data?.assignedCount || 0;
+      setSelectedEmployees([]); setSelectedDepartments([]); setBulkPreview(false);
+      await load(); setEmployeeReload((value) => value + 1);
+      setNotice(`Work arrangement saved for ${assignedCount} employees. Previous dates are preserved; any conflict prevents the whole batch from saving.`);
+    } catch (error) { setNotice(error.response?.data?.message || "Could not save the bulk work arrangement."); }
+    finally { setBusy(false); }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -157,9 +195,8 @@ export default function WorkArrangementSettings() {
 
   const field = (label, value, onChange, type = "text", required = true) => <label style={{ display: "block", color: "#334155", fontSize: 13, fontWeight: 600 }}>{label}<input style={inputStyle} type={type} value={value ?? ""} required={required} onChange={(event) => onChange(event.target.value)} /></label>;
 
-  return <main style={{ maxWidth: 1100, margin: "0 auto", padding: "28px 22px", color: "#0f172a" }}>
-    <h1 style={{ margin: "0 0 8px", fontSize: 26 }}>Work Arrangements</h1>
-    <p style={{ color: "#64748b", margin: "0 0 22px" }}>Set The Work Modes, Office Locations, And Shifts Available To This Company.</p>
+  return <main style={{ width: "100%", maxWidth: "none", boxSizing: "border-box", margin: 0, padding: "0 22px 22px", color: "#0f172a" }}>
+    <PageHeader title="Work Arrangements" description="Set The Work Modes, Office Locations, And Shifts Available To This Company." />
     {notice && <div role="status" style={{ padding: 12, borderRadius: 8, background: "#eff6ff", color: "#1d4ed8", marginBottom: 16 }}>{notice}</div>}
     {settingsLoading && <div role="status" style={{ padding: 10, color: "#64748b", fontSize: 13 }}>Loading Work Arrangement Settings…</div>}
 
@@ -174,18 +211,55 @@ export default function WorkArrangementSettings() {
           <input type="search" value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.target.value); setEmployeePage(1); }} placeholder="Search Employees" style={inputStyle} />
         </label>
       </div>
+      <section aria-label="Bulk work arrangement assignment" style={{ marginTop: 16, padding: 15, border: "1px solid #fed7c3", borderRadius: 11, background: "#fffaf7" }}>
+        <h3 style={{ margin: "0 0 4px", fontSize: 15 }}>Bulk schedule assignment</h3>
+        <p style={{ margin: "0 0 12px", color: "#64748b", fontSize: 12 }}>Choose departments below, or select individual employees with the checkboxes in the employee list. Date ranges apply to each selected employee.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10 }}>
+          <fieldset style={{ minWidth: 0, margin: 0, padding: "9px 10px", border: "1px solid #dbe3ec", borderRadius: 9, background: "#fff" }}>
+            <legend style={{ padding: "0 4px", color: "#334155", fontSize: 12, fontWeight: 700 }}>Departments</legend>
+            <div style={{ display: "grid", gap: 5, maxHeight: 110, overflowY: "auto" }}>
+              {departments.length === 0 ? <span style={{ color: "#64748b", fontSize: 12 }}>No departments found</span> : departments.map((item) => <label key={item.name} style={{ display: "flex", alignItems: "center", gap: 7, color: "#334155", fontSize: 12, fontWeight: 500, cursor: "pointer" }}><input type="checkbox" checked={selectedDepartments.includes(item.name)} onChange={(event) => setSelectedDepartments((current) => event.target.checked ? [...current, item.name] : current.filter((name) => name !== item.name))} />{item.name} <span style={{ color: "#64748b" }}>({item.employeeCount})</span></label>)}
+            </div>
+          </fieldset>
+          <label style={{ color: "#334155", fontSize: 12, fontWeight: 700 }}>Work mode
+            <select value={bulkDraft.workMode} onChange={(event) => setBulkDraft((current) => ({ ...current, workMode: event.target.value }))} style={inputStyle}>
+              <option value="">Select work mode</option>{MODES.filter(([key]) => policy?.[key]).map(([, label]) => <option key={label} value={label === "Work from office" ? "WFO" : label === "Work from home" ? "WFH" : label.toUpperCase()}>{label}</option>)}
+            </select>
+          </label>
+          <label style={{ color: "#334155", fontSize: 12, fontWeight: 700 }}>Shift
+            <select value={bulkDraft.shiftId} onChange={(event) => setBulkDraft((current) => ({ ...current, shiftId: event.target.value }))} style={inputStyle}><option value="">Select shift</option>{shifts.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.shiftName} ({item.startTime?.slice(0, 5)}–{item.endTime?.slice(0, 5)})</option>)}</select>
+          </label>
+          {["WFO", "HYBRID", "ROTATIONAL"].includes(bulkDraft.workMode) && <label style={{ color: "#334155", fontSize: 12, fontWeight: 700 }}>Office
+            <select value={bulkDraft.primaryOfficeId} onChange={(event) => setBulkDraft((current) => ({ ...current, primaryOfficeId: event.target.value }))} style={inputStyle}><option value="">Select office</option>{offices.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.officeName}</option>)}</select>
+          </label>}
+          <label style={{ color: "#334155", fontSize: 12, fontWeight: 700 }}>Start date<input type="date" value={bulkDraft.effectiveFrom} onChange={(event) => setBulkDraft((current) => ({ ...current, effectiveFrom: event.target.value }))} style={inputStyle} /></label>
+          <label style={{ color: "#334155", fontSize: 12, fontWeight: 700 }}>End date<input type="date" value={bulkDraft.effectiveTo} min={bulkDraft.effectiveFrom} onChange={(event) => setBulkDraft((current) => ({ ...current, effectiveTo: event.target.value }))} style={inputStyle} /></label>
+        </div>
+        <p style={{ margin: "10px 0", color: "#475569", fontSize: 12 }}>Selected departments: <strong>{selectedDepartments.length}</strong> · Department employees: <strong>{bulkEmployeeCount}</strong> · Individually selected: <strong>{selectedEmployees.length}</strong> (department overlaps are deduplicated)</p>
+        {bulkPreview && <div role="status" style={{ marginBottom: 10, padding: 10, borderRadius: 8, background: "#fff", border: "1px solid #e2e8f0", color: "#334155", fontSize: 12 }}>Review: {bulkDraft.workMode || "No work mode"}, {bulkDraft.effectiveFrom || "no start date"}{bulkDraft.effectiveTo ? ` through ${bulkDraft.effectiveTo}` : " onward"}; up to {bulkEmployeeCount + selectedEmployees.length} selected employees (department and individual overlaps are deduplicated by the server). Existing conflicts or completed date restrictions will reject the batch without partial changes.</div>}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <span style={{ alignSelf: "center", color: "#475569", fontSize: 12 }}>Select individual employees in the table below using the Select checkboxes.</span>
+          <button type="button" disabled={busy || (!selectedDepartments.length && !selectedEmployees.length)} onClick={() => setBulkPreview(true)} style={buttonStyle}>Review assignment</button>
+          {bulkPreview && <button type="button" disabled={busy} onClick={saveBulkAssignment} style={{ ...buttonStyle, background: "#ff6b35" }}>{busy ? "Saving…" : "Confirm and save"}</button>}
+          {bulkPreview && <button type="button" onClick={() => setBulkPreview(false)} style={{ ...buttonStyle, background: "#64748b" }}>Cancel</button>}
+        </div>
+      </section>
       <div aria-label="Filter Employees By Arrangement" style={{ display: "flex", gap: 7, overflowX: "auto", padding: "15px 0 12px" }}>
         {[["ALL", "All"], ["NOT_ASSIGNED", "Not Assigned"], ["WFO", "WFO"], ["WFH", "WFH"], ["HYBRID", "Hybrid"], ["ROTATIONAL", "Rotational"], ["FLEXIBLE", "Flexible"]].map(([value, label]) => <button type="button" key={value} aria-pressed={employeeMode === value} onClick={() => { setEmployeeMode(value); setEmployeePage(1); }} style={{ flex: "0 0 auto", border: employeeMode === value ? "1px solid #ff6b35" : "1px solid #e2e8f0", background: employeeMode === value ? "#fff7f3" : "#fff", color: employeeMode === value ? "#9a3412" : "#475569", borderRadius: 999, padding: "7px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{label} <span style={{ marginLeft: 4, color: "#64748b" }}>{employeePageInfo.counts?.[value] ?? 0}</span></button>)}
       </div>
       {employeeError && <div role="alert" style={{ marginBottom: 12, padding: 12, background: "#fef2f2", color: "#991b1b", borderRadius: 9, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>{employeeError}<button type="button" onClick={() => setEmployeeReload((value) => value + 1)} style={{ ...buttonStyle, background: "#991b1b" }}>Retry</button></div>}
       <div style={{ overflowX: "auto", border: "1px solid #e5e7eb", borderRadius: 10 }}>
+        <div style={{ padding: "9px 12px", background: "#fff", borderBottom: "1px solid #e5e7eb", fontSize: 12, color: "#475569" }}>
+          <label><input type="checkbox" checked={employeeRows.length > 0 && employeeRows.every((row) => selectedEmployees.includes(row.id))} onChange={(event) => setSelectedEmployees((current) => event.target.checked ? [...new Set([...current, ...employeeRows.map((row) => row.id)])] : current.filter((id) => !employeeRows.some((row) => row.id === id)))} /> Select all {employeeRows.length} employees on this page</label>
+          <span style={{ marginLeft: 12, fontWeight: 700 }}>{selectedEmployees.length} individually selected across pages</span>
+        </div>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 700, fontSize: 13 }}>
-          <thead><tr style={{ background: "#f8fafc", color: "#64748b", textAlign: "left" }}>{["Employee", "ID", "Department", "Work Mode", "Shift", "Office"].map((label) => <th key={label} style={{ padding: "11px 12px", fontSize: 11, textTransform: "uppercase", letterSpacing: ".04em" }}>{label}</th>)}</tr></thead>
+          <thead><tr style={{ background: "#f8fafc", color: "#64748b", textAlign: "left" }}>{["Select", "Employee", "ID", "Department", "Work Mode", "Shift", "Office"].map((label) => <th key={label} style={{ padding: "11px 12px", fontSize: 11, textTransform: "uppercase", letterSpacing: ".04em" }}>{label}</th>)}</tr></thead>
           <tbody>
-            {employeeLoading && <tr><td colSpan={6} style={{ padding: 28, textAlign: "center", color: "#64748b" }}>Loading Employees…</td></tr>}
-            {!employeeLoading && !employeeError && employeeRows.length === 0 && <tr><td colSpan={6} style={{ padding: 28, textAlign: "center", color: "#64748b" }}>{employeeSearch || employeeMode !== "ALL" ? "No Employees Match These Filters." : "No Employees Have Been Added To This Company Yet."}</td></tr>}
+            {employeeLoading && <tr><td colSpan={7} style={{ padding: 28, textAlign: "center", color: "#64748b" }}>Loading Employees…</td></tr>}
+            {!employeeLoading && !employeeError && employeeRows.length === 0 && <tr><td colSpan={7} style={{ padding: 28, textAlign: "center", color: "#64748b" }}>{employeeSearch || employeeMode !== "ALL" ? "No Employees Match These Filters." : "No Employees Have Been Added To This Company Yet."}</td></tr>}
             {!employeeLoading && employeeRows.map((employee) => <tr key={employee.id} onClick={() => setSelectedEmployee(employee)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedEmployee(employee); } }} style={{ borderTop: "1px solid #eef2f6", cursor: "pointer" }}>
-              <td style={{ padding: "12px", fontWeight: 700, color: "#0f172a" }}>{employee.name || "Employee"}</td><td style={{ padding: "12px", color: "#475569" }}>{employee.employeeId || "—"}</td><td style={{ padding: "12px", color: "#475569" }}>{employee.department || "—"}</td><td style={{ padding: "12px" }}><span style={{ padding: "4px 8px", borderRadius: 999, background: employee.workMode ? "#eff6ff" : "#fff7ed", color: employee.workMode ? "#1d4ed8" : "#9a3412", fontWeight: 700, fontSize: 11 }}>{employee.workMode || "Not Assigned"}</span></td><td style={{ padding: "12px", color: "#475569" }}>{employee.shiftName || "—"}</td><td style={{ padding: "12px", color: "#475569" }}>{employee.officeName || "—"}</td>
+              <td style={{ padding: "12px" }}><input type="checkbox" aria-label={`Select ${employee.name || "employee"}`} checked={selectedEmployees.includes(employee.id)} onClick={(event) => event.stopPropagation()} onChange={(event) => setSelectedEmployees((current) => event.target.checked ? [...new Set([...current, employee.id])] : current.filter((id) => id !== employee.id))} /></td><td style={{ padding: "12px", fontWeight: 700, color: "#0f172a" }}>{employee.name || "Employee"}</td><td style={{ padding: "12px", color: "#475569" }}>{employee.employeeId || "—"}</td><td style={{ padding: "12px", color: "#475569" }}>{employee.department || "—"}</td><td style={{ padding: "12px" }}><span style={{ padding: "4px 8px", borderRadius: 999, background: employee.workMode ? "#eff6ff" : "#fff7ed", color: employee.workMode ? "#1d4ed8" : "#9a3412", fontWeight: 700, fontSize: 11 }}>{employee.workMode || "Not Assigned"}</span></td><td style={{ padding: "12px", color: "#475569" }}>{employee.shiftName || "—"}</td><td style={{ padding: "12px", color: "#475569" }}>{employee.officeName || "—"}</td>
             </tr>)}
           </tbody>
         </table>

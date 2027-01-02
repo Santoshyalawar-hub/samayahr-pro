@@ -233,6 +233,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("tenantCode")  String tenantCode,
             @Param("companyId")   Long companyId,
             @Param("department")  String department);
+
+    @Query("SELECT DISTINCT u.department FROM User u WHERE u.role = 'EMPLOYEE' "
+            + "AND u.tenantCode = :tenantCode AND u.companyId = :companyId "
+            + "AND u.deletedAt IS NULL AND u.department IS NOT NULL AND TRIM(u.department) <> '' "
+            + "ORDER BY u.department")
+    List<String> findDepartmentsByTenantAndCompany(@Param("tenantCode") String tenantCode,
+            @Param("companyId") Long companyId);
     
     
 }

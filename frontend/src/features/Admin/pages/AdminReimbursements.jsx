@@ -2,6 +2,7 @@
 import { DollarSign, CheckCircle, XCircle, CreditCard, Eye, Filter } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 const T = {
   navy:"#0D1F2D", navyMid:"#1E3448", coral:"#FF6B35", teal:"#00C2A8",
@@ -37,6 +38,8 @@ export default function AdminReimbursements() {
   const [items,      setItems]      = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [filterStatus, setFilter]   = useState("ALL");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [selected,   setSelected]   = useState(null);
   const [actionBusy, setActionBusy] = useState(false);
   const [rejectForm, setRejectForm] = useState({ open:false, id:null, reason:"" });
@@ -125,7 +128,7 @@ export default function AdminReimbursements() {
         <div style={{display:"flex",gap:6,alignItems:"center"}}>
           <Filter size={13} color="#94a3b8"/>
           {["ALL","PENDING","APPROVED","REJECTED","PAID"].map(f => (
-            <button key={f} onClick={() => setFilter(f)}
+            <button key={f} onClick={() => { setFilter(f); setPage(1); }}
               style={{padding:"5px 13px",borderRadius:8,border:`1.5px solid ${filterStatus===f ? T.coral : T.border}`,
                 background: filterStatus===f ? `rgba(255,107,53,.08)` : "#fff",
                 color: filterStatus===f ? T.coral : "#64748b",
@@ -161,7 +164,7 @@ export default function AdminReimbursements() {
               <p style={{fontSize:13,color:"#94a3b8"}}>No Reimbursements Found.</p>
             </div>
           ) : (
-            filtered.map(item => {
+            filtered.slice((page - 1) * pageSize, page * pageSize).map(item => {
               const st = STATUS_STYLE[item.status] || STATUS_STYLE.PENDING;
               return (
                 <div key={item.id} className="ar-row">
@@ -204,6 +207,7 @@ export default function AdminReimbursements() {
               );
             })
           )}
+          <FinancePagination page={page} total={filtered.length} pageSize={pageSize} onPageChange={setPage} />
         </div>
       </div>
 

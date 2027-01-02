@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarDays, Check, ChevronRight, ClipboardList, Clock3, RefreshCw, Users, UserRoundX } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, ClipboardList, Clock3, Users, UserRoundX } from "lucide-react";
 import api from "@/lib/apiClient";
-import { Badge, Button, Card, FeedbackState, PageHeader, StatCard } from "@/components/ui/DesignSystem";
+import { Badge, Button, Card, FeedbackState, StatCard } from "@/components/ui/DesignSystem";
 
 const COLORS = {
   primary: "var(--color-primary)",
@@ -103,8 +103,6 @@ export default function AdminDashboard({ navigateTo }) {
   const [tenantInfo, setTenantInfo] = useState({ tenantCode: "", companyName: "", companyId: null });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [greeting, setGreeting] = useState("Good morning");
-  const [lastRefresh, setLastRefresh] = useState(null);
   const [stats, setStats] = useState({ totalEmployees: 0, presentToday: 0, onLeave: 0, absentToday: 0, lateToday: 0, pendingRequests: 0, onBreak: 0, workingNow: 0 });
   const [deptRows, setDeptRows] = useState([]);
   const [weekBars, setWeekBars] = useState([]);
@@ -115,8 +113,6 @@ export default function AdminDashboard({ navigateTo }) {
   const sparkBuf = useRef([0, 0, 0, 0, 0, 0, 0]);
 
   useEffect(() => {
-    const hour = new Date().getHours();
-    setGreeting(hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening");
     try {
       const tenantCode = (localStorage.getItem("tenantCode") || "").trim();
       const companyName = (localStorage.getItem("companyName") || "Company").trim();
@@ -231,7 +227,6 @@ export default function AdminDashboard({ navigateTo }) {
         }
       }));
       setHealth(healthResults);
-      setLastRefresh(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
     } catch (requestError) {
       const status = requestError.response?.status;
       setError(status === 401 || status === 403 ? "Session expired." : "Failed to load dashboard data.");
@@ -251,18 +246,9 @@ export default function AdminDashboard({ navigateTo }) {
     { label: "On Leave", pct: toPercent(stats.onLeave), color: COLORS.warning },
     { label: "Late", pct: toPercent(stats.lateToday), color: COLORS.action },
   ];
-  const pageDate = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
   return (
     <div className="admin-dashboard-page">
       <div className="ui-page-container admin-dashboard-content">
-        <PageHeader
-          title="Dashboard"
-          description={`${greeting} · ${tenantInfo.companyName || "Company"} · ${pageDate}`}
-          meta={<div className="admin-dashboard-meta">{lastRefresh && <Badge tone="neutral">Updated {lastRefresh}</Badge>}</div>}
-          actions={<Button variant="secondary" onClick={fetchAllStats} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? "Refreshing…" : "Refresh"}</Button>}
-        />
-
         {error && <FeedbackState kind="error" title={error} action={<Button variant="secondary" size="small" onClick={fetchAllStats}>Retry</Button>} />}
 
         <section className="admin-dashboard-stats" aria-label="Attendance Summary">

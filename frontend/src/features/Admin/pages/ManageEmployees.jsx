@@ -2,6 +2,7 @@
 import api from "@/lib/apiClient";
 import { Button, PageHeader, Tabs } from "@/components/ui/DesignSystem";
 import EmployeeWorkArrangementEditor from "@/features/shared/EmployeeWorkArrangementEditor";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 import {
   Search, Edit2, Eye, Trash2, RefreshCw, ChevronDown,
   User, Mail, Phone, Briefcase, Building2, Calendar,
@@ -87,7 +88,7 @@ function Avatar({ name = "?", photoUrl }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════ */
-export default function ManageEmployees() {
+export default function ManageEmployees({ navigateTo }) {
   const [employees,   setEmployees]   = useState([]);
   const [loading,     setLoading]     = useState(true);
   const [error,       setError]       = useState(null);
@@ -102,6 +103,9 @@ export default function ManageEmployees() {
   const [deleting,    setDeleting]    = useState(null);
   const [successMsg,  setSuccessMsg]  = useState(null);
   const [userTypeTab, setUserTypeTab] = useState("ALL"); // "ALL" | "EMPLOYEE" | "ADMIN"
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+  const canCreateAdmin = ["GLOBAL_ADMIN", "SUPER_ADMIN", "COMPANY_ADMIN"].includes((localStorage.getItem("role") || "").toUpperCase().replace(/^ROLE_/, ""));
 
   /* ── Fetch employees ── */
   const fetchEmployees = useCallback(async () => {
@@ -191,7 +195,7 @@ export default function ManageEmployees() {
       <style>{CSS}</style>
 
       {/* ── HERO ── */}
-      <PageHeader title="Manage Employees" description={`${employees.length} employee${employees.length !== 1 ? "s" : ""} in your organisation`} actions={<><Tabs label="Employee Type" items={[{value:"ALL",label:"All"},{value:"EMPLOYEE",label:"Employees"},{value:"ADMIN",label:"Admins"}]} value={userTypeTab} onChange={setUserTypeTab} /><Button variant="secondary" onClick={fetchEmployees}><RefreshCw size={13}/> Refresh</Button></>} />
+      <PageHeader title="Manage Employees" actions={<><Tabs label="Employee Type" items={[{value:"ALL",label:"All"},{value:"EMPLOYEE",label:"Employees"},{value:"ADMIN",label:"Admins"}]} value={userTypeTab} onChange={value => { setUserTypeTab(value); setPage(1); }} /><Button onClick={() => navigateTo?.("ad_onboard")}>Add Employee</Button>{canCreateAdmin && <Button variant="secondary" onClick={() => navigateTo?.("ad_mgmt")}>Add Admin</Button>}<Button variant="secondary" onClick={fetchEmployees}><RefreshCw size={13}/> Refresh</Button></>} />
       
 
       <div style={{ padding: 0 }}>
@@ -216,20 +220,20 @@ export default function ManageEmployees() {
           <div className="me-filter-grid">
             <div style={{ position: "relative" }}>
               <Search size={14} color="#94a3b8" style={{ position: "absolute", left: 12, top: "50%", transform: "translatey(-50%)" }} />
-              <input className="me-input" style={{ paddingLeft: 36 }} placeholder="Search By Name, Email, Department…" value={search} onChange={e => setSearch(e.target.value)} />
+              <input className="me-input" style={{ paddingLeft: 36 }} placeholder="Search By Name, Email, Department…" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
             </div>
             <div style={{ position: "relative", minWidth: 140 }}>
-              <select className="me-select" value={filterDept} onChange={e => setFilterDept(e.target.value)}>
+              <select className="me-select" value={filterDept} onChange={e => { setFilterDept(e.target.value); setPage(1); }}>
                 {departments.map(d => <option key={d}>{d}</option>)}
               </select>
             </div>
             <div style={{ position: "relative", minWidth: 120 }}>
-              <select className="me-select" value={filterRole} onChange={e => setFilterRole(e.target.value)}>
+              <select className="me-select" value={filterRole} onChange={e => { setFilterRole(e.target.value); setPage(1); }}>
                 {["All", ...ROLES].map(r => <option key={r}>{r}</option>)}
               </select>
             </div>
             <div style={{ position: "relative", minWidth: 130 }}>
-              <select className="me-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+              <select className="me-select" value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setPage(1); }}>
                 {["All", ...STATUSES].map(s => <option key={s}>{s}</option>)}
               </select>
             </div>
@@ -263,7 +267,7 @@ export default function ManageEmployees() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((emp, i) => (
+                  {filtered.slice((page - 1) * pageSize, page * pageSize).map((emp, i) => (
                     <tr key={emp.id} className="me-row" style={{ animationDelay: `${i * 0.04}s` }}>
                       {/* Employee */}
                       <td style={{ padding: "12px 16px" }}>
@@ -332,6 +336,7 @@ export default function ManageEmployees() {
               </table>
             </div>
           )}
+          <FinancePagination page={page} total={filtered.length} pageSize={pageSize} onPageChange={setPage} />
         </div>
       </div>
 

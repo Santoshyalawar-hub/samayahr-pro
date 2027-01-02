@@ -3,7 +3,6 @@ import {
   Eye,
   Edit,
   Search,
-  ArrowLeft,
   RefreshCw,
   Plus,
   FileText,
@@ -14,12 +13,15 @@ import {
 import api from "@/lib/apiClient";
 import { downloadPayslip, printPayslip } from "@/features/shared/downloadPayslip";
 import { Button, PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 const PayrollManagement = ({ onBack, navigateTo }) => {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All Status");
   const [selectedMonth, setSelectedMonth] = useState("All Months");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [actionLoading, setActionLoading] = useState({});
@@ -295,7 +297,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
       
 
       {/* Header */}
-      <PageHeader title="Payroll Management" description={`Manage all payroll records (${filteredRecords.length} shown)`} actions={<><Button variant="secondary" onClick={() => (onBack ? onBack() : navigateTo?.("ad_finance"))}><ArrowLeft size={16}/> Back To Finance Dashboard</Button><Button variant="secondary" onClick={fetchPayrollRecords} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/><span>{loading ? "Refreshing..." : "Refresh"}</span></Button><Button onClick={handleManualEntry}><Plus size={16}/> Manual Entry</Button><Button variant="secondary" onClick={handleExport} disabled={exporting}><FileText size={16}/><span>{exporting ? "Exporting…" : "Export"}</span></Button></>} />
+      <PageHeader title="Payroll Management" description={`Manage all payroll records (${filteredRecords.length} shown)`} actions={<><Button variant="secondary" onClick={fetchPayrollRecords} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/><span>{loading ? "Refreshing..." : "Refresh"}</span></Button><Button onClick={handleManualEntry}><Plus size={16}/> Manual Entry</Button><Button variant="secondary" onClick={handleExport} disabled={exporting}><FileText size={16}/><span>{exporting ? "Exporting…" : "Export"}</span></Button></>} />
       
 
       {/* Filters */}
@@ -311,7 +313,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
               type="text"
               placeholder="Search By Employee Name Or ID..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
               className="w-full rounded-xl border border-gray-200 bg-[#f9faff] py-2.5 pl-10 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
             />
           </div>
@@ -320,7 +322,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
           <div className="flex gap-3">
             <select
               value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
+              onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
               className="rounded-xl border border-gray-200 bg-[#f9faff] px-4 py-2.5 text-sm text-gray-700 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
             >
               <option>All Status</option>
@@ -333,7 +335,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             
             <select
               value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
+              onChange={(e) => { setSelectedMonth(e.target.value); setPage(1); }}
               className="rounded-xl border border-gray-200 bg-[#f9faff] px-4 py-2.5 text-sm text-gray-700 focus:border-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0f172a]/20"
             >
               <option>All Months</option>
@@ -432,7 +434,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map((record, index) => (
+                filteredRecords.slice((page - 1) * pageSize, page * pageSize).map((record, index) => (
                   <tr key={record.id || index} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <div className="flex flex-col">
@@ -586,6 +588,7 @@ const PayrollManagement = ({ onBack, navigateTo }) => {
             </tbody>
           </table>
         </div>
+        <FinancePagination page={page} total={filteredRecords.length} pageSize={pageSize} onPageChange={setPage} />
       </div>
 
       {/* ── Detail Modal ─────────────────────────────────────────────────── */}

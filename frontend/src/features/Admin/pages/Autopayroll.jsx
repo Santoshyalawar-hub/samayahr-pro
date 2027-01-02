@@ -4,6 +4,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import api from "@/lib/apiClient";
 import { Badge, Button, PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -178,6 +179,8 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
   const [running,       setRunning]       = useState(false);
   const [progress,      setProgress]      = useState(0);
   const [results,       setResults]       = useState(null);
+  const [resultsPage, setResultsPage] = useState(1);
+  const resultsPageSize = 10;
   const [runDone,       setRunDone]       = useState(false);
   const [runError,      setRunError]      = useState("");
   const [processingMsg, setProcessingMsg] = useState("");
@@ -706,7 +709,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                   </div>
                 </div>
                 <div style={{ padding:16,display:"flex",flexDirection:"column",gap:8,maxHeight:540,overflowY:"auto" }}>
-                  {results.map((r, i) => {
+                  {results.slice((resultsPage - 1) * resultsPageSize, resultsPage * resultsPageSize).map((r, i) => {
                     // FIX 9: Normalise status to uppercase for comparison
                     const status = (r.status || "FAILED").toUpperCase();
                     const statusClass = status.toLowerCase();
@@ -757,6 +760,7 @@ export default function AutoPayroll({ onBack, token, navigateTo }) {
                       </div>
                     );
                   })}
+                  <FinancePagination page={resultsPage} total={results.length} pageSize={resultsPageSize} onPageChange={setResultsPage} />
                 </div>
               </div>
 

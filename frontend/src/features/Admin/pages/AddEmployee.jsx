@@ -1422,7 +1422,7 @@ export default function AddEmployee({ navigateTo }) {
       `}</style>
 
       <div className="addemp">
-        <PageHeader title="Add New Employee" description="Enter employee details or scan documents to fill matching fields." meta={<Stepper steps={STEPS.map(s => ({ label: s.label }))} activeStep={step - 1} />} actions={<Button variant="secondary" onClick={() => navigateTo?.(employeeListPage)}><ArrowLeft size={14}/> Back To Employees</Button>} />
+        <PageHeader title="Add New Employee" description="Enter employee details or scan documents to fill matching fields." meta={<Stepper steps={STEPS.map(s => ({ label: s.label }))} activeStep={step - 1} />} actions={employeeListPage === "ad_team" ? null : <Button variant="secondary" onClick={() => navigateTo?.(employeeListPage)}><ArrowLeft size={14}/> Back To Employees</Button>} />
         
         
 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Shield, TrendingUp, Users, Download } from "lucide-react";
+import { Shield, TrendingUp, Users, Download, HeartPulse, Receipt, FileText } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 const T = {
   navy:"#0D1F2D", navyMid:"#1E3448", coral:"#FF6B35", teal:"#00C2A8",
@@ -22,7 +23,7 @@ const CSS = `
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
-const fmtAmt = a => a != null ? `?${Number(a).toLocaleString("en-IN",{minimumFractionDigits:0})}` : "?0";
+const fmtAmt = a => a != null ? `₹${Number(a).toLocaleString("en-IN",{minimumFractionDigits:0})}` : "₹0";
 
 // Derive compliance data from payroll records
 function buildComplianceRows(records) {
@@ -45,6 +46,8 @@ export default function AdminCompliance() {
   const [records,  setRecords]  = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [year,     setYear]     = useState(String(new Date().getFullYear()));
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   useEffect(() => { load(); }, []);
 
@@ -101,13 +104,13 @@ export default function AdminCompliance() {
         {/* Summary Cards */}
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12}}>
           {[
-            { label:"Total PF",   val:fmtAmt(totals.pf),  color:"#4F46E5", icon:"???" },
-            { label:"Total ESI",  val:fmtAmt(totals.esi), color:T.teal,    icon:"??" },
-            { label:"Total Pt",   val:fmtAmt(totals.pt),  color:T.coral,   icon:"??" },
-            { label:"Total TDS",  val:fmtAmt(totals.tds), color:"#B45309", icon:"??" },
-          ].map(s => (
+            { label:"Total PF",   val:fmtAmt(totals.pf),  color:"#4F46E5", Icon:Shield },
+            { label:"Total ESI",  val:fmtAmt(totals.esi), color:T.teal,    Icon:HeartPulse },
+            { label:"Total PT",   val:fmtAmt(totals.pt),  color:T.coral,   Icon:Receipt },
+            { label:"Total TDS",  val:fmtAmt(totals.tds), color:"#B45309", Icon:FileText },
+          ].map(({ Icon, ...s }) => (
             <div key={s.label} style={{background:"#fff",border:`1.5px solid ${T.border}`,borderRadius:14,padding:"14px 16px"}}>
-              <p style={{fontSize:18,marginBottom:6}}>{s.icon}</p>
+              <div style={{ width:34, height:34, borderRadius:10, display:"grid", placeItems:"center", color:s.color, background:`${s.color}14`, marginBottom:8 }}><Icon size={18} strokeWidth={1.9}/></div>
               <p style={{fontSize:11,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".07Em",marginBottom:4}}>{s.label}</p>
               <p className="fd" style={{fontSize:16,fontWeight:900,color:s.color,margin:0}}>{s.val}</p>
             </div>
@@ -118,7 +121,7 @@ export default function AdminCompliance() {
         <div style={{display:"flex",gap:10,alignItems:"center"}}>
           <div style={{display:"flex",gap:6}}>
             {yearOptions.map(y => (
-              <button key={y} onClick={() => setYear(y)}
+              <button key={y} onClick={() => { setYear(y); setPage(1); }}
                 style={{padding:"5px 13px",borderRadius:8,border:`1.5px solid ${year===y?T.coral:T.border}`,
                   background:year===y?"Rgba(255,107,53,.08)":"#fff",
                   color:year===y?T.coral:"#64748b",
@@ -150,13 +153,13 @@ export default function AdminCompliance() {
             <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>Loading�</p></div>
           ) : rows.length === 0 ? (
             <div style={{padding:"40px",textAlign:"center"}}>
-              <p style={{fontSize:24,marginBottom:8}}>??</p>
+              <FileText size={28} color="#94a3b8" style={{display:"block",margin:"0 auto 8px"}} />
               <p style={{fontSize:13,color:"#94a3b8"}}>No payroll data found for {year}.</p>
               <p style={{fontSize:12,color:"#b0bec5",marginTop:4}}>Generate Payroll Records To See Compliance Data Here.</p>
             </div>
           ) : (
             <>
-              {rows.map(r => (
+              {rows.slice((page - 1) * pageSize, page * pageSize).map(r => (
                 <div key={r.month} className="acmp-row">
                   <p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,margin:0}}>{r.month}</p>
                   <div style={{display:"flex",alignItems:"center",gap:6}}>
@@ -178,6 +181,7 @@ export default function AdminCompliance() {
                 <p className="fd" style={{fontSize:12,fontWeight:900,color:T.coral,margin:0}}>{fmtAmt(totals.pt)}</p>
                 <p className="fd" style={{fontSize:12,fontWeight:900,color:"#b45309",margin:0}}>{fmtAmt(totals.tds)}</p>
               </div>
+              <FinancePagination page={page} total={rows.length} pageSize={pageSize} onPageChange={setPage} />
             </>
           )}
         </div>

@@ -51,7 +51,6 @@ function CompanyLogo({ logoUrl, companyName, size = 36, radius = 9 }) {
    → Company.logoUrl (Cloudinary CDN URL)
 ───────────────────────────────────────────────────────────── */
 const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
-  const [time,    setTime]    = useState(new Date());
   const [scrolled,setScrolled]= useState(false);
   const tenantCode  = (localStorage.getItem("tenantCode")  || "").trim();
   const [logoUrl, setLogoUrl] = useState(
@@ -63,10 +62,9 @@ const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
 
   /* ── Clock + scroll listener ── */
   useEffect(() => {
-    const tick     = setInterval(() => setTime(new Date()), 1000);
     const onScroll = () => setScrolled(window.scrollY > 4);
     window.addEventListener("scroll", onScroll);
-    return () => { clearInterval(tick); window.removeEventListener("scroll", onScroll); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   /* ── Fetch company logo by tenantCode ──────────────────────────
@@ -110,9 +108,6 @@ const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
-
-  const fmt     = (d) => d.toLocaleTimeString("en-IN",  { hour: "2-digit", minute: "2-digit", hour12: true });
-  const fmtDate = (d) => d.toLocaleDateString("en-IN",  { weekday: "short", day: "numeric", month: "short" });
 
   return (
     <>
@@ -165,20 +160,6 @@ const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
         }
         .tn-breadcrumb span.active { color: #0D1F2D; font-weight: 700; }
         .tn-breadcrumb svg { color: #d1d5db; }
-
-        /* ── Center clock ── */
-        .tn-center {
-          display: flex; align-items: center; gap: 8px;
-          background: #f7f8fa; border: 1px solid #e5e7eb;
-          border-radius: 12px; padding: 6px 16px;
-        }
-        .tn-dot {
-          width: 7px; height: 7px; border-radius: 50%; background: #00C2A8;
-          animation: tn-pulse 2s ease-in-out infinite;
-        }
-        @keyframes tn-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.5)} }
-        .tn-clock { font-size: 13px; font-weight: 700; color: #0D1F2D; letter-spacing: .02em; font-family:'Sora',sans-serif; }
-        .tn-date  { font-size: 11px; color: #9ca3af; font-weight: 500; }
 
         /* ── Right ── */
         .tn-right { display: flex; align-items: center; gap: 10px; }
@@ -233,7 +214,6 @@ const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
         .tn-left, .tn-right { min-width:0; }
         @media (max-width: 1100px) {
           .tn-nav { padding-inline:12px; gap:8px; }
-          .tn-center { display:none; }
           .tn-brand-name { max-width:110px; }
           .tn-right { gap:6px; }
         }
@@ -266,25 +246,6 @@ const TopNav = ({ onLogout, navigateTo, pageOptions }) => {
             </div>
           </div>
 
-          <div className="tn-divider" />
-
-          {/* Breadcrumb */}
-          <div className="tn-breadcrumb">
-            <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-            </svg>
-            <span className="active">Control Center</span>
-          </div>
-        </div>
-
-        {/* ── Center: Live Clock ── */}
-        <div className="tn-center">
-          <div className="tn-dot" />
-          <div>
-            <div className="tn-clock">{fmt(time)}</div>
-            <div className="tn-date">{fmtDate(time)}</div>
-          </div>
         </div>
 
         <RolePageSearch pages={pageOptions} navigateTo={navigateTo} />

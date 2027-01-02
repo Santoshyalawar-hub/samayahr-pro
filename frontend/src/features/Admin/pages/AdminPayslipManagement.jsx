@@ -3,6 +3,7 @@ import { FileText, Download, Eye, Printer, RefreshCw, Search } from "lucide-reac
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
 import { downloadPayslip, printPayslip } from "@/features/shared/downloadPayslip";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 const T = {
   navy:"#0D1F2D", navyMid:"#1E3448", coral:"#FF6B35", teal:"#00C2A8",
@@ -41,6 +42,8 @@ export default function AdminPayslipManagement() {
   const [records,   setRecords]  = useState([]);
   const [loading,   setLoading]  = useState(true);
   const [search,    setSearch]   = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [generating,setGen]      = useState({});
   const [downloading,setDownloading] = useState({});
 
@@ -130,7 +133,7 @@ export default function AdminPayslipManagement() {
         <div style={{display:"flex",gap:10,alignItems:"center"}}>
           <div style={{position:"relative",flex:1,maxWidth:320}}>
             <Search size={13} style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",color:"#94a3b8"}}/>
-            <input className="aps-input" value={search} onChange={e => setSearch(e.target.value)}
+            <input className="aps-input" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search By Employee Or Month…" style={{paddingLeft:32,width:"100%",boxSizing:"border-box"}}/>
           </div>
           <button onClick={load} style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",borderRadius:10,border:`1.5px solid ${T.border}`,background:"#fff",color:"#64748b",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"}}>
@@ -157,7 +160,7 @@ export default function AdminPayslipManagement() {
           ) : filtered.length === 0 ? (
             <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>No Payroll Records Found.</p></div>
           ) : (
-            filtered.map(r => {
+            filtered.slice((page - 1) * pageSize, page * pageSize).map(r => {
               const st = STATUS_STYLE[r.status] || STATUS_STYLE.PENDING;
               return (
                 <div key={r.id} className="aps-row">
@@ -195,6 +198,7 @@ export default function AdminPayslipManagement() {
               );
             })
           )}
+          <FinancePagination page={page} total={filtered.length} pageSize={pageSize} onPageChange={setPage} />
         </div>
       </div>
     </div>

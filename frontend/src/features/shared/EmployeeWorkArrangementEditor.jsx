@@ -13,6 +13,22 @@ const nextAssignmentDate = (current) => {
   }
   return isoDate(tomorrow);
 };
+const nextHistoryDate = (assignments) => {
+  const latest = [...assignments].sort((a, b) => (b.effectiveFrom || "").localeCompare(a.effectiveFrom || ""))[0];
+  if (!latest) return isoDate(new Date());
+  if (latest.effectiveTo) {
+    const next = new Date(`${latest.effectiveTo}T00:00:00`);
+    next.setDate(next.getDate() + 1);
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(0, 0, 0, 0);
+    return isoDate(next < tomorrow ? tomorrow : next);
+  }
+  if (latest.effectiveFrom >= isoDate(new Date())) {
+    const afterStart = new Date(`${latest.effectiveFrom}T00:00:00`);
+    afterStart.setDate(afterStart.getDate() + 1);
+    return isoDate(afterStart);
+  }
+  return nextAssignmentDate(latest);
+};
 const parseSchedule = (raw) => { try { const value = JSON.parse(raw || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };
 const newOverride = (effectiveFrom) => ({ from: effectiveFrom && effectiveFrom > isoDate(new Date()) ? effectiveFrom : isoDate(new Date()), to: "", workMode: "WFO", shiftId: "" });
 const WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -46,25 +62,25 @@ export default function EmployeeWorkArrangementEditor({ employeeId, onSaved }) {
       if (cancelled) return;
       const assignments = assignmentsResponse.data?.data || [];
       const today = isoDate(new Date());
-      const current = assignments.find(item => !item.effectiveTo || item.effectiveTo >= today) || assignments[0];
-      const editingFuture = current?.effectiveFrom > today;
-      setCurrentAssignmentId(current?.id || null);
-      const scheduleJson = current?.scheduleJson || "{}";
+      const latest = assignments[0] || null;
+      const active = assignments.find(item => item.effectiveFrom <= today && (!item.effectiveTo || item.effectiveTo >= today)) || null;
+      setCurrentAssignmentId(active?.id || null);
+      const schedule = parseSchedule(latest?.scheduleJson || "{}");
+      // Date overrides belong to their original dated assignment. Carrying
+      // them into a new row would duplicate old days and can change history.
+      delete schedule.dateOverrides;
+      const scheduleJson = JSON.stringify(schedule);
       setPolicy(policyResponse.data?.data || null);
       setOffices(officesResponse.data?.data || []);
       setShifts(shiftsResponse.data?.data || []);
-      const savedOverrides = parseSchedule(scheduleJson).dateOverrides;
-      setDateOverrides(Array.isArray(savedOverrides) ? savedOverrides : []);
-      const lastOverrideDate = Array.isArray(savedOverrides) ? savedOverrides.reduce((latest, item) => {
-        const end = item.to || item.from || "";
-        return end > latest ? end : latest;
-      }, "") : "";
-      setEditAssignmentId(editingFuture ? current.id : null);
+      setDateOverrides([]);
+      // This form appends a new assignment. Existing future rows are not
+      // selected for editing implicitly when another week is assigned.
+      setEditAssignmentId(null);
       setDraft({
-        workMode: current?.workMode || "", shiftId: current?.shiftId ? String(current.shiftId) : "",
-        primaryOfficeId: current?.primaryOfficeId ? String(current.primaryOfficeId) : "",
-        effectiveFrom: editingFuture ? current.effectiveFrom : nextAssignmentDate(current),
-        effectiveTo: editingFuture ? ([current.effectiveTo, lastOverrideDate].filter(Boolean).sort().at(-1) || "") : "", scheduleJson,
+        workMode: latest?.workMode || "", shiftId: latest?.shiftId ? String(latest.shiftId) : "",
+        primaryOfficeId: latest?.primaryOfficeId ? String(latest.primaryOfficeId) : "",
+        effectiveFrom: nextHistoryDate(assignments), effectiveTo: "", scheduleJson,
       });
     }).catch(error => {
       if (!cancelled) setNotice(error.response?.data?.message || "Work Arrangement Settings Could Not Be Loaded. Check Admin Permissions And Company Policy.");

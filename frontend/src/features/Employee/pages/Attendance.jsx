@@ -308,6 +308,7 @@ export default function Attendance() {
   const [reportRemarks, setReportRemarks] = useState("");
   const [savingReport, setSavingReport] = useState(false);
   const [workAssignment, setWorkAssignment] = useState(null);
+  const [workAssignmentHistory, setWorkAssignmentHistory] = useState([]);
   const [shiftOptions, setShiftOptions] = useState([]);
 
   useEffect(() => {
@@ -320,9 +321,11 @@ export default function Attendance() {
     Promise.all([
       api.get("/api/work-arrangements/me/effective"),
       api.get("/api/work-arrangements/shifts"),
-    ]).then(([assignment, shifts]) => {
+      api.get("/api/work-arrangements/me/assignments"),
+    ]).then(([assignment, shifts, history]) => {
       setWorkAssignment(assignment.data?.data || null);
       setShiftOptions(shifts.data?.data || []);
+      setWorkAssignmentHistory(history.data?.data || []);
     }).catch(() => {});
   }, []);
 
@@ -880,14 +883,15 @@ export default function Attendance() {
             const colors={PRESENT:"#16a34a",WORKING:"#16a34a",COMPLETED:"#16a34a",FULL_DAY:"#16a34a",HALF_DAY:"#eab308",LEAVE:"#8b5cf6",SICK_LEAVE:"#8b5cf6",ABSENT:"#dc2626",HOLIDAY:"#94a3b8",ON_BREAK:"#0ea5e9"},color=colors[String(raw||"").toUpperCase()]||info?.color||"#64748b";
             const dateKey=String(dateYear)+"-"+String(dateMonth+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
             const monthData=yearData[dateKey.slice(0,7)]||{}, calendarRecord=monthData[dateKey]||monthData.days?.find(item=>item.date===dateKey);
-            let dailySchedule={}; try { dailySchedule=JSON.parse(workAssignment?.schedule||"{}"); } catch {}
-            const baseWorkMode=String(workAssignment?.workMode||"").toUpperCase(), weekdayName=dt.toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();
+            const dayAssignment=workAssignmentHistory.find(item=>item.effectiveFrom<=dateKey&&(!item.effectiveTo||item.effectiveTo>=dateKey))||null;
+            let dailySchedule={}; try { dailySchedule=JSON.parse(dayAssignment?.scheduleJson||"{}"); } catch {}
+            const baseWorkMode=String(dayAssignment?.workMode||"").toUpperCase(), weekdayName=dt.toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();
             const weeklyEntry=dailySchedule[weekdayName];
-            let dailyMode=["HYBRID","ROTATIONAL"].includes(baseWorkMode)?(typeof weeklyEntry==="object"?(weeklyEntry.workMode||weeklyEntry.mode||baseWorkMode):(weeklyEntry||baseWorkMode)):workAssignment?.workMode;
-            let assignedShiftId=workAssignment?.shiftId;
+            let dailyMode=["HYBRID","ROTATIONAL"].includes(baseWorkMode)?(typeof weeklyEntry==="object"?(weeklyEntry.workMode||weeklyEntry.mode||baseWorkMode):(weeklyEntry||baseWorkMode)):dayAssignment?.workMode;
+            let assignedShiftId=dayAssignment?.shiftId;
             if(baseWorkMode==="HYBRID"&&weeklyEntry&&typeof weeklyEntry==="object"&&weeklyEntry.shiftId)assignedShiftId=weeklyEntry.shiftId;
-            const assignmentInRange=Boolean(calendarRecord?.workMode)||(workAssignment?.effectiveFrom&&dateKey>=workAssignment.effectiveFrom&&(!workAssignment.effectiveTo||dateKey<=workAssignment.effectiveTo));
-            if(baseWorkMode==="ROTATIONAL"&&Array.isArray(dailySchedule.rotation)&&dailySchedule.rotation.length){const anchor=new Date((dailySchedule.anchorDate||workAssignment.effectiveFrom)+"T12:00:00"),week=Math.floor((dt-anchor)/604800000),entry=dailySchedule.rotation[((week%dailySchedule.rotation.length)+dailySchedule.rotation.length)%dailySchedule.rotation.length]||{};dailyMode=entry.workMode||entry.mode||baseWorkMode;assignedShiftId=entry.shiftId||assignedShiftId;}
+            const assignmentInRange=Boolean(dayAssignment)||Boolean(calendarRecord?.workMode);
+            if(baseWorkMode==="ROTATIONAL"&&Array.isArray(dailySchedule.rotation)&&dailySchedule.rotation.length){const anchor=new Date((dailySchedule.anchorDate||dayAssignment?.effectiveFrom||workAssignment.effectiveFrom)+"T12:00:00"),week=Math.floor((dt-anchor)/604800000),entry=dailySchedule.rotation[((week%dailySchedule.rotation.length)+dailySchedule.rotation.length)%dailySchedule.rotation.length]||{};dailyMode=entry.workMode||entry.mode||baseWorkMode;assignedShiftId=entry.shiftId||assignedShiftId;}
             const dateOverride=getDateWorkOverride(dailySchedule,dateKey);
             dailyMode=calendarRecord?.workMode||dateOverride?.workMode||dailyMode;
             assignedShiftId=calendarRecord?.shiftId||dateOverride?.shiftId||assignedShiftId;
@@ -899,12 +903,13 @@ export default function Attendance() {
           const parts=calendarDetailDate.split("-").map(Number), y=parts[0], m=parts[1], d=parts[2], key=calendarDetailDate, monthKey=String(y)+"-"+String(m).padStart(2,"0");
           const monthData=yearData[monthKey]||{}, calendarRecord=monthData[key]||monthData.days?.find(item=>item.date===key), record=calendarDetailRecords.find(item=>String(item.date).slice(0,10)===key)||calendarRecord;
           const future=key>todayKey, code=getCodeInfo(record?.status||record?.attendanceStatus);
-          let schedule={};try{schedule=JSON.parse(workAssignment?.schedule||"{}");}catch{schedule={};}
-          const baseMode=String(workAssignment?.workMode||"").toUpperCase(),weekday=new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();
+          const dayAssignment=workAssignmentHistory.find(item=>item.effectiveFrom<=key&&(!item.effectiveTo||item.effectiveTo>=key))||null;
+          let schedule={};try{schedule=JSON.parse(dayAssignment?.scheduleJson||"{}");}catch{schedule={};}
+          const baseMode=String(dayAssignment?.workMode||"").toUpperCase(),weekday=new Date(y,m-1,d).toLocaleDateString("en-US",{weekday:"long"}).toUpperCase();
           const weeklyEntry=schedule[weekday];
-          let mode=["HYBRID","ROTATIONAL"].includes(baseMode)?(typeof weeklyEntry==="object"?(weeklyEntry?.workMode||weeklyEntry?.mode||baseMode):(weeklyEntry||baseMode)):(workAssignment?.workMode||"Not assigned"),shiftId=workAssignment?.shiftId;
+          let mode=["HYBRID","ROTATIONAL"].includes(baseMode)?(typeof weeklyEntry==="object"?(weeklyEntry?.workMode||weeklyEntry?.mode||baseMode):(weeklyEntry||baseMode)):(dayAssignment?.workMode||"Not assigned"),shiftId=dayAssignment?.shiftId;
           if(baseMode==="HYBRID"&&weeklyEntry&&typeof weeklyEntry==="object"&&weeklyEntry.shiftId)shiftId=weeklyEntry.shiftId;
-          if(baseMode==="ROTATIONAL"&&Array.isArray(schedule.rotation)&&schedule.rotation.length){const date=new Date(y,m-1,d),anchor=new Date((schedule.anchorDate||workAssignment?.effectiveFrom)+"T12:00:00"),week=Math.floor((date-anchor)/604800000),entry=schedule.rotation[((week%schedule.rotation.length)+schedule.rotation.length)%schedule.rotation.length]||{};mode=entry.workMode||entry.mode||baseMode;shiftId=entry.shiftId||shiftId;}
+          if(baseMode==="ROTATIONAL"&&Array.isArray(schedule.rotation)&&schedule.rotation.length){const date=new Date(y,m-1,d),anchor=new Date((schedule.anchorDate||dayAssignment?.effectiveFrom||workAssignment?.effectiveFrom)+"T12:00:00"),week=Math.floor((date-anchor)/604800000),entry=schedule.rotation[((week%schedule.rotation.length)+schedule.rotation.length)%schedule.rotation.length]||{};mode=entry.workMode||entry.mode||baseMode;shiftId=entry.shiftId||shiftId;}
           const dateOverride=getDateWorkOverride(schedule,key);
           mode=record?.workMode||dateOverride?.workMode||mode;
             const shift=shiftOptions.find(item=>String(item.id)===String(record?.shiftId||dateOverride?.shiftId||shiftId))||shiftOptions.find(item=>item.shiftName===workAssignment?.shiftName);

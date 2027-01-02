@@ -10,5 +10,8 @@
 **/node_modules/
 **/dist/
 
+# Local brand assets supplied for this update; do not include in commits.
+/brand_kit/
+
 # User-reviewed documentation is kept locally and is not pushed to GitHub.
 /documentation/

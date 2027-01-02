@@ -83,6 +83,17 @@ public class WorkArrangementController {
                 service.employeeAssignmentPage(search, mode, page)));
     }
 
+    @GetMapping("/departments")
+    public ResponseEntity<ApiResponse<List<java.util.Map<String, Object>>>> departments() {
+        return ResponseEntity.ok(ApiResponse.success("Company Departments Fetched", service.departments()));
+    }
+
+    @PostMapping("/assignments/bulk")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> bulkAssign(
+            @Valid @RequestBody WorkArrangementRequests.BulkAssignment request) {
+        return ResponseEntity.ok(ApiResponse.success("Bulk Work Assignments Saved", service.bulkAssign(request)));
+    }
+
     @PostMapping("/shifts")
     public ResponseEntity<ApiResponse<CompanyShift>> createShift(@Valid @RequestBody WorkArrangementRequests.Shift request) {
         return ResponseEntity.ok(ApiResponse.success("Shift Created", service.saveShift(null, request)));
@@ -125,6 +136,11 @@ public class WorkArrangementController {
     @GetMapping("/employees/{employeeId}/assignments")
     public ResponseEntity<ApiResponse<List<EmployeeWorkAssignment>>> assignments(@PathVariable Long employeeId) {
         return ResponseEntity.ok(ApiResponse.success("Employee Assignments Fetched", service.assignments(employeeId)));
+    }
+
+    @GetMapping("/me/assignments")
+    public ResponseEntity<ApiResponse<List<EmployeeWorkAssignment>>> myAssignments() {
+        return ResponseEntity.ok(ApiResponse.success("Your Work Assignment History Fetched", service.myAssignments()));
     }
 
     @GetMapping("/employees/{employeeId}/temporary-locations")

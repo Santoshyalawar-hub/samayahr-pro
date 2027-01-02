@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import SiteFooter from "../components/SiteFooter.jsx";
 import PricingSection from "../components/PricingSection.jsx";
+import AiAssistantSection from "../../../components/AiAssistantSection.jsx";
+import HrOrbitWheel from "../../../components/HrOrbitWheel.jsx";
+import SamayaHRShowcase from "../../../components/SamayaHRShowcase.jsx";
 import {
   ArrowRight,
   ChevronDown,
   Menu as MenuIcon,
-  Moon,
-  Sun,
   X,
 } from "lucide-react";
 
@@ -3228,24 +3229,6 @@ export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null);
-  const [theme, setTheme] = useState(() => {
-    try {
-      return window.localStorage.getItem("samayahr-home-theme") === "dark"
-        ? "dark"
-        : "light";
-    } catch {
-      return "light";
-    }
-  });
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem("samayahr-home-theme", theme);
-    } catch {
-      /* storage can be unavailable */
-    }
-  }, [theme]);
-
   useEffect(() => {
     const closeMenus = (event) => {
       if (event.key === "Escape") {
@@ -3288,8 +3271,8 @@ export default function HomePage() {
   return (
     <div
       className="home-page min-h-screen flex flex-col text-[#0d1f2d] overflow-x-hidden"
-      data-theme={theme}
-      style={{ backgroundColor: theme === "dark" ? "#0b1220" : "#f7f8fa" }}
+      data-theme="light"
+      style={{ backgroundColor: "#f7f8fa" }}
     >
       <style>{CSS}</style>
 
@@ -3379,25 +3362,10 @@ export default function HomePage() {
               }}
               className="home-nav-trigger home-ai-trigger"
             >
-              Ai &Amp; Intelligence<span>Concept</span>
+              AI & Intelligence<span>Concept</span>
             </button>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setTheme((current) => (current === "light" ? "dark" : "light"))
-              }
-              className="home-theme-toggle"
-              aria-label={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
-              title={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
-            >
-              {theme === "light" ? (
-                <Moon aria-hidden="true" size={18} />
-              ) : (
-                <Sun aria-hidden="true" size={18} />
-              )}
-            </button>
             <Link
               to="/login"
               className="home-signin inline-flex px-2 py-2 text-[12px] font-bold sm:px-3 sm:text-[13px]"
@@ -3532,7 +3500,7 @@ export default function HomePage() {
                   goto("ai-intelligence");
                 }}
               >
-                Ai &Amp; Intelligence <span>Concept</span>
+                AI & Intelligence <span>Concept</span>
               </button>
             </div>
           </div>
@@ -3876,44 +3844,6 @@ export default function HomePage() {
             </button>
           </div>
           <div className="flex items-center gap-2 ml-auto">
-            <button
-              type="button"
-              onClick={() =>
-                setTheme((current) => (current === "light" ? "dark" : "light"))
-              }
-              className="home-theme-toggle shrink-0"
-              aria-label={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
-              title={`Switch to ${theme === "Light" ? "Dark" : "Light"} mode`}
-            >
-              {theme === "light" ? (
-                <svg
-                  aria-hidden="true"
-                  className="w-[17px] h-[17px]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="Currentcolor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z" />
-                </svg>
-              ) : (
-                <svg
-                  aria-hidden="true"
-                  className="w-[17px] h-[17px]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="Currentcolor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2V2M0 16V2M4.93 4.93L1.42 1.42M11.3 11.3 1.42 1.42M2 12H2M16 0H2M4.93 19.07L1.42-1.42M11.3-11.3 1.42-1.42" />
-                </svg>
-              )}
-            </button>
             <button
               type="button"
               onClick={() => setSearchOpen(!searchOpen)}
@@ -4397,187 +4327,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ═══ AUTOMATION ════════════════════════════════ */}
-        <section className="py-20 bg-white overflow-hidden">
-          <div className="mx-auto w-full max-w-[1600px] px-6 lg:flex lg:items-center lg:gap-16">
-            <div className="flex-1 mb-12 lg:mb-0">
-              <Pill c="⚡ Workflow Automation" />
-              <h2 className="fd text-3xl md:text-4xl font-black text-[#0d1f2d] mt-5 mb-4 leading-tight">
-                Your HR deserves
-                <br />
-                <span className="g-teal">A Smarter Co-Pilot.</span>
-              </h2>
-              <p className="text-gray-500 mb-8 text-[16px] leading-relaxed max-w-md">
-                No-code workflows — from onboarding emails to payroll reminders,
-                fully automated.
-              </p>
-              <Link
-                to="/signup"
-                className="coral-btn inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white"
-              >
-                Automate Your HR →
-              </Link>
-            </div>
-            <div className="flex-1 relative h-72 flex items-center justify-center">
-              <div className="relative w-full max-w-md">
-                {[
-                  {
-                    pos: "Absolute Top-0 Right-8",
-                    delay: "0S",
-                    icon: "👥",
-                    title: "Team Directory",
-                    bg: "Bg-Orange-50",
-                    ic: "Bg-Orange-100",
-                  },
-                  {
-                    pos: "Absolute Top-16 Left-0",
-                    delay: "1S",
-                    icon: "⚙️",
-                    title: "Flow Triggered",
-                    bg: "Bg-Teal-50",
-                    ic: "Bg-Teal-100",
-                  },
-                  {
-                    pos: "Absolute Bottom-0 Right-0",
-                    delay: "2S",
-                    icon: "📅",
-                    title: "Leave Approved",
-                    bg: "Bg-Blue-50",
-                    ic: "Bg-Blue-100",
-                  },
-                  {
-                    pos: "Absolute Bottom-12 Left-8",
-                    delay: "3S",
-                    icon: "📋",
-                    title: "Payroll Processed",
-                    bg: "Bg-Purple-50",
-                    ic: "Bg-Purple-100",
-                  },
-                ].map((c) => (
-                  <div
-                    key={c.title}
-                    className={`${c.pos}  ${c.bg} rounded-2xl shadow-xl border border-white px-4 py-3 flex items-center gap-3`}
-                    style={{
-                      animation: `floatY 5s ease-in-out infinite ${c.delay}`,
-                    }}
-                  >
-                    <div
-                      className={`w-8 h-8 rounded-xl ${c.ic} flex items-center justify-center text-lg`}
-                    >
-                      {c.icon}
-                    </div>
-                    <p className="fd text-xs font-bold text-[#0d1f2d]">
-                      {c.title}
-                    </p>
-                  </div>
-                ))}
-                <div className="flex items-center justify-center">
-                  <div
-                    className="w-24 h-24 rounded-full flex items-center justify-center text-5xl shadow-2xl border-4 border-white"
-                    style={{
-                      background: "linear-gradient(135deg,#e8fdf7,#fff3ee)",
-                    }}
-                  >
-                    🧑‍💼
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ FEATURE GRID ═══════════════════════════════ */}
-        <section
-          id="features"
-          className="relative py-20 scroll-mt-20 overflow-hidden"
-          style={{ backgroundColor: "#f7f8fa" }}
-        >
-          <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-orange-100 opacity-50 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-teal-100 opacity-40 blur-3xl" />
-          <div className="relative mx-auto w-full max-w-[1600px] px-6 text-center">
-            <Pill c="🎯 Full Feature Suite" />
-            <h2 className="fd text-3xl md:text-4xl font-black mt-4 mb-2 text-[#0d1f2d]">
-              One platform. Every HR need.
-            </h2>
-            <p className="text-gray-500 max-w-lg mx-auto mb-12">
-              Less spreadsheets. More people.
-            </p>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 text-left">
-              <FeatureCard
-                icon="🧑‍💼"
-                id="employee-dashboard"
-                title="People Directory"
-                description="Profiles, org chart, docs & history."
-              />
-              <FeatureCard
-                icon="⏱️"
-                id="attendance"
-                title="Time & Attendance"
-                description="Attendance records and approval workflows."
-              />
-              <FeatureCard
-                icon="🏖️"
-                id="leave-management"
-                title="Leave Management"
-                description="Policies, accruals & one-click approvals."
-              />
-              <FeatureCard
-                icon="💸"
-                id="payroll"
-                title="Payroll Engine"
-                description="TDS, PF & ESI in under 5 minutes."
-              />
-              <FeatureCard
-                icon="📊"
-                id="analytics"
-                title="People Analytics"
-                description="Headcount, attrition & cost dashboards."
-              />
-              <FeatureCard
-                icon="📱"
-                id="mobile"
-                title="Mobile-First App"
-                description="Full HR in your pocket. Works offline."
-              />
-              <FeatureCard
-                icon="🔐"
-                id="security"
-                title="Security & Access"
-                description="SSO, 2FA & complete audit trail."
-              />
-              <FeatureCard
-                icon="🚀"
-                id="onboarding"
-                title="Onboarding & Exit"
-                description="E-signatures, digital offers & exit flows."
-              />
-              <FeatureCard
-                icon="🏢"
-                id="hierarchy"
-                title="Departments & Hierarchy"
-                description="View teams and reporting structures."
-              />
-              <FeatureCard
-                icon="📁"
-                id="documents"
-                title="HR Documents"
-                description="Keep employee documents organised."
-              />
-              <FeatureCard
-                icon="🙋"
-                id="employee-dashboard"
-                title="Employee Self-Service"
-                description="Give employees access to their HR tools."
-              />
-              <FeatureCard
-                icon="🔔"
-                id="notifications"
-                title="Notifications"
-                description="Keep up with HR updates and requests."
-              />
-            </div>
-          </div>
-        </section>
+        {/* ═══ AI ASSISTANT SHOWCASE ═════════════════════ */}
+        <AiAssistantSection
+          onGetStarted={() => {
+            window.location.href = "/signup";
+          }}
+        />
+        <HrOrbitWheel />
 
         <section className="py-16 bg-white overflow-hidden">
           <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-10">
@@ -4680,7 +4436,7 @@ export default function HomePage() {
 
         <section
           id="ai-intelligence"
-          className="py-16 bg-[#f7f8fa] overflow-hidden scroll-mt-28"
+          className="py-16 bg-[#f7f8fa] scroll-mt-28"
         >
           <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-10">
             <div className="grid lg:grid-cols-2 gap-10 items-center">
@@ -4696,32 +4452,35 @@ export default function HomePage() {
                   concept only; AI chat is not connected in this application.
                 </p>
               </div>
-              <img
-                src="/assets/homepage/samayahr_ai_feature.png"
-                alt="SamayaHR Ai Assistant Feature Preview"
-                loading="lazy"
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                poster="/AI%20Feature/AI-Features-Explore.png"
+                aria-label="SamayaHR AI features preview"
                 className="block w-full h-auto object-contain rounded-3xl border border-gray-200 shadow-xl"
-              />
+              >
+                <source
+                  src="/AI%20Feature/AI-Features-Explore.mp4"
+                  type="video/mp4"
+                />
+              </video>
             </div>
           </div>
+          <div className="mt-12 w-full">
+            <iframe
+              title="Explore SamayaHR AI features"
+              src="/AI%20Feature/AI-Features-Scroll.html"
+              className="block w-full border-0"
+              style={{ height: "80vh", overflow: "auto" }}
+              loading="lazy"
+            />
+          </div>
         </section>
-        <section className="py-10 bg-white overflow-hidden">
+        <section className="bg-white">
           <div className="mx-auto w-full max-w-[1600px] px-6 text-center">
-            <Pill c="📱 In Your Pocket" />
-            <h2 className="fd text-2xl md:text-4xl font-black text-[#0d1f2d] mt-4 mb-3">
-              Your entire HR, in your pocket.
-            </h2>
-            <p className="text-gray-500 max-w-md mx-auto mb-14">
-              Clock in, check payslips &amp; approve leaves — from anywhere.
-            </p>
-            <div className="mb-10">
-              <img
-                src="/assets/homepage/samayahr_mobile_showcase_ai.png"
-                alt="SamayaHR Mobile App Showcase With Attendance, HR Insights And Team Directory"
-                loading="lazy"
-                className="mx-auto block w-full max-w-[760px] max-h-[420px] h-auto object-contain"
-              />
-            </div>
+            <SamayaHRShowcase />
           </div>
         </section>
 

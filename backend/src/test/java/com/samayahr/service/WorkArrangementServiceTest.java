@@ -27,7 +27,7 @@ import com.samayahr.repository.UserRepository;
 
 class WorkArrangementServiceTest {
     @Test
-    void employeeArrangementListUsesCompanyScopedServerSearchAndFiveRowPages() {
+    void employeeArrangementListUsesCompanyScopedServerSearchAndBulkReadyPages() {
         UserService users = mock(UserService.class);
         User actor = new User();
         actor.setId(4L);
@@ -59,10 +59,10 @@ class WorkArrangementServiceTest {
                 mock(com.samayahr.repository.CompanyHolidayRepository.class),
                 mock(com.samayahr.repository.CompanyRepository.class));
 
-        var result = service.employeeAssignmentPage("asha", "ALL", 2);
+        var result = service.employeeAssignmentPage("asha", "ALL", 1);
 
-        assertEquals(2, result.page());
-        assertEquals(5, result.pageSize());
+        assertEquals(1, result.page());
+        assertEquals(500, result.pageSize());
         assertEquals(6, result.total());
         assertEquals("Asha Employee", result.employees().get(0).name());
         assertNull(result.employees().get(0).workMode());

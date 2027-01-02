@@ -2,6 +2,7 @@
 import { History, Search, ChevronDown, TrendingUp, TrendingDown, Minus, RefreshCw, User } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 /* ── Design tokens ── */
 const T = {
@@ -62,6 +63,9 @@ export default function SalaryRevisionHistory() {
   const [selected,  setSelected]    = useState(null);
   const [history,   setHistory]     = useState([]);
   const [empSearch, setEmpSearch]   = useState("");
+  const [employeePage, setEmployeePage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
+  const pageSize = 10;
   const [loading,   setLoading]     = useState(false);
   const [empLoading,setEmpLoading]  = useState(true);
 
@@ -126,7 +130,7 @@ export default function SalaryRevisionHistory() {
               <Search size={13} color="#94a3b8" />
               <input
                 value={empSearch}
-                onChange={e => setEmpSearch(e.target.value)}
+                onChange={e => { setEmpSearch(e.target.value); setEmployeePage(1); }}
                 placeholder="Search Employees…"
                 style={{ border: "none", outline: "none", background: "transparent", fontSize: 12, color: T.navy, width: "100%" }}
               />
@@ -138,7 +142,7 @@ export default function SalaryRevisionHistory() {
             ) : filtered.length === 0 ? (
               <p style={{ fontSize: 12, color: "#94a3b8", textAlign: "center", padding: "20px 0" }}>No Employees Found</p>
             ) : (
-              filtered.map(emp => (
+              filtered.slice((employeePage - 1) * pageSize, employeePage * pageSize).map(emp => (
                 <div
                   key={emp.id}
                   className={`srh-emp-item${selected?.id === emp.id ? " active" : ""}`}
@@ -155,6 +159,7 @@ export default function SalaryRevisionHistory() {
               ))
             )}
           </div>
+          {!empLoading && filtered.length > 0 && <FinancePagination page={employeePage} total={filtered.length} pageSize={pageSize} onPageChange={setEmployeePage} />}
         </div>
 
         {/* ── History panel ── */}
@@ -204,7 +209,7 @@ export default function SalaryRevisionHistory() {
                   <p style={{ fontSize: 11, color: "#cbd5e1" }}>Changes Will Appear Here After The First Salary Update</p>
                 </div>
               ) : (
-                sortedDates.map((date, di) => (
+                sortedDates.slice((historyPage - 1) * pageSize, historyPage * pageSize).map((date, di) => (
                   <div key={date} className="srh-card srh-in" style={{ marginBottom: 12, animationDelay: `${di * .05}s` }}>
                     {/* Date header */}
                     <div style={{ padding: "10px 18px", borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", gap: 8, background: "Rgba(13,31,45,.02)" }}>
@@ -270,6 +275,7 @@ export default function SalaryRevisionHistory() {
                   </div>
                 ))
               )}
+              {!loading && sortedDates.length > 0 && <FinancePagination page={historyPage} total={sortedDates.length} pageSize={pageSize} onPageChange={setHistoryPage} />}
             </>
           )}
         </div>

@@ -5,6 +5,7 @@ import {
   X, Check, ChevronDown, Save, Eye,
 } from "lucide-react";
 import { PageHeader, Stepper } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 /* ── Design tokens ── */
 const T = {
@@ -66,6 +67,8 @@ export default function ManualEntry() {
   const [employees,  setEmployees]  = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [search,     setSearch]     = useState("");
+  const [employeePage, setEmployeePage] = useState(1);
+  const employeePageSize = 10;
   const [selected,   setSelected]   = useState(null);
   const [salaryData, setSalaryData] = useState(null);
   const [components, setComponents] = useState({});
@@ -232,7 +235,7 @@ export default function ManualEntry() {
             <div style={{ padding: "18px 20px" }}>
               <div style={{ position: "relative", marginBottom: 16 }}>
                 <Search size={14} color="#94A3B8" style={{ position: "absolute", left: 12, top: "50%", transform: "Translatey(-50%)" }} />
-                <input className="me2-input" style={{ paddingLeft: 36 }} placeholder="Search By Name, ID, Department…" value={search} onChange={e => setSearch(e.target.value)} />
+                <input className="me2-input" style={{ paddingLeft: 36 }} placeholder="Search By Name, ID, Department…" value={search} onChange={e => { setSearch(e.target.value); setEmployeePage(1); }} />
               </div>
               {loading ? (
                 <div style={{ textAlign: "center", padding: "32px 0" }}>
@@ -246,7 +249,7 @@ export default function ManualEntry() {
                 </div>
               ) : (
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 12 }}>
-                  {filtered.map(emp => (
+                  {filtered.slice((employeePage - 1) * employeePageSize, employeePage * employeePageSize).map(emp => (
                     <button key={emp.id} className={`me2-emp-card ${selected?.id === emp.id ? "selected" : ""}`} onClick={() => loadSalaryData(emp)}
                       style={{ textAlign: "left", width: "100%", border: `1.5px solid ${T.border}`, borderRadius: 14, padding: "14px 16px", cursor: "pointer", transition: "All .15S", background: "#fff" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -262,6 +265,7 @@ export default function ManualEntry() {
                   ))}
                 </div>
               )}
+              {!loading && filtered.length > 0 && <FinancePagination page={employeePage} total={filtered.length} pageSize={employeePageSize} onPageChange={setEmployeePage} />}
             </div>
           </div>
         )}

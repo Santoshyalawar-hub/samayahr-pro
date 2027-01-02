@@ -38,7 +38,7 @@ export default function SiteFooter({ variant = "compact" }) {
           <div className="site-footer-main">
             <div className="site-footer-brand">
               <Link to="/" aria-label="SamayaHR Home" style={{ display: "inline-flex", flexShrink: 0 }}>
-                <img src="/SamayaHR.png" alt="SamayaHR" style={{ height: 42, maxWidth: 160, objectFit: "contain", objectPosition: "left", mixBlendMode: "screen", display: "block" }} />
+                <img src="/SamayaHR-dark.png" alt="SamayaHR" style={{ height: 42, maxWidth: 160, objectFit: "contain", objectPosition: "left", display: "block" }} />
               </Link>
               <p className="site-footer-tagline">
                 HR, made simpler for growing teams.

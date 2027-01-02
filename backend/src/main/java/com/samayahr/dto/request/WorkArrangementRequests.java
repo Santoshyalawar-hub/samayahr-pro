@@ -3,6 +3,7 @@ package com.samayahr.dto.request;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -54,6 +55,16 @@ public final class WorkArrangementRequests {
 
     public record Assignment(
             @NotNull Long employeeId,
+            @NotBlank @Size(max = 24) String workMode,
+            Long shiftId,
+            Long primaryOfficeId,
+            @NotNull LocalDate effectiveFrom,
+            LocalDate effectiveTo,
+            String scheduleJson) {}
+
+    public record BulkAssignment(
+            List<Long> employeeIds,
+            List<String> departments,
             @NotBlank @Size(max = 24) String workMode,
             Long shiftId,
             Long primaryOfficeId,

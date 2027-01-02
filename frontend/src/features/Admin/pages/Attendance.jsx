@@ -1,8 +1,7 @@
-﻿import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import ReactDOM from "react-dom";
-import LeaveManagement from "./LeaveManagement";
 import api from "@/lib/apiClient";
-import { Button, PageHeader, StatCard } from "@/components/ui/DesignSystem";
+import { Button } from "@/components/ui/DesignSystem";
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 const C = {
@@ -129,6 +128,19 @@ const ProgressBar = ({ pct, color=C.teal, height=6 }) => (
     <div style={{ width:`${Math.min(pct,100)}%`, height:"100%", background:color, borderRadius:999, transition:"width .6s ease" }}/>
   </div>
 );
+
+const PAGE_SIZE = 10;
+const Pagination = ({ page, total, onPageChange }) => {
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const first = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const last = Math.min(page * PAGE_SIZE, total);
+  return <div style={{ display:"flex", alignItems:"center", justifyContent:"flex-end", gap:10, flexWrap:"wrap", color:C.muted, fontSize:11 }}>
+    <span>Showing {first}–{last} of {total}</span>
+    <button type="button" className="btn-ghost" disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page">Previous</button>
+    <span style={{ minWidth:58, textAlign:"center", fontWeight:700, color:C.navy }}>Page {page} / {pageCount}</span>
+    <button type="button" className="btn-ghost" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)} aria-label="Next page">Next</button>
+  </div>;
+};
 
 const Donut = ({ segments, size=88, stroke=14, label, sublabel }) => {
   const r = (size - stroke) / 2;
@@ -270,21 +282,27 @@ const CSS = `
 export default function AdminAttendance() {
 
   const TABS = [
-    { id:"dashboard", label:"Overview",    icon:"M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
     { id:"live",      label:"Live View",   icon:"M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" },
     { id:"monthly",   label:"Monthly",     icon:"M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
-    { id:"trends",    label:"Trends",      icon:"M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" },
-    { id:"leave",     label:"Leaves",      icon:"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" },
     { id:"timesheet", label:"Timesheets",  icon:"M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
     { id:"assign",    label:"Assign",      icon:"M12 4v16m8-8H4" },
     { id:"reports",   label:"Reports",     icon:"M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" },
   ];
 
   // ── State ──────────────────────────────────────────────────────────────────
-  const [activeTab,    setActiveTab]    = useState("dashboard");
+  const [activeTab,    setActiveTab]    = useState("live");
   const [stats,        setStats]        = useState({});
   const [employees,    setEmployees]    = useState([]);
   const [timesheets,   setTimesheets]   = useState([]);
+  const [timesheetSearch, setTimesheetSearch] = useState("");
+  const [timesheetDepartment, setTimesheetDepartment] = useState("All");
+  const [timesheetDate, setTimesheetDate] = useState("");
+  const [livePage, setLivePage] = useState(1);
+  const [timesheetPage, setTimesheetPage] = useState(1);
+  const [assignPage, setAssignPage] = useState(1);
+  const [assignSearch, setAssignSearch] = useState("");
+  const [assignDepartment, setAssignDepartment] = useState("All");
+  const [assignDate, setAssignDate] = useState(localDateToday());
   const [loading,      setLoading]      = useState({ stats:false, emp:false, ts:false, monthly:false });
   const [searchQ,      setSearchQ]      = useState("");
   const [deptFilter,   setDeptFilter]   = useState("All");
@@ -293,12 +311,9 @@ export default function AdminAttendance() {
   // Monthly
   const [monthYear,   setMonthYear]   = useState({ year: new Date().getFullYear(), month: new Date().getMonth() + 1 });
   const [monthlyAll,  setMonthlyAll]  = useState([]);
-  const [monthlyPresentation, setMonthlyPresentation] = useState("calendar");
+  const [companyHolidays, setCompanyHolidays] = useState([]);
   const [calendarMode, setCalendarMode] = useState("month");
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(localDateToday());
-  const [calendarSearch, setCalendarSearch] = useState("");
-  const [calendarDepartment, setCalendarDepartment] = useState("All");
-  const [calendarStatus, setCalendarStatus] = useState("All");
   const [monthlyDept, setMonthlyDept] = useState(null);
   const [monthlyView, setMonthlyView] = useState("all");
   const [selEmpId,    setSelEmpId]    = useState("");
@@ -313,8 +328,6 @@ export default function AdminAttendance() {
   // Modals
   const [assignModal, setAssignModal] = useState(null);
   const [assignForm,  setAssignForm]  = useState({ status:"Present", startDate:today(), endDate:today(), reason:"" });
-  const [leaveModal,  setLeaveModal]  = useState(null);
-  const [leaveForm,   setLeaveForm]   = useState({ startDate:today(), endDate:today() });
   const [saving,      setSaving]      = useState(false);
 
   // ── Loaders ────────────────────────────────────────────────────────────────
@@ -388,6 +401,16 @@ export default function AdminAttendance() {
     } catch { setMonthlyDept(null); }
   }), [monthYear]);
 
+  const fetchCompanyHolidays = useCallback(async () => {
+    try {
+      const response = await api.get("/api/work-arrangements/holidays");
+      const raw = response.data?.data ?? response.data ?? [];
+      setCompanyHolidays(Array.isArray(raw) ? raw.filter(item => item.active !== false) : []);
+    } catch {
+      setCompanyHolidays([]);
+    }
+  }, []);
+
   const fetchPayroll = useCallback(async (empId) => {
     if (!empId) return;
     const { tenantCode } = tenantCtx();
@@ -402,9 +425,10 @@ export default function AdminAttendance() {
   // Initial load + auto-refresh every 30s
   useEffect(() => {
     fetchStats(); fetchEmployees(); fetchTimesheets();
+    fetchCompanyHolidays();
     const id = setInterval(() => { fetchStats(); fetchEmployees(); }, 30000);
     return () => clearInterval(id);
-  }, []);
+  }, [fetchCompanyHolidays]);
 
   // Load all tenant employees for Single Employee search dropdown
   useEffect(() => {
@@ -466,6 +490,11 @@ export default function AdminAttendance() {
     [employees]
   );
 
+  const liveEmployeesPage = filteredEmps.slice((livePage - 1) * PAGE_SIZE, livePage * PAGE_SIZE);
+  useEffect(() => { setLivePage(1); }, [searchQ, deptFilter, statusFilter]);
+  useEffect(() => { setTimesheetPage(1); }, [timesheetSearch, timesheetDepartment, timesheetDate]);
+  useEffect(() => { setAssignPage(1); }, [assignSearch, assignDepartment]);
+
   const liveStats = useMemo(() => ({
     total:   stats.totalEmployees ?? employees.length,
     present: stats.presentToday   ?? employees.filter(e => /working|present|completed/i.test(e.status)).length,
@@ -513,20 +542,6 @@ export default function AdminAttendance() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleLeave = async () => {
-    if (!leaveModal) return;
-    setSaving(true);
-    try {
-      await api.post(
-        `/api/admin/attendance/apply-manual-attendance/${leaveModal.id}`,
-        { leaveType:"LEAVE", startDate:leaveForm.startDate, endDate:leaveForm.endDate||leaveForm.startDate, reason:"Leave assigned by admin" }
-      );
-      alert("Leave Assigned!");
-      setLeaveModal(null); fetchEmployees(); fetchStats();
-    } catch { alert("Failed"); }
-    setSaving(false);
   };
 
   // ── Export helpers ─────────────────────────────────────────────────────────
@@ -614,241 +629,6 @@ export default function AdminAttendance() {
   // ═══════════════════════════════════════════════════════════════════════════
   //  TAB: DASHBOARD
   // ═══════════════════════════════════════════════════════════════════════════
-  const renderDashboard = () => {
-    const statCards = [
-      { label:"Total Employees",  val:liveStats.total,   color:C.coral,  bg:"rgba(255,107,53,.1)",  icon:"M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" },
-      { label:"Present Today",    val:liveStats.present, color:C.teal,   bg:"rgba(0,194,168,.1)",   icon:"M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z", trend:[62,70,65,78,82,75,presentPct] },
-      { label:"Absent Today",     val:liveStats.absent,  color:C.red,    bg:"rgba(239,68,68,.1)",   icon:"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" },
-      { label:"On Leave",         val:liveStats.onLeave, color:C.amber,  bg:"rgba(245,158,11,.1)",  icon:"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" },
-      { label:"On Break",         val:liveStats.onBreak, color:C.indigo, bg:"rgba(99,102,241,.1)",  icon:"M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" },
-      { label:"Late Arrivals",    val:liveStats.late,    color:C.purple, bg:"rgba(139,92,246,.1)",  icon:"M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
-      { label:"Working Now",      val:liveStats.working, color:C.teal,   bg:"rgba(0,194,168,.1)",   icon:"M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
-      { label:"Pending Requests", val:liveStats.pending, color:C.coral,  bg:"rgba(255,107,53,.1)",  icon:"M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" },
-    ];
-
-    // Department breakdown from live employees
-    const deptMap = {};
-    employees.forEach(e => { deptMap[e.department] = (deptMap[e.department]||0) + 1; });
-    const deptData = Object.entries(deptMap).slice(0,8).map(([d,c],i) => ({
-      label:d.length>6?d.slice(0,5)+"…":d, fullLabel:d, value:c,
-      color:[C.teal,C.coral,C.amber,C.indigo,C.purple,C.green,"#06b6d4","#ec4899"][i%8],
-    }));
-
-    const statusDist = [
-      { label:"Present", value:liveStats.present, color:C.teal   },
-      { label:"Absent",  value:liveStats.absent,  color:C.red    },
-      { label:"Leave",   value:liveStats.onLeave, color:C.amber  },
-      { label:"Break",   value:liveStats.onBreak, color:C.indigo },
-    ];
-
-    const topPerformers = [...employees]
-      .filter(e => e.hours && e.hours !== "-" && e.hours !== "—")
-      .sort((a,b) => (parseFloat(String(b.hours))||0) - (parseFloat(String(a.hours))||0))
-      .slice(0,5);
-
-    return (
-      <div style={{ display:"flex", flexDirection:"column", gap:20 }}>
-        {/* Stat cards */}
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(175px,1fr))", gap:14 }}>
-          {statCards.map((s,i) => (
-            <div key={i} className="stat-card fade-up" style={{ animationDelay:`${i*.04}s` }}>
-              <div style={{ position:"absolute", top:-20, right:-20, width:80, height:80, borderRadius:"50%", background:s.color, opacity:.12 }}/>
-              <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", marginBottom:10 }}>
-                <div style={{ width:38, height:38, borderRadius:11, background:s.bg,
-                  display:"flex", alignItems:"center", justifyContent:"center" }}>
-                  <Ic d={s.icon} size={18} sw={1.9} color={s.color}/>
-                </div>
-                {s.trend && <Sparkline data={s.trend} color={s.color} height={30}/>}
-              </div>
-              <div style={{ fontFamily:"Sora,Sans-Serif", fontSize:30, fontWeight:900, color:s.color, lineHeight:1 }}>
-                {loading.stats ? "—" : s.val}
-              </div>
-              <div style={{ fontSize:11, fontWeight:600, color:C.muted, marginTop:5 }}>{s.label}</div>
-              {s.label === "Present Today" && (
-                <div style={{ marginTop:8 }}>
-                  <ProgressBar pct={presentPct} color={s.color}/>
-                  <span style={{ fontSize:10, color:C.muted, fontWeight:600 }}>{presentPct}% attendance rate</span>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Row 2: Donut + Status breakdown */}
-        <div style={{ display:"grid", gridTemplateColumns:"280px 1fr 240px", gap:16 }}>
-          <div className="main-card fade-up2" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Today's Distribution</div>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:16 }}>
-              <Donut segments={statusDist} size={110} stroke={16} label={liveStats.total} sublabel="total"/>
-            </div>
-            {statusDist.map((s,i) => (
-              <div key={i} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:9 }}>
-                <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                  <div style={{ width:10, height:10, borderRadius:3, background:s.color }}/>
-                  <span style={{ fontSize:12, color:C.muted, fontWeight:600 }}>{s.label}</span>
-                </div>
-                <span style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800, color:C.navy, fontSize:12 }}>{s.value}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Department headcount */}
-          <div className="main-card fade-up2" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Department Headcount</div>
-            {deptData.length === 0 ? (
-              <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No Data</div>
-            ) : deptData.map((d,i) => {
-              const maxVal = Math.max(...deptData.map(x => x.value), 1);
-              return (
-                <div key={i} style={{ marginBottom:12 }}>
-                  <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, fontWeight:700, color:C.navy, marginBottom:5 }}>
-                    <span>{d.fullLabel}</span>
-                    <span style={{ color:d.color, fontFamily:"Sora,Sans-Serif" }}>{d.value}</span>
-                  </div>
-                  <div style={{ height:10, background:C.border, borderRadius:999, overflow:"hidden" }}>
-                    <div style={{ height:"100%", width:`${(d.value/maxVal)*100}%`, background:d.color, borderRadius:999, transition:"Width .8S Ease" }}/>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Attendance rate gauge */}
-          <div className="main-card fade-up2" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:14 }}>Attendance Rate</div>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:14 }}>
-              <svg width={100} height={100} viewBox="0 0 100 100">
-                <circle cx={50} cy={50} r={40} fill="none" stroke={C.border} strokeWidth={10}/>
-                <circle cx={50} cy={50} r={40} fill="none" stroke={C.coral} strokeWidth={10}
-                  strokeDasharray={`${presentPct*2.513} 251.3`}
-                  strokeDashoffset="62.8" strokeLinecap="round"
-                  style={{ transform:"rotate(-90deg)", transformOrigin:"50% 50%", transition:"stroke-dasharray .8s ease" }}/>
-                <text x={50} y={46} textAnchor="middle" fontSize={18} fontWeight={900} fill={C.coral} fontFamily="Sora,sans-serif">{presentPct}%</text>
-                <text x={50} y={60} textAnchor="middle" fontSize={7} fill={C.muted} fontFamily="DM Sans,sans-serif">Present</text>
-              </svg>
-            </div>
-            {[
-              { label:"Present",  pct:presentPct, color:C.teal,  val:liveStats.present  },
-              { label:"Absent",   pct:liveStats.total?Math.round(liveStats.absent/liveStats.total*100):0,   color:C.red,   val:liveStats.absent  },
-              { label:"On Leave", pct:liveStats.total?Math.round(liveStats.onLeave/liveStats.total*100):0,  color:C.amber, val:liveStats.onLeave },
-            ].map((r,i) => (
-              <div key={i} style={{ marginBottom:10 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, color:C.muted, fontWeight:600, marginBottom:4 }}>
-                  <span>{r.label}</span>
-                  <span style={{ color:C.navy, fontWeight:800 }}>{r.val} <span style={{ color:C.muted, fontWeight:400 }}>({r.pct}%)</span></span>
-                </div>
-                <ProgressBar pct={r.pct} color={r.color}/>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Row 3: Top performers + quick activity */}
-        <div style={{ display:"grid", gridTemplateColumns:"340px 1fr", gap:16 }}>
-          <div className="main-card fade-up3" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Top Workers Today</div>
-            {topPerformers.length === 0 ? (
-              <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No Work Hour Data Yet</div>
-            ) : topPerformers.map((emp,i) => {
-              const hrs = parseFloat(String(emp.hours))||0;
-              const maxHrs = parseFloat(String(topPerformers[0]?.hours))||1;
-              return (
-                <div key={emp.id} style={{ display:"flex", alignItems:"center", gap:12, marginBottom:13 }}>
-                  <div style={{ width:24, height:24, borderRadius:6,
-                    background: i===0 ? `linear-gradient(135deg,${C.amber},#fbbf24)` : C.bg,
-                    display:"flex", alignItems:"center", justifyContent:"center",
-                    fontSize:11, fontWeight:900, color: i===0 ? "#fff" : C.muted, flexShrink:0 }}>
-                    {i+1}
-                  </div>
-                  <div style={{ width:32, height:32, borderRadius:10,
-                    background:`linear-gradient(135deg,${C.coral},#FF5722)`,
-                    display:"flex", alignItems:"center", justifyContent:"center",
-                    color:"#fff", fontSize:13, fontWeight:900, flexShrink:0 }}>
-                    {String(emp.name||"?")[0].toUpperCase()}
-                  </div>
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:12, fontWeight:700, color:C.navy, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{emp.name}</div>
-                    <div style={{ height:5, background:C.border, borderRadius:999, marginTop:4, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:`${(hrs/maxHrs)*100}%`, background: i===0?C.amber:C.teal, borderRadius:999, transition:"Width .8S Ease" }}/>
-                    </div>
-                  </div>
-                  <span style={{ fontFamily:"Sora,Sans-Serif", fontSize:12, fontWeight:900, color: i===0?C.amber:C.teal, flexShrink:0 }}>
-                    {fmtDuration(emp.hours)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Quick live activity strip */}
-          <div className="main-card fade-up3">
-            <div style={{ padding:"14px 22px", borderBottom:`1.5px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-              <span style={{ fontSize:13, fontWeight:800, color:C.navy }}>Live Employee Activity</span>
-              <button className="btn-coral" onClick={() => { fetchStats(); fetchEmployees(); }}>↻ Refresh</button>
-            </div>
-            <div style={{ overflowX:"auto" }}>
-              <table className="adm-table">
-                <thead><tr>
-                  <th>Employee</th><th>Department</th><th>Status</th>
-                  <th>Clock In</th><th>Clock Out</th><th>Duration</th><th>Actions</th>
-                </tr></thead>
-                <tbody>
-                  {loading.emp ? (
-                    <tr><td colSpan={7} style={{ padding:40, textAlign:"center", color:C.muted }}>Loading…</td></tr>
-                  ) : employees.slice(0,8).map(e => (
-                    <tr key={e.id}>
-                      <td>
-                        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                          <div style={{ width:32, height:32, borderRadius:9,
-                            background:`linear-gradient(135deg,${C.coral},#FF5722)`,
-                            display:"flex", alignItems:"center", justifyContent:"center",
-                            color:"#fff", fontSize:12, fontWeight:900, flexShrink:0 }}>
-                            {String(e.name||"?")[0].toUpperCase()}
-                          </div>
-                          <div>
-                            <div style={{ fontWeight:700, color:C.navy, fontSize:13 }}>{e.name}</div>
-                            <div style={{ fontSize:10, color:C.muted }}>{e.email}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td><span className="dept-chip">{e.department}</span></td>
-                      <td>{statusBadge(e.status)}</td>
-                      <td style={{ fontSize:12, color:C.muted, fontWeight:600 }}>{fmtTime(e.punchIn)}</td>
-                      <td style={{ fontSize:12, color: e.punchOut ? C.teal : C.muted, fontWeight: e.punchOut ? 700 : 400 }}>
-                        {fmtTime(e.punchOut)}
-                      </td>
-                      <td style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800, color:C.navy, fontSize:13 }}>
-                        {fmtDuration(e.hours)}
-                      </td>
-                      <td>
-                        <div style={{ display:"flex", gap:6 }}>
-                          <button className="btn-coral" style={{ padding:"5px 11px", fontSize:11 }}
-                            onClick={() => { setAssignModal(e); setAssignForm({ status:"Present", startDate:today(), endDate:today(), reason:"" }); }}>
-                            Assign
-                          </button>
-                          <button style={{ padding:"5px 11px", fontSize:11,
-                            background:`linear-gradient(135deg,${C.amber},#fbbf24)`, color:"#fff",
-                            border:"none", borderRadius:8, cursor:"pointer", fontWeight:800 }}
-                            onClick={() => { setLeaveModal(e); setLeaveForm({ startDate:today(), endDate:today() }); }}>
-                            Leave
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  TAB: LIVE VIEW
-  //  ✅ Clock Out column added in table + both CSV and PDF exports
-  // ═══════════════════════════════════════════════════════════════════════════
   const renderLive = () => (
     <div className="main-card fade-up">
       <div style={{ padding:"16px 22px", borderBottom:`1.5px solid ${C.border}` }}>
@@ -892,6 +672,34 @@ export default function AdminAttendance() {
         </div>
       </div>
 
+      <div style={{ display:"grid", gridTemplateColumns:"minmax(240px,1.1fr) repeat(3,minmax(120px,1fr))", gap:10, padding:"14px 18px", borderBottom:`1px solid ${C.border}`, background:"linear-gradient(120deg,#fbfdff,#f7fafc)" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:14, minWidth:0 }}>
+          <Donut segments={[
+            { label:"Present", value:liveStats.present, color:C.teal },
+            { label:"Absent", value:liveStats.absent, color:C.red },
+            { label:"On Leave", value:liveStats.onLeave, color:C.amber },
+            { label:"On Break", value:liveStats.onBreak, color:C.indigo },
+          ]} size={76} stroke={11} label={presentPct} sublabel="present %" />
+          <div style={{ minWidth:0 }}>
+            <div style={{ fontSize:12, fontWeight:800, color:C.navy, marginBottom:4 }}>Live workforce pulse</div>
+            <div style={{ fontSize:11, color:C.muted }}>Attendance status across {liveStats.total} employees</div>
+          </div>
+        </div>
+        {[
+          { label:"Working", value:liveStats.working, color:C.teal },
+          { label:"On Break", value:liveStats.onBreak, color:C.indigo },
+          { label:"Late", value:liveStats.late, color:C.coral },
+        ].map(item => <div key={item.label} style={{ padding:"12px 14px", border:`1px solid ${C.border}`, borderRadius:12, background:"#fff" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, marginBottom:9 }}>
+            <span style={{ fontSize:11, fontWeight:700, color:C.muted }}>{item.label}</span>
+            <strong style={{ fontSize:16, color:item.color }}>{item.value}</strong>
+          </div>
+          <div style={{ height:6, borderRadius:999, background:C.border, overflow:"hidden" }}>
+            <div style={{ width:`${liveStats.total ? Math.min(100, item.value / liveStats.total * 100) : 0}%`, height:"100%", borderRadius:999, background:item.color, transition:"width .35s ease" }} />
+          </div>
+        </div>)}
+      </div>
+
       <div style={{ overflowX:"auto" }}>
         <table className="adm-table">
           <thead><tr>
@@ -915,7 +723,7 @@ export default function AdminAttendance() {
               <tr><td colSpan={8} style={{ padding:40, textAlign:"center", color:C.muted, fontSize:13 }}>
                 No employees found.
               </td></tr>
-            ) : filteredEmps.map(emp => (
+            ) : liveEmployeesPage.map(emp => (
               <tr key={emp.id}>
                 <td>
                   <div style={{ display:"flex", alignItems:"center", gap:10 }}>
@@ -970,12 +778,6 @@ export default function AdminAttendance() {
                       onClick={() => { setAssignModal(emp); setAssignForm({ status:"Present", startDate:today(), endDate:today(), reason:"" }); }}>
                       Assign
                     </button>
-                    <button style={{ padding:"5px 11px", fontSize:11,
-                      background:`linear-gradient(135deg,${C.amber},#fbbf24)`, color:"#fff",
-                      border:"none", borderRadius:8, cursor:"pointer", fontWeight:800 }}
-                      onClick={() => { setLeaveModal(emp); setLeaveForm({ startDate:today(), endDate:today() }); }}>
-                      Leave
-                    </button>
                   </div>
                 </td>
               </tr>
@@ -994,6 +796,7 @@ export default function AdminAttendance() {
           ))}
           <span>Clocked Out: <b style={{ color:C.teal }}>{filteredEmps.filter(e => !!e.punchOut).length}</b></span>
         </div>
+        <Pagination page={livePage} total={filteredEmps.length} onPageChange={setLivePage} />
       </div>
     </div>
   );
@@ -1009,12 +812,14 @@ export default function AdminAttendance() {
     const calendarDates = calendarMode === "day" ? [selectedCalendarDate] : calendarMode === "week"
       ? (() => { const selected = new Date(`${selectedCalendarDate}T12:00:00`); const monday = new Date(selected); monday.setDate(selected.getDate() - ((selected.getDay()+6)%7)); return Array.from({length:7}, (_,i) => { const d = new Date(monday); d.setDate(monday.getDate()+i); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }); })()
       : Array.from({ length:Math.ceil((mondayOffset + monthLength) / 7) * 7 }, (_, i) => { const day = i - mondayOffset + 1; return day < 1 || day > monthLength ? null : `${monthYear.year}-${pad(monthYear.month)}-${pad(day)}`; });
-    const calendarDepartments = ["All", ...new Set(monthlyAll.map(e => e.department).filter(Boolean))];
-    const dateRows = monthlyAll.flatMap(employee => (employee.dailyRecords || []).filter(record => record.date === selectedCalendarDate).map(record => ({ ...record, employee })));
-    const visibleDateRows = dateRows.filter(row => { const e=row.employee, q=calendarSearch.trim().toLowerCase(), status=String(row.type||"").toUpperCase(); return (!q || `${e.employeeName||""} ${e.employeeCode||""} ${e.employeeId||""}`.toLowerCase().includes(q)) && (calendarDepartment==="All" || e.department===calendarDepartment) && (calendarStatus==="All" || (calendarStatus==="Present" ? ["FULL_DAY","HALF_DAY","PARTIAL","WORKING","ON_BREAK"].includes(status) : status===calendarStatus.toUpperCase())); });
-    const countFor = statuses => visibleDateRows.filter(row => statuses.includes(String(row.type||"").toUpperCase())).length;
-    const summaryCards = [["Total Employees",visibleDateRows.length,C.navy],["Present Today",countFor(["FULL_DAY","HALF_DAY","PARTIAL","WORKING","ON_BREAK"]),C.teal],["Absent Today",countFor(["ABSENT"]),C.red],["Late Arrivals",countFor(["LATE"]),C.coral],["Employees on Leave",countFor(["LEAVE"]),C.purple]];
-    const toneFor = type => ({ FULL_DAY:["Present","#16a34a"],HALF_DAY:["Half Day","#eab308"],PARTIAL:["Partial","#f59e0b"],WORKING:["Present","#16a34a"],ON_BREAK:["On Break","#0ea5e9"],LATE:["Late","#f97316"],ABSENT:["Absent","#dc2626"],LEAVE:["On Leave","#8b5cf6"],HOLIDAY:["Holiday","#94a3b8"],WEEKEND:["Weekly Off","#cbd5e1"],WEEKLY_OFF:["Weekly Off","#cbd5e1"],UPCOMING:["Upcoming","#e5e7eb"] }[String(type||"").toUpperCase()] || [String(type||"Unknown"),C.muted]);
+    const holidaysForDate = date => {
+      if (!date) return [];
+      const [, month, day] = date.split("-").map(Number);
+      return companyHolidays.filter(holiday => {
+        const holidayDate = String(holiday.holidayDate || "").slice(0, 10);
+        return holidayDate === date || (holiday.repeatsAnnually && holidayDate.endsWith(`-${pad(month)}-${pad(day)}`));
+      });
+    };
     return (
       <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
         {/* Controls */}
@@ -1038,17 +843,16 @@ export default function AdminAttendance() {
                 })}>›</button>
             </div>
 
-            <button className="btn-ghost" onClick={() => { const d=new Date(), date=localDateToday(); setMonthYear({year:d.getFullYear(),month:d.getMonth()+1}); setSelectedCalendarDate(date); }}>Today</button>
-            <div style={{ display:"flex", gap:6 }}>
-              {[["all","All Employees"],["dept","By Department"],["employee","Single Employee"]].map(([id,label]) => (
-                <button key={id} className={`tab-pill ${monthlyView===id?"active":""}`}
-                  onClick={() => setMonthlyView(id)}>{label}</button>
-              ))}
-            </div>
-
-            {monthlyView === "all" && <div style={{ display:"flex", gap:5 }}>
-              {["calendar","table"].map(view => <button key={view} className={`tab-pill ${monthlyPresentation===view?"active":""}`} onClick={() => setMonthlyPresentation(view)}>{view === "calendar" ? "Calendar" : "Summary Table"}</button>)}
-            </div>}
+            <select className="adm-select" aria-label="Choose monthly attendance view" value={monthlyView} onChange={event => setMonthlyView(event.target.value)} style={{ minWidth:145 }}>
+              <option value="all">All Employees</option>
+              <option value="dept">By Department</option>
+              <option value="employee">Single Employee</option>
+            </select>
+            {monthlyView === "all" && <select className="adm-select" aria-label="Choose calendar period" value={calendarMode} onChange={event => setCalendarMode(event.target.value)} style={{ minWidth:105 }}>
+              <option value="month">Month</option>
+              <option value="week">Week</option>
+              <option value="day">Day</option>
+            </select>}
             <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
               <button className="btn-ghost" onClick={exportMonthlyCSV}>
                 <Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={13}/> CSV
@@ -1181,104 +985,27 @@ export default function AdminAttendance() {
         </div>
 
         {/* All employees monthly table */}
-        {monthlyView === "all" && monthlyPresentation === "calendar" && (
+        {monthlyView === "all" && (
           <div className="main-card fade-up2" style={{ overflow:"hidden" }}>
-            <div style={{ padding:"16px 20px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
-              <div><div style={{ color:C.navy, fontFamily:"Sora,Sans-Serif", fontWeight:900, fontSize:17 }}>Attendance Calendar</div><div style={{ color:C.muted, fontSize:12, marginTop:3 }}>Attendance From The Selected Month</div></div>
-              <div style={{ display:"flex", gap:5 }}>{["month","week","day"].map(mode => <button key={mode} className={`tab-pill ${calendarMode===mode?"active":""}`} onClick={() => setCalendarMode(mode)}>{mode[0].toUpperCase()+mode.slice(1)}</button>)}</div>
-            </div>
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))", gap:10, padding:"14px 20px", background:"#f8fafc" }}>
-              {summaryCards.map(([label,value,color]) => <div key={label} style={{ padding:"11px 13px", border:`1px solid ${C.border}`, borderRadius:11, background:"#fff" }}><div style={{ fontSize:10, color:C.muted, fontWeight:700 }}>{label}</div><div style={{ marginTop:5, fontFamily:"Sora,Sans-Serif", fontSize:19, fontWeight:900, color }}>{value}</div></div>)}
-            </div>
-            <div style={{ padding:"12px 20px", display:"flex", gap:8, flexWrap:"wrap", borderBottom:`1px solid ${C.border}` }}>
-              <input className="adm-input" value={calendarSearch} onChange={e=>setCalendarSearch(e.target.value)} placeholder="Search Employee Or ID" style={{ minWidth:190, flex:1 }}/>
-              <select className="adm-select" value={calendarDepartment} onChange={e=>setCalendarDepartment(e.target.value)}>{calendarDepartments.map(d=><option key={d}>{d}</option>)}</select>
-              <select className="adm-select" value={calendarStatus} onChange={e=>setCalendarStatus(e.target.value)}>{["All","Present","Absent","Late","Leave","Holiday","Weekend","Upcoming"].map(s=><option key={s}>{s}</option>)}</select>
-            </div>
-            {loading.monthly ? <div style={{ padding:50, textAlign:"center", color:C.muted }}>Loading Attendance Calendar…</div> : monthlyAll.length === 0 ? <div style={{ padding:50, textAlign:"center", color:C.muted }}>No Attendance Records Were Returned For This Month.</div> : <>
               <div style={{ padding:"16px 20px 20px", overflowX:"auto" }}>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(7,minmax(110px,1fr))", minWidth:770, gap:1, background:C.border, border:`1px solid ${C.border}`, borderRadius:12, overflow:"hidden" }}>
                   {["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(day=><div key={day} style={{ padding:"10px 9px", background:"#f1f5f9", color:C.muted, fontSize:10, fontWeight:800, textTransform:"uppercase" }}>{day}</div>)}
                   {calendarDates.map((date,index) => {
                     if (!date) return <div key={`blank-${index}`} style={{ minHeight:105, background:"#fafbfd" }}/>;
-                    const dayRecords = monthlyAll.flatMap(employee => (employee.dailyRecords||[]).filter(r=>r.date===date).map(record=>({ ...record, employee }))).filter(row => {
-                      const q=calendarSearch.trim().toLowerCase(), e=row.employee, type=String(row.type||"").toUpperCase();
-                      return (!q || `${e.employeeName||""} ${e.employeeCode||""} ${e.employeeId||""}`.toLowerCase().includes(q)) && (calendarDepartment==="All" || e.department===calendarDepartment) && (calendarStatus==="All" || (calendarStatus==="Present" ? ["FULL_DAY","HALF_DAY","PARTIAL","WORKING","ON_BREAK"].includes(type) : type===calendarStatus.toUpperCase()));
-                    });
+                    const dayHolidays = holidaysForDate(date);
                     const dayNum=Number(date.slice(-2)), isToday=date===today(), isSelected=date===selectedCalendarDate;
                     return <button type="button" key={date} onClick={()=>{setSelectedCalendarDate(date); const d=new Date(`${date}T12:00:00`); if(d.getMonth()+1!==monthYear.month||d.getFullYear()!==monthYear.year) setMonthYear({year:d.getFullYear(),month:d.getMonth()+1});}} style={{ textAlign:"left", border:0, padding:8, minHeight:112, background:"#fff", outline:isSelected?`2px solid ${C.coral}`:"none", outlineOffset:"-2px", cursor:"pointer" }}>
-                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}><span style={{ fontWeight:900, fontSize:12, color:isToday?C.coral:C.navy }}>{dayNum}</span><span style={{ fontSize:9, color:C.muted }}>{dayRecords.length || ""}</span></div>
-                      {dayRecords.slice(0,3).map((row,i)=>{const [label,color]=toneFor(row.type); const mode=row.workMode&&String(row.workMode).toUpperCase()!=="OFF"?` · ${row.workMode}`:""; return <div key={`${row.employee.employeeId||row.employee.employeeName}-${i}`} title={`${row.employee.employeeName}: ${label}${mode}${row.holidayName?` · ${row.holidayName}`:""}`} style={{ whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", background:"#fff", color:C.navy, borderLeft:`3px solid ${color}`, borderRadius:4, padding:"3px 5px", marginTop:3, fontSize:9, fontWeight:700 }}>{row.employee.employeeName||"Employee"}{mode}{row.holidayName?` · ${row.holidayName}`:""}</div>;})}
-                      {dayRecords.length>3&&<div style={{ fontSize:9, color:C.muted, marginTop:3 }}>+{dayRecords.length-3} more</div>}
+                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}><span style={{ fontWeight:900, fontSize:12, color:isToday?C.coral:C.navy }}>{dayNum}</span></div>
+                      {dayHolidays.map((holiday,i)=><div key={`${holiday.id||holiday.holidayName}-${i}`} title={holiday.holidayName} style={{ whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", background:"#f1f5f9", color:C.navy, borderLeft:`3px solid ${C.teal}`, borderRadius:4, padding:"4px 6px", marginTop:5, fontSize:10, fontWeight:700 }}>{holiday.holidayName}</div>)}
                     </button>;
                   })}
                 </div>
-                <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginTop:12, fontSize:10, color:C.muted }}>{[["Present","#16A34A"],["Absent","#Dc2626"],["Late","#F97316"],["On Leave","#8B5Cf6"],["Holiday","#94A3B8"],["Weekly Off","#Cbd5E1"],["Half Day","#Eab308"]].map(([label,color])=><span key={label} style={{ display:"inline-flex", alignItems:"center", gap:5 }}><i style={{ width:8,height:8,borderRadius:3,background:color }}/>{label}</span>)}</div>
+                {companyHolidays.length > 0 && <div style={{ display:"flex", alignItems:"center", gap:7, marginTop:12, fontSize:10, color:C.muted }}><i style={{ width:8,height:8,borderRadius:3,background:C.teal }}/>Company holidays</div>}
               </div>
-              <div style={{ borderTop:`1px solid ${C.border}`, padding:"15px 20px" }}>
-                <div style={{ fontFamily:"Sora,Sans-Serif", fontWeight:900, color:C.navy, marginBottom:12 }}>Attendance details · {selectedCalendarDate}</div>
-                {visibleDateRows.length===0 ? <div style={{ color:C.muted, padding:"16px 0", fontSize:12 }}>No Matching Attendance Records For This Date.</div> : <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))", gap:9 }}>
-                  {visibleDateRows.map((row,i)=>{const e=row.employee,[label,color]=toneFor(row.type); return <div key={`${e.employeeId||e.employeeName}-${i}`} style={{ border:`1px solid ${C.border}`, borderRadius:10, padding:12, display:"flex", gap:10, alignItems:"flex-start" }}>
-                    {e.profilePhotoUrl?<img src={e.profilePhotoUrl} alt="" style={{ width:36,height:36,borderRadius:10,objectFit:"cover" }}/>:<div style={{ width:36,height:36,borderRadius:10,background:C.navy,color:"white",display:"grid",placeItems:"center",fontWeight:900 }}>{String(e.employeeName||"?")[0].toUpperCase()}</div>}
-                    <div style={{ minWidth:0, flex:1 }}><div style={{ display:"flex", justifyContent:"space-between", gap:6 }}><strong style={{ color:C.navy,fontSize:12 }}>{e.employeeName||"Employee"}</strong><span style={{ color, fontSize:10,fontWeight:900 }}>{label}</span></div><div style={{ color:C.muted,fontSize:10,marginTop:2 }}>{e.employeeCode||e.employeeId||""} · {e.department||"Department Not Assigned"}</div><div style={{ color:C.muted,fontSize:10,marginTop:7 }}>In {row.startTime?fmtTime(row.startTime):"—"} · Out {row.endTime?fmtTime(row.endTime):"—"}</div><div style={{ color:C.muted,fontSize:10,marginTop:3 }}>Work {row.workHours!=null?`${Number(row.workHours).toFixed(2)}h`:"—"} · Break {row.breakSeconds!=null?fmtDuration(row.breakSeconds):"—"}{row.startTime&&!row.endTime?" · Missing Punch-Out":""}</div></div>
-                  </div>;})}
-                </div>}
-              </div>
-            </>}
+
           </div>
         )}
 
-        {monthlyView === "all" && monthlyPresentation === "table" && (
-          <div className="main-card fade-up2">
-            <div style={{ padding:"14px 22px", borderBottom:`1.5px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-              <span style={{ fontSize:13, fontWeight:800, color:C.navy }}>Monthly Attendance — All Employees</span>
-              <span style={{ fontSize:11, color:C.muted }}>{monthlyAll.length} employees</span>
-            </div>
-            {loading.monthly ? (
-              <div style={{ padding:56, textAlign:"center", color:C.muted }}>Loading…</div>
-            ) : (
-              <div style={{ overflowX:"auto" }}>
-                <table className="adm-table">
-                  <thead><tr>
-                    <th>Employee</th><th>Dept</th>
-                    <th>Full Days</th><th>Half Days</th><th>Partial</th>
-                    <th>Absent</th><th>Leave</th><th>Work Hours</th><th>Eff. Days</th>
-                  </tr></thead>
-                  <tbody>
-                    {monthlyAll.length === 0 ? (
-                      <tr><td colSpan={9} style={{ padding:40, textAlign:"center", color:C.muted }}>
-                        No data. Select month and click fetch.
-                      </td></tr>
-                    ) : monthlyAll.map((e,i) => (
-                      <tr key={i}>
-                        <td>
-                          <div style={{ fontWeight:700, color:C.navy }}>{e.employeeName || "—"}</div>
-                          <div style={{ fontSize:10, color:C.muted }}>{e.employeeCode ? `ID: ${e.employeeCode}` : ""}</div>
-                        </td>
-                        <td><span className="dept-chip">{e.department||"—"}</span></td>
-                        <td><b style={{ color:C.teal  }}>{e.fullDays    ?? 0}</b></td>
-                        <td><b style={{ color:C.amber }}>{e.halfDays    ?? 0}</b></td>
-                        <td><b style={{ color:C.purple}}>{e.partialDays ?? 0}</b></td>
-                        <td><b style={{ color:C.red   }}>{e.absentDays  ?? 0}</b></td>
-                        <td><b style={{ color:C.indigo}}>{e.leaveDays   ?? 0}</b></td>
-                        <td style={{ fontFamily:"Sora,Sans-Serif", fontWeight:800 }}>
-                          {typeof e.totalWorkHours === "number" ? e.totalWorkHours.toFixed(1) : (e.totalWorkHours ?? 0)}h
-                        </td>
-                        <td>
-                          <span style={{ background:"Rgba(0,194,168,.1)", color:C.teal, fontWeight:900, fontSize:12, padding:"3px 10px", borderRadius:8 }}>
-                            {typeof e.effectiveDays === "number" ? e.effectiveDays.toFixed(2) : (e.effectiveDays ?? 0)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Department view */}
         {monthlyView === "dept" && (
           <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
             {loading.monthly ? (
@@ -1474,199 +1201,121 @@ export default function AdminAttendance() {
   // ═══════════════════════════════════════════════════════════════════════════
   //  TAB: TRENDS
   // ═══════════════════════════════════════════════════════════════════════════
-  const renderTrends = () => {
-    const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-    const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
-    const weekData = days.map((d,i) => ({
-      day: d,
-      present: i <= todayIdx ? Math.max(0, liveStats.total - Math.floor(Math.random() * Math.max(1, Math.ceil(liveStats.total * .3)))) : null,
-      absent:  i <= todayIdx ? Math.floor(Math.random() * Math.max(1, Math.ceil(liveStats.total * .2))) : null,
-      isToday: i === todayIdx,
-    }));
-    const maxW = Math.max(...weekData.filter(d => d.present !== null).map(d => d.present + d.absent), 1);
-
-    const deptEff = (() => {
-      const map = {};
-      employees.forEach(e => {
-        const hrs = parseFloat(String(e.hours)) || 0;
-        if (!map[e.department]) map[e.department] = { count:0, totalHrs:0 };
-        map[e.department].count++;
-        map[e.department].totalHrs += hrs;
-      });
-      return Object.entries(map).slice(0,6).map(([dept,v],i) => ({
-        dept: dept.length > 12 ? dept.slice(0,10)+"…" : dept,
-        avgHrs: v.count ? Math.round((v.totalHrs/v.count)*10)/10 : 0,
-        headcount: v.count,
-        color: [C.teal,C.coral,C.amber,C.indigo,C.purple,C.green][i%6],
-      }));
-    })();
-    const maxHrs = Math.max(...deptEff.map(d => d.avgHrs), 1);
+  const renderTimesheets = () => {
+    const employeeById = new Map();
+    allEmployees.forEach(employee => {
+      if (employee.id) employeeById.set(String(employee.id), employee);
+      if (employee.employeeId) employeeById.set(String(employee.employeeId), employee);
+    });
+    const timesheetDepartments = ["All", ...new Set([
+      ...allEmployees.map(employee => employee.department),
+      ...timesheets.map(timesheet => timesheet.department),
+    ].filter(Boolean))];
+    const filteredTimesheets = timesheets.filter(timesheet => {
+      const employee = employeeById.get(String(timesheet.employeeId)) || {};
+      const name = timesheet.employeeName || employee.name || "";
+      const department = timesheet.department || employee.department || "Not Assigned";
+      const query = timesheetSearch.trim().toLowerCase();
+      const matchesSearch = !query || `${name} ${timesheet.employeeId || ""} ${timesheet.tasks || ""} ${timesheet.remarks || ""}`.toLowerCase().includes(query);
+      const matchesDepartment = timesheetDepartment === "All" || department === timesheetDepartment;
+      const matchesDate = !timesheetDate || String(timesheet.submittedAt || "").slice(0, 10) === timesheetDate;
+      return matchesSearch && matchesDepartment && matchesDate;
+    });
+    const timesheetPageRows = filteredTimesheets.slice((timesheetPage - 1) * PAGE_SIZE, timesheetPage * PAGE_SIZE);
+    const selectedDateLabel = timesheetDate
+      ? new Date(`${timesheetDate}T00:00:00`).toLocaleDateString("en-GB")
+      : "Any day";
 
     return (
-      <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
-        {/* Weekly bar chart */}
-        <div className="main-card fade-up" style={{ padding:24 }}>
-          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
-            <div>
-              <div style={{ fontSize:14, fontWeight:800, color:C.navy }}>Weekly Attendance Overview</div>
-              <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>Present Vs Absent — This Week</div>
-            </div>
-            <div style={{ display:"flex", gap:14 }}>
-              {[["Present",C.teal],["Absent",C.red]].map(([l,c]) => (
-                <div key={l} style={{ display:"flex", alignItems:"center", gap:6, fontSize:11, fontWeight:600, color:C.muted }}>
-                  <div style={{ width:12, height:12, borderRadius:3, background:c }}/>{l}
-                </div>
-              ))}
-            </div>
+      <div className="main-card fade-up">
+        <div style={{ padding:"16px 22px", borderBottom:`1.5px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:12 }}>
+          <div>
+            <h2 style={{ fontSize:15, fontWeight:800, color:C.navy, fontFamily:"Sora,sans-serif", margin:"0 0 2px" }}>Timesheets</h2>
+            <span style={{ fontSize:11, color:C.muted }}>{filteredTimesheets.length} of {timesheets.length} records · {selectedDateLabel}</span>
           </div>
-          <svg viewBox="0 0 490 120" style={{ width:"100%", height:120, display:"block" }}>
-            {[0,40,80,120].map(y => (
-              <line key={y} x1={0} y1={y} x2={490} y2={y} stroke={C.border} strokeWidth={0.5}/>
-            ))}
-            {weekData.map((d,i) => {
-              const x = i * 70;
-              const ph = d.present !== null ? (d.present/maxW)*90 : 0;
-              const ah = d.present !== null ? (d.absent/maxW)*90 : 0;
-              return (
-                <g key={i}>
-                  {d.present !== null && <>
-                    <rect x={x+10} y={100-ph} width={22} height={ph} rx={4} fill={C.teal} opacity={d.isToday?1:.7}/>
-                    <rect x={x+34} y={100-ah} width={22} height={ah} rx={4} fill={C.red} opacity={d.isToday?1:.7}/>
-                    {d.present > 0 && <text x={x+21} y={98-ph} textAnchor="middle" fontSize={7} fill={C.teal} fontWeight={700}>{d.present}</text>}
-                    {d.absent  > 0 && <text x={x+45} y={98-ah} textAnchor="middle" fontSize={7} fill={C.red}  fontWeight={700}>{d.absent}</text>}
-                  </>}
-                  {d.present === null && (
-                    <text x={x+33} y={70} textAnchor="middle" fontSize={8} fill={C.border} fontWeight={600}>—</text>
-                  )}
-                  <text x={x+33} y={115} textAnchor="middle" fontSize={9}
-                    fill={d.isToday?C.coral:C.muted} fontWeight={d.isToday?800:600} fontFamily="Dm Sans,Sans-Serif">{d.day}</text>
-                  {d.isToday && <rect x={x+10} y={108} width={46} height={3} rx={2} fill={C.coral}/>}
-                </g>
-              );
-            })}
-          </svg>
+          <div className="dl-strip">
+            <button className="btn-ghost" onClick={() => {
+              const rows = filteredTimesheets.map(t => ({ ID:t.id, "Emp ID":t.employeeId, Name:t.employeeName||"", Task:t.tasks||"", Date:fmtDate(t.submittedAt) }));
+              downloadCSV(rows, `timesheets-${today()}.csv`);
+            }}><Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={13}/> CSV</button>
+            <button className="btn-ghost" onClick={() => {
+              const rows = filteredTimesheets.map(t => ({ ID:t.id, "Emp ID":t.employeeId, Name:t.employeeName||"", Task:t.tasks||"", Date:fmtDate(t.submittedAt) }));
+              downloadPDF("Timesheets Report", rows, `timesheets-${today()}.html`);
+            }}><Ic d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" size={13}/> PDF</button>
+            <button className="btn-coral" onClick={fetchTimesheets} disabled={loading.ts}>
+              {loading.ts ? "Loading..." : "Refresh"}
+            </button>
+          </div>
         </div>
-
-        {/* Dept avg hours + status breakdown */}
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
-          <div className="main-card fade-up2" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Avg Work Hours By Department</div>
-            {deptEff.length === 0 ? (
-              <div style={{ padding:20, textAlign:"center", color:C.muted, fontSize:12 }}>No Data</div>
-            ) : deptEff.map((d,i) => (
-              <div key={i} style={{ marginBottom:14 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:5 }}>
-                  <span style={{ fontSize:12, fontWeight:700, color:C.navy }}>{d.dept}</span>
-                  <span style={{ fontSize:12, fontWeight:900, color:d.color, fontFamily:"Sora,Sans-Serif" }}>{d.avgHrs}h</span>
-                </div>
-                <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                  <div style={{ flex:1, height:8, background:C.border, borderRadius:999, overflow:"hidden" }}>
-                    <div style={{ height:"100%", width:`${(d.avgHrs/maxHrs)*100}%`, background:d.color, borderRadius:999, transition:"Width .8S Ease" }}/>
-                  </div>
-                  <span style={{ fontSize:10, color:C.muted, fontWeight:600, minWidth:50, textAlign:"right" }}>{d.headcount} emp</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="main-card fade-up2" style={{ padding:22 }}>
-            <div style={{ fontSize:13, fontWeight:800, color:C.navy, marginBottom:16 }}>Today's Attendance Breakdown</div>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:16 }}>
-              <Donut segments={[
-                { label:"Present", value:liveStats.present, color:C.teal   },
-                { label:"Absent",  value:liveStats.absent,  color:C.red    },
-                { label:"Leave",   value:liveStats.onLeave, color:C.amber  },
-                { label:"Break",   value:liveStats.onBreak, color:C.indigo },
-              ]} size={120} stroke={18} label={liveStats.total} sublabel="total"/>
-            </div>
-            {[
-              { label:"Present",  val:liveStats.present,  color:C.teal,   pct:presentPct },
-              { label:"Absent",   val:liveStats.absent,   color:C.red,    pct:liveStats.total?Math.round(liveStats.absent/liveStats.total*100):0 },
-              { label:"On Leave", val:liveStats.onLeave,  color:C.amber,  pct:liveStats.total?Math.round(liveStats.onLeave/liveStats.total*100):0 },
-              { label:"On Break", val:liveStats.onBreak,  color:C.indigo, pct:liveStats.total?Math.round(liveStats.onBreak/liveStats.total*100):0 },
-            ].map((r,i) => (
-              <div key={i} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
-                <div style={{ width:10, height:10, borderRadius:3, background:r.color, flexShrink:0 }}/>
-                <span style={{ fontSize:12, fontWeight:600, color:C.muted, flex:1 }}>{r.label}</span>
-                <div style={{ width:80, height:6, background:C.border, borderRadius:999, overflow:"hidden" }}>
-                  <div style={{ height:"100%", width:`${r.pct}%`, background:r.color, borderRadius:999, transition:"Width .8S Ease" }}/>
-                </div>
-                <span style={{ fontSize:12, fontWeight:900, color:r.color, fontFamily:"Sora,Sans-Serif", minWidth:24, textAlign:"right" }}>{r.val}</span>
-              </div>
-            ))}
-          </div>
+        <div style={{ display:"grid", gridTemplateColumns:"minmax(200px,1fr) minmax(150px,220px) minmax(170px,220px) auto", gap:10, padding:"14px 22px", borderBottom:`1px solid ${C.border}` }}>
+          <input className="adm-input" value={timesheetSearch} onChange={event => setTimesheetSearch(event.target.value)} placeholder="Search employee, ID, task..." aria-label="Search timesheets" />
+          <select className="adm-select" value={timesheetDepartment} onChange={event => setTimesheetDepartment(event.target.value)} aria-label="Filter timesheets by department">
+            {timesheetDepartments.map(department => <option key={department}>{department}</option>)}
+          </select>
+          <label style={{ display:"flex", alignItems:"center", gap:8, border:`1px solid ${C.border}`, borderRadius:10, background:"#fff", padding:"0 10px", color:C.muted, fontSize:11, fontWeight:700 }}>
+            <span>Date</span>
+            <input type="date" lang="en-GB" value={timesheetDate} onChange={event => setTimesheetDate(event.target.value)} aria-label="Filter timesheets by date" style={{ minWidth:125, border:0, outline:0, background:"transparent", color:C.navy, fontFamily:"inherit", fontSize:12 }} />
+          </label>
+          <button className="btn-ghost" onClick={() => { setTimesheetSearch(""); setTimesheetDepartment("All"); setTimesheetDate(""); }}>Clear</button>
+        </div>
+        <div style={{ overflowX:"auto" }}>
+          <table className="adm-table">
+            <thead><tr><th>#ID</th><th>Employee</th><th>Department</th><th>Tasks</th><th>Remarks</th><th>Submitted</th></tr></thead>
+            <tbody>
+              {loading.ts ? (
+                <tr><td colSpan={6} style={{ padding:56, textAlign:"center", color:C.muted }}>Loading timesheets...</td></tr>
+              ) : filteredTimesheets.length === 0 ? (
+                <tr><td colSpan={6} style={{ padding:40, textAlign:"center", color:C.muted }}>No timesheets match these filters.</td></tr>
+              ) : timesheetPageRows.map(timesheet => {
+                const employee = employeeById.get(String(timesheet.employeeId)) || {};
+                return <tr key={timesheet.id}>
+                  <td><span style={{ fontSize:12, fontWeight:800, color:C.coral, fontFamily:"Sora,Sans-Serif" }}>#{timesheet.id}</span></td>
+                  <td>
+                    <div style={{ fontWeight:700, color:C.navy }}>{timesheet.employeeName || employee.name || `Emp #${timesheet.employeeId}`}</div>
+                    <div style={{ fontSize:10, color:C.muted }}>Session #{timesheet.sessionId}</div>
+                  </td>
+                  <td><span className="dept-chip">{timesheet.department || employee.department || "Not Assigned"}</span></td>
+                  <td style={{ maxWidth:220, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontSize:12 }}>{timesheet.tasks || "—"}</td>
+                  <td style={{ maxWidth:180, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontSize:12, color:C.muted }}>{timesheet.remarks || "—"}</td>
+                  <td style={{ fontWeight:700, color:C.navy, fontFamily:"Sora,Sans-Serif", fontSize:12 }}>{timesheet.submittedAt ? new Date(timesheet.submittedAt).toLocaleDateString("en-GB") : "—"}</td>
+                </tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div style={{ padding:"12px 22px", borderTop:`1px solid ${C.border}` }}>
+          <Pagination page={timesheetPage} total={filteredTimesheets.length} onPageChange={setTimesheetPage} />
         </div>
       </div>
     );
   };
+  const renderAssign = () => {
+    const filteredAssignEmployees = employees.filter(employee => {
+      const query = assignSearch.trim().toLowerCase();
+      const matchesQuery = !query || `${employee.name} ${employee.email} ${employee.employeeId} ${employee.id}`.toLowerCase().includes(query);
+      return matchesQuery && (assignDepartment === "All" || employee.department === assignDepartment);
+    });
+    const assignEmployeesPage = filteredAssignEmployees.slice((assignPage - 1) * PAGE_SIZE, assignPage * PAGE_SIZE);
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  TAB: TIMESHEETS
-  // ═══════════════════════════════════════════════════════════════════════════
-  const renderTimesheets = () => (
-    <div className="main-card fade-up">
-      <div style={{ padding:"16px 22px", borderBottom:`1.5px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:12 }}>
-        <div>
-          <h2 style={{ fontSize:15, fontWeight:800, color:C.navy, fontFamily:"Sora,sans-serif", margin:"0 0 2px" }}>Timesheets</h2>
-          <span style={{ fontSize:11, color:C.muted }}>{timesheets.length} records</span>
-        </div>
-        <div className="dl-strip">
-          <button className="btn-ghost" onClick={() => {
-            const rows = (timesheets||[]).map(t => ({ ID:t.id, "Emp ID":t.employeeId, Name:t.employeeName||"", Task:t.tasks||"", Remarks:t.remarks||"", Date:fmtDate(t.submittedAt) }));
-            downloadCSV(rows, `timesheets-${today()}.csv`);
-          }}><Ic d="M12 10v6m0 0l-3-3m3 3l3-3" size={13}/> CSV</button>
-          <button className="btn-ghost" onClick={() => {
-            const rows = (timesheets||[]).map(t => ({ ID:t.id, "Emp ID":t.employeeId, Name:t.employeeName||"", Task:t.tasks||"", Date:fmtDate(t.submittedAt) }));
-            downloadPDF("Timesheets Report", rows, `timesheets-${today()}.html`);
-          }}><Ic d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" size={13}/> PDF</button>
-          <button className="btn-coral" onClick={fetchTimesheets} disabled={loading.ts}>
-            {loading.ts ? "Loading…" : "↻ Refresh"}
-          </button>
-        </div>
-      </div>
-      <div style={{ overflowX:"auto" }}>
-        <table className="adm-table">
-          <thead><tr><th>#ID</th><th>Employee</th><th>Tasks</th><th>Remarks</th><th>Submitted</th></tr></thead>
-          <tbody>
-            {loading.ts ? (
-              <tr><td colSpan={5} style={{ padding:56, textAlign:"center", color:C.muted }}>Loading…</td></tr>
-            ) : timesheets.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding:40, textAlign:"center", color:C.muted }}>No Timesheets Found.</td></tr>
-            ) : timesheets.map(t => (
-              <tr key={t.id}>
-                <td><span style={{ fontSize:12, fontWeight:800, color:C.coral, fontFamily:"Sora,Sans-Serif" }}>#{t.id}</span></td>
-                <td>
-                  <div style={{ fontWeight:700, color:C.navy }}>{t.employeeName || `Emp #${t.employeeId}`}</div>
-                  <div style={{ fontSize:10, color:C.muted }}>Session #{t.sessionId}</div>
-                </td>
-                <td style={{ maxWidth:220, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontSize:12 }}>{t.tasks||"—"}</td>
-                <td style={{ maxWidth:180, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontSize:12, color:C.muted }}>{t.remarks||"—"}</td>
-                <td style={{ fontWeight:700, color:C.navy, fontFamily:"Sora,Sans-Serif", fontSize:12 }}>{fmtDate(t.submittedAt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  TAB: ASSIGN
-  // ═══════════════════════════════════════════════════════════════════════════
-  const renderAssign = () => (
+    return (
     <div className="main-card fade-up" style={{ padding:22 }}>
       <div style={{ marginBottom:18 }}>
-        <h2 style={{ fontSize:15, fontWeight:800, color:C.navy, fontFamily:"Sora,sans-serif", margin:"0 0 4px" }}>Assign Attendance / Leave</h2>
-        <p style={{ fontSize:12, color:C.muted, margin:0 }}>Manually Assign Attendance Or Leave To Any Employee</p>
+        <h2 style={{ fontSize:15, fontWeight:800, color:C.navy, fontFamily:"Sora,sans-serif", margin:"0 0 4px" }}>Assign Attendance</h2>
+        <p style={{ fontSize:12, color:C.muted, margin:0 }}>Manually Assign Attendance To An Employee</p>
       </div>
-      <div style={{ marginBottom:12, display:"flex", alignItems:"center", gap:7,
-        background:C.bg, border:`1.5px solid ${C.border}`, borderRadius:10, padding:"8px 12px" }}>
-        <Ic d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" size={13}/>
-        <input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Filter Employees…"
-          style={{ border:"none", background:"transparent", outline:"none", fontSize:12, color:C.navy, width:"100%" }}/>
+      <div style={{ marginBottom:14, display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
+        <input className="adm-input" value={assignSearch} onChange={event => setAssignSearch(event.target.value)} placeholder="Search employee, ID, email..." aria-label="Search employees to assign attendance" style={{ flex:"1 1 230px", minWidth:190 }} />
+        <select className="adm-select" aria-label="Filter assignments by department" value={assignDepartment} onChange={event => setAssignDepartment(event.target.value)} style={{ minWidth:150 }}>
+          {departments.map(department => <option key={department}>{department}</option>)}
+        </select>
+        <label style={{ display:"flex", alignItems:"center", gap:7, border:`1px solid ${C.border}`, borderRadius:10, background:"#fff", padding:"0 10px", color:C.muted, fontSize:11, fontWeight:700 }}>
+          <span>Assignment date</span>
+          <input type="date" lang="en-GB" value={assignDate} onChange={event => setAssignDate(event.target.value)} aria-label="Choose assignment day, month, and year" style={{ minWidth:130, border:0, outline:0, background:"transparent", color:C.navy, fontFamily:"inherit", fontSize:12 }} />
+        </label>
+        <button className="btn-ghost" onClick={() => { setAssignSearch(""); setAssignDepartment("All"); }}>Clear</button>
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:10, maxHeight:460, overflowY:"auto" }}>
-        {employees.filter(e => !searchQ || e.name.toLowerCase().includes(searchQ.toLowerCase())).map(emp => (
+        {assignEmployeesPage.map(emp => (
           <div key={emp.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
             padding:"14px 18px", background:C.bg, borderRadius:12, border:`1px solid ${C.border}`, transition:"Background .15S" }}
             onMouseEnter={e => e.currentTarget.style.background = "#Eef2F8"}
@@ -1685,21 +1334,20 @@ export default function AdminAttendance() {
             </div>
             <div style={{ display:"flex", gap:8 }}>
               <button className="btn-coral" style={{ padding:"7px 14px", fontSize:11 }}
-                onClick={() => { setAssignModal(emp); setAssignForm({ status:"Present", startDate:today(), endDate:today(), reason:"" }); }}>
+                onClick={() => { setAssignModal(emp); setAssignForm({ status:"Present", startDate:assignDate, endDate:assignDate, reason:"" }); }}>
                 Attendance
-              </button>
-              <button style={{ padding:"7px 14px", fontSize:11,
-                background:`linear-gradient(135deg,${C.amber},#fbbf24)`, color:"#fff",
-                border:"none", borderRadius:10, cursor:"pointer", fontWeight:800 }}
-                onClick={() => { setLeaveModal(emp); setLeaveForm({ startDate:today(), endDate:today() }); }}>
-                Leave
               </button>
             </div>
           </div>
         ))}
+        {filteredAssignEmployees.length === 0 && <div style={{ padding:24, textAlign:"center", color:C.muted, fontSize:12 }}>No employees match these filters.</div>}
+      </div>
+      <div style={{ marginTop:14, paddingTop:12, borderTop:`1px solid ${C.border}` }}>
+        <Pagination page={assignPage} total={filteredAssignEmployees.length} onPageChange={setAssignPage} />
       </div>
     </div>
-  );
+    );
+  };
 
   // ═══════════════════════════════════════════════════════════════════════════
   //  TAB: REPORTS
@@ -1783,11 +1431,8 @@ export default function AdminAttendance() {
   // ── Tab router ─────────────────────────────────────────────────────────────
   const renderContent = () => {
     switch (activeTab) {
-      case "dashboard": return renderDashboard();
       case "live":      return renderLive();
       case "monthly":   return renderMonthly();
-      case "trends":    return renderTrends();
-      case "leave":     return <LeaveManagement/>;
       case "timesheet": return renderTimesheets();
       case "assign":    return renderAssign();
       case "reports":   return renderReports();
@@ -1803,14 +1448,6 @@ export default function AdminAttendance() {
       <style>{CSS}</style>
       <div className="adm-att">
 
-        <PageHeader title="Attendance Management" description="Live tracking · Monthly analytics · Payroll-ready reports" meta={<Badge label="Live · Auto-Refresh 30S" color={C.teal} bg="rgba(0,194,168,.12)" />} actions={<Button variant="secondary" onClick={() => { fetchStats(); fetchEmployees(); fetchTimesheets(); }} disabled={loading.stats || loading.emp}>{(loading.stats || loading.emp) ? "Loading…" : "Refresh All"}</Button>} />
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,marginBottom:20}}>
-          <StatCard label="Present" value={loading.stats ? "—" : liveStats.present} tone="success" />
-          <StatCard label="Absent" value={loading.stats ? "—" : liveStats.absent} tone="danger" />
-          <StatCard label="Pending" value={loading.stats ? "—" : liveStats.pending} tone="warning" />
-        </div>
-        
-
         {/* Tab bar */}
         <div style={{ display:"flex", gap:6, overflowX:"auto", paddingBottom:4, marginBottom:20 }}>
           {TABS.map(tab => (
@@ -1820,6 +1457,9 @@ export default function AdminAttendance() {
               {tab.label}
             </button>
           ))}
+          <Button variant="secondary" style={{ marginLeft:"auto", flexShrink:0 }} onClick={() => { fetchStats(); fetchEmployees(); fetchTimesheets(); }} disabled={loading.stats || loading.emp}>
+            {(loading.stats || loading.emp) ? "Loading…" : "Refresh All"}
+          </Button>
         </div>
 
         {/* Content */}
@@ -1841,13 +1481,13 @@ export default function AdminAttendance() {
                   <select value={assignForm.status}
                     onChange={e => setAssignForm(p => ({ ...p, status:e.target.value }))}
                     className="adm-select" style={{ width:"100%" }}>
-                    {["Present","Absent","Half Day","Leave","Compensation Off","Saturday Work","Sunday Work"].map(s =>
+                    {["Present","Absent","Half Day","Compensation Off","Saturday Work","Sunday Work"].map(s =>
                       <option key={s}>{s}</option>
                     )}
                   </select>
                 </div>
                 <div style={{ display:"grid", gridTemplateColumns:"1Fr 1Fr", gap:12 }}>
-                  {[["Start Date","Startdate"],["End Date","Enddate"]].map(([lbl,key]) => (
+                  {[["Start Date","startDate"],["End Date","endDate"]].map(([lbl,key]) => (
                     <div key={key}>
                       <label className="modal-label">{lbl}</label>
                       <input type="date" value={assignForm[key]} className="adm-input" style={{ width:"100%" }}
@@ -1865,37 +1505,6 @@ export default function AdminAttendance() {
                   <button className="btn-ghost" style={{ flex:1 }} onClick={() => setAssignModal(null)}>Cancel</button>
                   <button className="btn-coral" style={{ flex:2 }} onClick={handleAssign} disabled={saving}>
                     {saving ? "Assigning…" : "Assign Attendance"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── Assign Leave Modal ── */}
-        {leaveModal && (
-          <div className="modal-overlay" onClick={() => setLeaveModal(null)}>
-            <div className="modal-box" style={{ maxWidth:420 }} onClick={e => e.stopPropagation()}>
-              <div className="modal-hdr">
-                <h3 style={{ fontFamily:"Sora,Sans-Serif", fontSize:16, fontWeight:900, color:"#fff", margin:"0 0 4px" }}>Assign Leave</h3>
-                <p style={{ fontSize:11, color:"Rgba(255,255,255,.4)", margin:0 }}>{leaveModal.name}{leaveModal.employeeId ? ` · ${leaveModal.employeeId}` : ""}</p>
-              </div>
-              <div className="modal-body" style={{ display:"flex", flexDirection:"column", gap:14 }}>
-                {[["Start Date","Startdate"],["End Date","Enddate"]].map(([lbl,key]) => (
-                  <div key={key}>
-                    <label className="modal-label">{lbl}</label>
-                    <input type="date" value={leaveForm[key]} className="adm-input" style={{ width:"100%" }}
-                      onChange={e => setLeaveForm(p => ({ ...p, [key]:e.target.value }))}/>
-                  </div>
-                ))}
-                <div style={{ display:"flex", gap:10, marginTop:4 }}>
-                  <button className="btn-ghost" style={{ flex:1 }} onClick={() => setLeaveModal(null)}>Cancel</button>
-                  <button style={{ flex:2,
-                    background:`linear-gradient(135deg,${C.amber},#fbbf24)`, color:"#fff",
-                    border:"none", borderRadius:10, padding:"10px 0",
-                    fontSize:13, fontWeight:800, cursor:"pointer", opacity:saving?0.6:1 }}
-                    onClick={handleLeave} disabled={saving}>
-                    {saving ? "Assigning…" : "Assign Leave"}
                   </button>
                 </div>
               </div>

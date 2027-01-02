@@ -42,7 +42,6 @@ export const ADM_NAV = [
   { key: "leave", label: "Leave Management", path: "/p/ad/leave" },
   { key: "payroll", label: "Payroll", path: "/p/ad/payroll" },
   { key: "finance", label: "Finance Hub", path: "/p/ad/finance" },
-  { key: "finview", label: "Finance Overview", path: "/p/ad/finview" },
   { key: "manual", label: "Manual Entry", path: "/p/ad/manual" },
   { key: "autopayroll", label: "Auto Payroll", path: "/p/ad/autopayroll" },
   { key: "salrev", label: "Salary Revisions", path: "/p/ad/salrev" },

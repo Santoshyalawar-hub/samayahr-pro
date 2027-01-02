@@ -38,11 +38,6 @@ const AdminManagement = ({ onBack, navigateTo }) => {
   const [formData,     setFormData]     = useState({ name: "", email: "", role: "", password: "" });
   const [errors,       setErrors]       = useState({});
 
-  const handleBack = () => {
-    if (typeof onBack === "function") return onBack();
-    navigateTo?.("ad_home");
-  };
-
   /* ── FETCH ADMINS — original logic ── */
   const fetchAdmins = async () => {
     setLoading(true); setLoadError("");
@@ -144,7 +139,7 @@ const AdminManagement = ({ onBack, navigateTo }) => {
       <div className="am-root" style={{ maxWidth: 1100, margin: "0 auto" }}>
 
         {/* ── Page Header ── */}
-        <PageHeader title="Admin Management" description="Manage admin users, roles & access control" actions={<><Button variant="secondary" onClick={handleBack}><Ic d="M15 19l-7-7 7-7" size={15} sw={2.5}/> Back</Button>{canCreateAdmin && <Button onClick={() => { setShowModal(true); setSubmitError(""); setErrors({}); }}><Ic d="M12 4v16m8-8H4" size={15} sw={2.5}/> Add Admin</Button>}</>} />
+        <PageHeader title="Admin Management" actions={canCreateAdmin && <Button onClick={() => { setShowModal(true); setSubmitError(""); setErrors({}); }}><Ic d="M12 4v16m8-8H4" size={15} sw={2.5}/> Add Admin</Button>} />
         
 
         {/* ── Stat chips ── */}

@@ -679,8 +679,8 @@ export default function LoginPage() {
               {/* Header */}
               <div className="fu1" style={{ marginBottom: 24 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 13, background: "linear-gradient(135deg,#ff6b35,#ff5722)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(255,107,53,.3)", flexShrink: 0, position: "relative" }}>
-                    {activeTab === "company" ? <span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>C</span> : <img src="/SamayaHRSidebar.png" alt="SamayaHR" style={{ width: 30, height: 30, objectFit: "contain" }} />}
+                  <div style={{ width: 44, height: 44, borderRadius: 13, background: "#FF6B35", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(255,107,53,.3)", flexShrink: 0, position: "relative" }}>
+                    <img src={logo} alt="SamayaHR" style={{ width: 30, height: 30, objectFit: "contain", filter: "brightness(0) invert(1)" }} />
                     <div style={{ position: "absolute", top: -2, right: -2, width: 11, height: 11, borderRadius: "50%", background: "#22c55e", border: "2px solid #fff" }} />
                   </div>
                   <div>
@@ -697,7 +697,15 @@ export default function LoginPage() {
               {/* ── LANDING STATE ── */}
               {!showForm ? (
                 <>
-                  <VisualAnimation />
+                  <div style={{ borderRadius: 16, overflow: "hidden", marginBottom: 18, border: "1.5px solid rgba(255,107,53,0.18)", boxShadow: "0 4px 24px rgba(255,107,53,0.1)", position: "relative", height: 180 }}>
+                    <video autoPlay muted loop playsInline poster="/assets/homepage/samayahr_hero_wide.jpg" aria-label="SamayaHR workplace preview" style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }}>
+                      <source src="/Vedio_Animation/workspace-entry.mp4" type="video/mp4" />
+                    </video>
+                    <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translatex(-50%)", display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.9)", border: "1px solid rgba(255,107,53,0.25)", borderRadius: 999, padding: "4px 14px", whiteSpace: "nowrap" }}>
+                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ff6b35", animation: "ping-dot 1.6s ease-in-out infinite" }} />
+                      <span style={{ fontSize: 11, fontWeight: 700, color: "#ff6b35" }}>Company Access</span>
+                    </div>
+                  </div>
                   <button className="fu4 coral-btn" onClick={() => setShowForm(true)}>
                     Access My Workspace
                     <svg width="15" height="15" fill="none" stroke="Currentcolor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7L5 5M0 0L-5 5M5-5H6" /></svg>

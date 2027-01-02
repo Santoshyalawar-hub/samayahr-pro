@@ -140,7 +140,7 @@ public class WorkArrangementService {
     @Transactional(readOnly = true)
     public WorkArrangementEmployeePage employeeAssignmentPage(String query, String modeFilter, int requestedPage) {
         User actor = requireTenantManager();
-        final int pageSize = 5;
+        final int pageSize = 500;
         int page = Math.max(1, requestedPage);
         String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         String filter = modeFilter == null || modeFilter.isBlank() ? "ALL" : modeFilter.trim().toUpperCase(Locale.ROOT);
@@ -183,6 +183,38 @@ public class WorkArrangementService {
                 }).toList();
         return new WorkArrangementEmployeePage(new ArrayList<>(rows), page, pageSize,
                 total, totalPages, counts);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> departments() {
+        User actor = requireTenantManager();
+        return userRepository.findDepartmentsByTenantAndCompany(actor.getTenantCode(), actor.getCompanyId()).stream()
+                .map(name -> Map.<String, Object>of("name", name, "employeeCount",
+                        userRepository.findEmployeeIdsByTenantCompanyAndDepartment(actor.getTenantCode(), actor.getCompanyId(), name).size()))
+                .toList();
+    }
+
+    @Transactional
+    public Map<String, Object> bulkAssign(WorkArrangementRequests.BulkAssignment request) {
+        User actor = requireTenantManager();
+        Set<Long> employeeIds = new java.util.LinkedHashSet<>();
+        if (request.employeeIds() != null) employeeIds.addAll(request.employeeIds());
+        if (request.departments() != null) {
+            for (String department : request.departments()) {
+                if (department == null || department.isBlank()) continue;
+                employeeIds.addAll(userRepository.findEmployeeIdsByTenantCompanyAndDepartment(
+                        actor.getTenantCode(), actor.getCompanyId(), department.trim()));
+            }
+        }
+        if (employeeIds.isEmpty()) throw new IllegalArgumentException("Select at least one department or employee");
+        if (employeeIds.size() > 1000) throw new IllegalArgumentException("Bulk assignments are limited to 1000 employees at a time");
+        // Reuse the single-employee validation and versioning path. The surrounding transaction
+        // makes the batch atomic: any conflict rolls back the entire batch without partial saves.
+        for (Long employeeId : employeeIds) {
+            assign(new WorkArrangementRequests.Assignment(employeeId, request.workMode(), request.shiftId(),
+                    request.primaryOfficeId(), request.effectiveFrom(), request.effectiveTo(), request.scheduleJson()));
+        }
+        return Map.of("assignedCount", employeeIds.size(), "employeeIds", employeeIds);
     }
 
     @Transactional
@@ -391,6 +423,15 @@ public class WorkArrangementService {
         requireEmployeeInCompany(employeeId, actor);
         return assignmentRepository.findByEmployeeIdAndTenantCodeAndCompanyIdOrderByEffectiveFromDesc(
                 employeeId, actor.getTenantCode(), actor.getCompanyId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmployeeWorkAssignment> myAssignments() {
+        User actor = userService.getCurrentUser();
+        if (actor.getRole() != User.Role.EMPLOYEE)
+            throw new AccessDeniedException("Employee access is required");
+        return assignmentRepository.findByEmployeeIdAndTenantCodeAndCompanyIdOrderByEffectiveFromDesc(
+                actor.getId(), actor.getTenantCode(), actor.getCompanyId());
     }
 
     @Transactional(readOnly = true)
@@ -741,8 +782,6 @@ public class WorkArrangementService {
         if (actor.getRole() != User.Role.SUPER_ADMIN && actor.getRole() != User.Role.COMPANY_ADMIN
                 && actor.getRole() != User.Role.ADMIN)
             throw new AccessDeniedException("Company HR administration access is required");
-        if (actor.getRole() == User.Role.ADMIN && !actor.isCanManageWorkArrangements())
-            throw new AccessDeniedException("Your Super Admin has not granted work arrangement permissions");
         if (actor.getTenantCode() == null || actor.getTenantCode().isBlank() || actor.getCompanyId() == null)
             throw new AccessDeniedException("Company tenant context is missing");
         return actor;

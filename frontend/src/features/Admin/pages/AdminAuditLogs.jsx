@@ -2,6 +2,7 @@
 import { ScrollText, Search, RefreshCw, User } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 const T = {
   navy:"#0D1F2D", navyMid:"#1E3448", coral:"#FF6B35", teal:"#00C2A8",
@@ -45,6 +46,8 @@ export default function AdminAuditLogs() {
   const [userId,  setUserId]  = useState("");
   const [mode,    setMode]    = useState("user"); // "user" | "performer"
   const [search,  setSearch]  = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const currentUserId = localStorage.getItem("userId") || "";
 
@@ -118,7 +121,7 @@ export default function AdminAuditLogs() {
 
           <div style={{position:"relative",flex:1,minWidth:180}}>
             <Search size={13} style={{position:"absolute",left:11,top:"50%",transform:"translatey(-50%)",color:"#94a3b8"}}/>
-            <input className="aal-input" value={search} onChange={e => setSearch(e.target.value)}
+            <input className="aal-input" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
               placeholder="Filter By Action Or Details…" style={{paddingLeft:30,width:"100%",boxSizing:"border-box"}}/>
           </div>
 
@@ -163,7 +166,7 @@ export default function AdminAuditLogs() {
               <p style={{fontSize:13,color:"#94a3b8"}}>No Audit Logs Found.</p>
             </div>
           ) : (
-            filtered.map((log, i) => {
+            filtered.slice((page - 1) * pageSize, page * pageSize).map((log, i) => {
               const ac = actionColor(log.action);
               return (
                 <div key={log.id || i} className="aal-row">
@@ -177,6 +180,7 @@ export default function AdminAuditLogs() {
               );
             })
           )}
+          <FinancePagination page={page} total={filtered.length} pageSize={pageSize} onPageChange={setPage} />
         </div>
       </div>
     </div>

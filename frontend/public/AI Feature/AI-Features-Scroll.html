@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Features Coming Soon</title>
+<style>
+body{margin:0;background:#08131e;color:#fff;font-family:Inter,system-ui,Arial,sans-serif}
+#ai{height:700vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.copy{position:absolute;left:6vw;top:50%;transform:translateY(-50%);width:min(34vw,440px);pointer-events:none}
+.badge{display:inline-block;border:1px solid #ff8a4a;color:#ffb57a;border-radius:30px;padding:7px 18px;font-size:13px;font-weight:700;letter-spacing:.16em}
+h1{font-size:clamp(28px,3.8vw,58px);line-height:1.08;margin:18px 0;transition:opacity .3s}
+p{color:#b8cadb;font-size:clamp(15px,1.3vw,19px);line-height:1.6;margin:0}
+.hint{position:absolute;bottom:20px;width:100%;text-align:center;color:#8aa3ba;font-size:13px}
+.bar{position:absolute;left:0;top:0;height:3px;background:linear-gradient(90deg,#ffb257,#ff5a1f)}
+@media(max-width:800px){.copy{top:24px;left:20px;right:20px;width:auto;transform:none;text-align:center}h1{margin:10px 0}}
+</style></head><body>
+<section id="ai"><div class="stage">
+<canvas aria-label="Neural network linking the upcoming AI features"></canvas>
+<div class="copy" aria-live="polite"><span class="badge">UPCOMING</span><h1 id="t"></h1><p id="d"></p></div>
+<div class="hint">Scroll to explore · tap a node to jump</div><div class="bar" id="bar"></div>
+</div></section>
+<script>
+const F=[
+['Smart Assistant','Ask questions in plain words and get help inside the application.','M-9-7H9V5H-1L-7 10V5H-9Z'],
+['Insights','Trends and summaries that will turn your data into clear next steps.','M-8 8V1M0 8V-8M8 8V-3'],
+['Automation','Repetitive tasks will run on their own, so your team saves time.','M2-10L-7 2H0L-2 10L7-2H0Z'],
+['Instant Search','Find records and answers quickly from a single search box.','M4 4L9 9M6-2A7 7 0 1 1-8-2A7 7 0 1 1 6-2'],
+['Recommendations','Helpful suggestions based on what you are working on.','M-4 5C-11-1-7-10 0-10S11-1 4 5ZM-3 9H3'],
+['Smart Workflows','Connected steps that will move work to the right person.','M-9-7H-3V-1H-9ZM3 1H9V7H3ZM-3-4H6V1']];
+const intro=['AI Features<br><span style="color:#ff7a3d">Coming Soon</span>','Intelligent tools are on the way to our application. Scroll to see how they connect.'];
+const outro=['Everything<br><span style="color:#ff7a3d">Connected</span>','All the features will work together as one intelligent network.'];
+const q=s=>document.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),sec=q('#ai');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,cx,cy,R,mob,step=-1,mx=-999,my=-999,nodes=[],neu=[],amt=F.map(()=>0);
+function size(){
+ const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+ mob=W<800;cx=mob?W/2:W*.69;cy=mob?H*.65:H*.5;
+ const rx=mob?W*.35:Math.min(W*.22,390),ry=mob?H*.22:H*.36;R=mob?23:34;
+ nodes=F.map((f,i)=>{const a=-Math.PI*2/3+i*Math.PI/3;return{x:cx+Math.cos(a)*rx,y:cy+Math.sin(a)*ry}});
+ neu=Array.from({length:mob?45:110},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}));
+}
+const line=(a,b,al,w)=>{g.strokeStyle=`rgba(255,138,74,${al})`;g.lineWidth=w;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()};
+const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+// branching synapse path from the core to a feature
+function synapse(n,i,k,t){
+ const dx=n.x-cx,dy=n.y-cy,l=Math.hypot(dx,dy),pts=[];
+ for(let s=0;s<=4;s++){const u=s/4,off=s%4?Math.sin(s*2.1+k*2.4+i+t)*(16+k*9):0;pts.push({x:cx+dx*u-dy/l*off,y:cy+dy*u+dx/l*off})}
+ return pts;
+}
+function draw(ms){
+ const t=still?0:ms/1000;
+ const p=Math.min(1,Math.max(0,-sec.getBoundingClientRect().top/(sec.offsetHeight-innerHeight)));
+ const s=Math.min(7,Math.floor(p*8));
+ if(s!==step){step=s;const c=s==0?intro:s==7?outro:F[s-1];q('#t').innerHTML=c[0];q('#d').textContent=c[1]}
+ q('#bar').style.width=p*100+'%';
+ g.clearRect(0,0,W,H);
+ const glow=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.6);glow.addColorStop(0,'#1d3653');glow.addColorStop(1,'#08131e');g.fillStyle=glow;g.fillRect(0,0,W,H);
+ neu.forEach((a,i)=>{if(!still){a.x=(a.x+a.vx+W)%W;a.y=(a.y+a.vy+H)%H}
+  for(let j=i+1;j<neu.length;j++){const b=neu[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120)line(a,b,(1-d/120)*(.1+p*.18),1)}
+  const m=Math.hypot(a.x-mx,a.y-my);if(m<170)line(a,{x:mx,y:my},(1-m/170)*.6,1);
+  dot(a.x,a.y,1.6,'rgba(255,181,122,.55)')});
+ nodes.forEach((n,i)=>{
+  amt[i]+=((s>i?1:0)-amt[i])*(still?1:.07);const on=amt[i];
+  line({x:cx,y:cy},n,.12,1);
+  if(on>.01)for(let k=0;k<3;k++){
+   const pts=synapse(n,i,k,t*(k+1)*.5),upto=on*4;
+   for(let j=0;j<Math.ceil(upto);j++){const a=pts[j],b=pts[j+1],f=Math.min(1,upto-j),e={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};line(a,e,k?.35:.85,k?1:2.5);if(j)dot(a.x,a.y,3,'#ffb57a')}
+   const u=((t*.55+k/3+i*.17)%1)*upto,j=Math.floor(u),a=pts[j],b=pts[Math.min(4,j+1)],f=u-j;
+   g.shadowColor='#ff7a3d';g.shadowBlur=16;dot(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,3.5,'#fff3e8');g.shadowBlur=0;
+  }
+  const next=nodes[(i+1)%6];
+  if(s==7){line(n,next,.5,1.5);const u=(t*.4+i/6)%1;dot(n.x+(next.x-n.x)*u,n.y+(next.y-n.y)*u,3,'#ffd9b8')}
+ });
+ nodes.forEach((n,i)=>{
+  const act=s==i+1,hov=Math.hypot(n.x-mx,n.y-my)<R+8,r=R*(act?1.3:hov?1.15:1),on=amt[i]>.5;
+  if(act||hov){const u=(t*.8)%1;g.strokeStyle=`rgba(255,138,74,${1-u})`;g.lineWidth=2;g.beginPath();g.arc(n.x,n.y,r+u*28,0,7);g.stroke()}
+  g.shadowColor='#ff6b35';g.shadowBlur=on?28:6;dot(n.x,n.y,r,on?'#ff7a3d':'#35506b');g.shadowBlur=0;dot(n.x,n.y,r-5,'#0d1f2d');
+  g.save();g.translate(n.x,n.y);g.scale(r/21,r/21);g.strokeStyle=on?'#ffb57a':'#8aa3ba';g.lineWidth=1.8;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(F[i][2]));g.restore();
+  g.fillStyle=on||hov?'#fff':'#8aa3ba';g.font=`700 ${mob?11:15}px Inter,system-ui`;g.textAlign='center';g.fillText(F[i][0],n.x,n.y+r+(mob?15:22));
+ });
+ const cr=(mob?36:58)*(1+.04*Math.sin(t*3));
+ g.shadowColor='#ff6b35';g.shadowBlur=50;dot(cx,cy,cr,'#ff7a3d');g.shadowBlur=0;dot(cx,cy,cr-9,'#0d1f2d');
+ for(let k=0;k<3;k++){g.strokeStyle='rgba(255,138,74,.5)';g.lineWidth=1.5;g.beginPath();const a=t*(k%2?-.8:.6)+k*2;g.arc(cx,cy,cr+12+k*9,a,a+2);g.stroke()}
+ g.fillStyle='#ffb257';g.font=`800 ${cr*.8}px Inter,system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText('AI',cx,cy+2);g.textBaseline='alphabetic';
+ requestAnimationFrame(draw);
+}
+const at=e=>{const b=cv.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top};
+cv.addEventListener('pointermove',at);
+cv.addEventListener('pointerleave',()=>mx=my=-999);
+cv.addEventListener('click',e=>{at(e);const i=nodes.findIndex(n=>Math.hypot(n.x-mx,n.y-my)<R+12);
+ if(i>=0)scrollTo({top:sec.offsetTop+(sec.offsetHeight-innerHeight)*(i+1.5)/8,behavior:still?'auto':'smooth'})});
+addEventListener('resize',size);size();requestAnimationFrame(draw);
+</script></body></html>

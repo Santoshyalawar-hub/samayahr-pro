@@ -2,6 +2,7 @@
 import { Receipt, CheckCircle, XCircle, Eye, Filter } from "lucide-react";
 import api from "@/lib/apiClient";
 import { PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 const T = {
   navy:"#0D1F2D", navyMid:"#1E3448", coral:"#FF6B35", teal:"#00C2A8",
@@ -36,6 +37,8 @@ export default function AdminTaxDeclarations() {
   const [items,      setItems]     = useState([]);
   const [loading,    setLoading]   = useState(true);
   const [filter,     setFilter]    = useState("ALL");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [selected,   setSelected]  = useState(null);
   const [busy,       setBusy]      = useState(false);
   const [rejectModal,setRejectModal] = useState({ open:false, id:null, reason:"" });
@@ -111,7 +114,7 @@ export default function AdminTaxDeclarations() {
         {/* Filter */}
         <div style={{display:"flex",gap:6}}>
           {["ALL","PENDING","APPROVED","REJECTED"].map(f => (
-            <button key={f} onClick={() => setFilter(f)}
+            <button key={f} onClick={() => { setFilter(f); setPage(1); }}
               style={{padding:"5px 13px",borderRadius:8,border:`1.5px solid ${filter===f?T.coral:T.border}`,
                 background:filter===f?"Rgba(255,107,53,.08)":"#fff",
                 color:filter===f?T.coral:"#64748b",
@@ -140,7 +143,7 @@ export default function AdminTaxDeclarations() {
           ) : filtered.length === 0 ? (
             <div style={{padding:"40px",textAlign:"center"}}><p style={{fontSize:13,color:"#94a3b8"}}>No Tax Declarations Found.</p></div>
           ) : (
-            filtered.map(item => {
+            filtered.slice((page - 1) * pageSize, page * pageSize).map(item => {
               const st = STATUS_STYLE[item.status] || STATUS_STYLE.PENDING;
               return (
                 <div key={item.id} className="atd-row">
@@ -171,6 +174,7 @@ export default function AdminTaxDeclarations() {
               );
             })
           )}
+          <FinancePagination page={page} total={filtered.length} pageSize={pageSize} onPageChange={setPage} />
         </div>
       </div>
 

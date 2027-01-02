@@ -1050,6 +1050,7 @@ public List<Map<String, Object>> getAllAdmins() {
             userRepository.findById(timesheet.getEmployeeId()).ifPresent(user -> {
                 data.put("employeeName", user.getFullName());
                 data.put("email", user.getEmail());
+                data.put("department", user.getDepartment());
             });
 
             result.add(data);

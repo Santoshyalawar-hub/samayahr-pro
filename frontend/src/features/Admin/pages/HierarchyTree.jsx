@@ -495,7 +495,7 @@ export default function HierarchyTree({ canEdit = true }) {
       `}</style>
 
       {/* ─── TOPBAR ─── */}
-      <PageHeader title="Org Chart" description="View and manage the organization hierarchy." meta={<Badge>{allNodes.length} members</Badge>} actions={canEdit && !tree ? <Button onClick={() => { setForm({name:"",role:"CEO",designation:"",department:""}); setRootModal(true); }}>+ Create Root Node</Button> : null} />
+      <PageHeader title="Org Chart" actions={canEdit && !tree ? <Button onClick={() => { setForm({name:"",role:"CEO",designation:"",department:""}); setRootModal(true); }}>+ Create Root Node</Button> : null} />
       
 
       {/* ─── FILTER BAR ─── */}

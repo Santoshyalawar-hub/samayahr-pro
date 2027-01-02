@@ -1,8 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 import api from "@/lib/apiClient";
-import { CheckCircle, XCircle, Calendar, Clock, AlertCircle, RefreshCw } from "lucide-react";
-import { Button, PageHeader } from "@/components/ui/DesignSystem";
+import { CheckCircle, XCircle, Calendar, Clock, AlertCircle, CalendarDays, ClipboardCheck } from "lucide-react";
+import { PageHeader } from "@/components/ui/DesignSystem";
 /* -- SamayaHR design tokens -- */
 const T = {
   navy:"#0D1F2D", navyMid:"#1E3448", coral:"#FF6B35", teal:"#00C2A8",
@@ -110,33 +110,16 @@ export default function LeaveManagement() {
       <style>{CSS}</style>
 
       {/* -- HERO -- */}
-      <PageHeader title="Leave & Attendance Requests" description="Review pending leave applications and attendance correction requests." actions={<Button variant="secondary" onClick={fetchPending}><RefreshCw size={13}/> Refresh</Button>} />
+      <PageHeader title="Leave & Attendance Requests" />
       
 
       <div style={{padding:0}}>
-        {/* KPI row */}
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:20}} className="lm-kpi">
-          <style>{`@media(max-width:500px){.lm-kpi{grid-template-columns:1fr!important}}`}</style>
-          {[
-            {emoji:'???',cap:'Pending Leaves',     val:pending.leaveRequests.length,      accent:T.coral,  bg:'Rgba(255,107,53,.08)'},
-            {emoji:'??',cap:'Pending Corrections', val:pending.correctionRequests.length, accent:T.teal,   bg:'Rgba(0,194,168,.08)'},
-          ].map(k=>(
-            <div key={k.cap} style={{background:'#fff',border:`1.5px solid ${T.border}`,borderRadius:16,padding:'16px 18px',display:'flex',alignItems:'center',gap:14,boxShadow:'0 2px 10px rgba(13,31,45,.04)'}}>
-              <div style={{width:44,height:44,borderRadius:12,background:k.bg,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,flexShrink:0}}>{k.emoji}</div>
-              <div>
-                <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07Em',marginBottom:3}}>{k.cap}</p>
-                <p className="fd" style={{fontSize:26,fontWeight:900,color:k.accent,lineHeight:1}}>{k.val}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
         <div className="lm-grid">
 
           {/* -- LEAVE REQUESTS -- */}
           <SectionCard title="Pending Leave Requests" sub="Approve or reject employee leave applications" count={pending.leaveRequests.length} accent={T.coral} Icon={Calendar}>
             {pending.leaveRequests.length===0
-              ? <div className="lm-empty"><span style={{fontSize:32,display:'block',marginBottom:8}}>???</span><p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>No Pending Leaves</p><p style={{fontSize:12,color:'#94a3b8'}}>All Leave Requests Have Been Reviewed.</p></div>
+              ? <div className="lm-empty"><CalendarDays size={30} color="#94a3b8" style={{display:'block',margin:'0 auto 8px'}}/><p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>No Pending Leaves</p><p style={{fontSize:12,color:'#94a3b8'}}>All Leave Requests Have Been Reviewed.</p></div>
               : pending.leaveRequests.map((r,i)=>(
                   <div key={r.id} className="lm-row lm-in" style={{animationDelay:`${i*.05}s`}}>
                     <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:10}}>
@@ -180,7 +163,7 @@ export default function LeaveManagement() {
           {/* -- CORRECTION REQUESTS -- */}
           <SectionCard title="Pending Correction Requests" sub="Review attendance correction / regularization requests" count={pending.correctionRequests.length} accent={T.teal} Icon={Clock}>
             {pending.correctionRequests.length===0
-              ? <div className="lm-empty"><span style={{fontSize:32,display:'block',marginBottom:8}}>??</span><p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>No Pending Corrections</p><p style={{fontSize:12,color:'#94a3b8'}}>All Correction Requests Have Been Reviewed.</p></div>
+              ? <div className="lm-empty"><Clock size={30} color="#94a3b8" style={{display:'block',margin:'0 auto 8px'}}/><p className="fd" style={{fontSize:13,fontWeight:800,color:T.navy,marginBottom:4}}>No Pending Corrections</p><p style={{fontSize:12,color:'#94a3b8'}}>All Correction Requests Have Been Reviewed.</p></div>
               : pending.correctionRequests.map((r,i)=>(
                   <div key={r.id} className="lm-row lm-in" style={{animationDelay:`${i*.05}s`}}>
                     <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:10}}>

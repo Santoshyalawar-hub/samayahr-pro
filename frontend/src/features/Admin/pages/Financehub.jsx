@@ -1,6 +1,7 @@
 ﻿import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, PageHeader } from "@/components/ui/DesignSystem";
+import FinancePagination from "@/features/Admin/components/FinancePagination";
 
 // ── Tokens ────────────────────────────────────────────────────────────────────
 const CORAL = "#FF6B35";
@@ -80,7 +81,6 @@ const featureCards = [
   { id: "reimbursements",     title: "Reimbursements",     description: "Approve / reject reimbursement claims",         icon: "banknote"  },
   { id: "compliance",         title: "Compliance",         description: "PF, TDS, PT monthly reports",                  icon: "shield"    },
   { id: "audit-logs",         title: "Audit & Logs",       description: "Track payroll actions",                        icon: "scroll"    },
-  { id: "settings",           title: "Settings",           description: "Templates & pay cycle settings",               icon: "settings"  },
   { id: "manual-entry",       title: "Manual Entry",       description: "Individual salary entry — data auto-fills",    icon: "trending"  }, // ✅ UPDATED description
 ];
 
@@ -149,6 +149,8 @@ function QuickTile({ action, onClick }) {
 // ══════════════════════════════════════════════════════════════════════════════
 const FinanceHub = ({ onBack, navigateTo }) => {
   const navigate = useNavigate();
+  const [modulePage, setModulePage] = useState(1);
+  const modulePageSize = 6;
 
   const handleNavigate = (id) => {
     // Primary: AppShell state-based navigation (no URL change)
@@ -200,10 +202,11 @@ const FinanceHub = ({ onBack, navigateTo }) => {
             <div style={{ flex:1, height:1, background:"#f0f0f0" }}/>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))", gap:16 }}>
-            {featureCards.map(card => (
+            {featureCards.slice((modulePage - 1) * modulePageSize, modulePage * modulePageSize).map(card => (
               <FeatureCard key={card.id} card={card} onClick={() => handleNavigate(card.id)}/>
             ))}
           </div>
+          <FinancePagination page={modulePage} total={featureCards.length} pageSize={modulePageSize} onPageChange={setModulePage} />
         </section>
 
       </div>

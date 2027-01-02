@@ -52,20 +52,9 @@ const MENU = [
   { id: "ad_gear",    label: "Asset Registry",       icon: "assets",        group: "Resources"  },
   { id: "ad_alerts",  label: "Alerts & Updates",     icon: "notifications", group: "System"     },
   { id: "ad_support", label: "Help & Support",       icon: "support",       group: "System"     },
-  { id: "ad_onboard", label: "Add Employee",         icon: "workforce",     group: "Core"       },
   { id: "ad_leave",   label: "Leave Management",     icon: "attendance",    group: "Operations" },
-  { id: "ad_payroll", label: "Payroll",              icon: "finance",       group: "Finance"    },
-  { id: "ad_autopayroll", label: "Auto Payroll",      icon: "finance",       group: "Finance"    },
-  { id: "ad_finview", label: "Finance Overview",     icon: "finance",       group: "Finance"    },
-  { id: "ad_manual",  label: "Manual Payroll Entry", icon: "finance",       group: "Finance"    },
-  { id: "ad_salrev",  label: "Salary Revisions",     icon: "finance",       group: "Finance"    },
-  { id: "ad_reimbursements", label: "Reimbursements", icon: "finance",      group: "Finance"    },
-  { id: "ad_tax",     label: "Tax Declarations",     icon: "documents",     group: "Finance"    },
-  { id: "ad_payslip", label: "Payslip Management",   icon: "documents",     group: "Finance"    },
-  { id: "ad_compliance", label: "Compliance",        icon: "policy",        group: "Finance"    },
   { id: "ad_exit_requests", label: "Exit Requests",   icon: "workforce",     group: "System"     },
   { id: "ad_audit",   label: "Audit Logs",           icon: "documents",     group: "System"     },
-  { id: "ad_mgmt",    label: "Admin Management",     icon: "workforce",     group: "Core"       },
   { id: "ad_company", label: "Company Settings",     icon: "overview",      group: "Core"       },
 ];
 
@@ -297,22 +286,11 @@ export default function AdminSidebar({ currentPage, navigateTo, layoutCollapsed,
           </SidebarBrandButton>
         </div>
 
-        {/* Company badge (expanded only) */}
-        {expanded && (
-          <div className="sb-company">
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="sb-company-plan">Pro Plan · Active</div>
-            </div>
-            <div style={{ flexShrink: 0 }}>
-              <div className="sb-live-dot" />
-            </div>
-          </div>
-        )}
-
         {/* Nav */}
         <nav className="sb-nav">
           {GROUPS.map(group => {
             const items = availableMenu.filter(m => m.group === group);
+            if (items.length === 0) return null;
             return (
               <div key={group}>
                 {expanded && <div className="sb-group-label">{group}</div>}

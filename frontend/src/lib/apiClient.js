@@ -2,10 +2,6 @@
 //  src/lib/apiClient.js
 //  Centralised HTTP client for SamayaHR
 //
-//  Usage anywhere in the app:
-//    import api, { API_BASE_URL } from "@/lib/apiClient";
-//    const res = await api.get("/api/users/tenant");
-//    const res = await api.post("/api/leaves/apply", payload);
 // ─────────────────────────────────────────────────────────────────────────────
 
 import axios from "axios";
